@@ -10,7 +10,9 @@
 
 ## 그림 출처
 
-일부 그림(나무·덤불·바위, 부대 받침대, 설치 칸, 버튼, 아이콘)은 [Kenney](https://kenney.nl)의 무료(CC0) 그림을 사용했어요.
+일부 그림(나무·덤불·바위, 부대 받침대, 설치 칸, 버튼, 아이콘, 일부 적, 폭발·연기 효과)은 [Kenney](https://kenney.nl)의 무료(CC0) 그림을 사용했어요.
 - Tower Defense (top-down)
 - UI Pack
 - Game Icons
+- New Platformer Pack (적)
+- Smoke Particles · Particle Pack (효과)
