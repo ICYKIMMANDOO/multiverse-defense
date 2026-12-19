@@ -7,3 +7,10 @@
 - 설정 → 기기 연동에서 연동 코드를 쓰면 여러 기기에서 같은 진행을 이어서 할 수 있어요.
 
 게임 전체가 `index.html` 파일 하나에 들어 있어요.
+
+## 그림 출처
+
+일부 그림(나무·덤불·바위, 부대 받침대, 설치 칸, 버튼, 아이콘)은 [Kenney](https://kenney.nl)의 무료(CC0) 그림을 사용했어요.
+- Tower Defense (top-down)
+- UI Pack
+- Game Icons
