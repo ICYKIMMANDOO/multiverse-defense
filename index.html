@@ -3354,7 +3354,7 @@ function recHtml(box){const tk=SAVE.tk||{},mr=SAVE.mrec||{};const N=evdexN(),MX=
    c.insertAdjacentHTML('beforeend',`<b>${own?d.name:'???'}</b><small>${own?EVN[e]:'아직 만나지 못했어요'}</small>`);ev.append(c)}if(k<list.length)setTimeout(pump,16)};pump()}
 /* v5.1 친구 부대: 익명 로그인 + 친구 카드(mvfr) */
 const FRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',FRMAX=20,FRTHX=5,FRDIA=20;
-let faTok=null,faExp=0,frMsg='',frBusy=0,frLast=0,frDel='';
+let faTok=null,faExp=0,frMsg='',frBusy=0,frLast=0,frFail=0,frDel='';
 const frDoc=c=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FBC.projectId)}/databases/(default)/documents/mvfr/${c}?key=${encodeURIComponent(FBC.apiKey)}`;
 const frFmt=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
 const frNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -3378,13 +3378,14 @@ async function frPub(force){const A=SAVE.fa=SAVE.fa||{};await faAuth();const C=f
  A.sig=sig;try{persist()}catch(e){}}
 async function frThxClaim(){const A=SAVE.fa||{};if(!A.c)return 0;const me=await frGet(A.c);if(!me)return 0;const tot=me.thx||0,day=today();if(A.td!==day){A.td=day;A.tn=0}
  let nw=Math.max(0,tot-(A.tc||0));const can=Math.max(0,Math.min(nw,FRTHX-(A.tn||0)));A.tc=(A.tc||0)+can;A.tn=(A.tn||0)+can;if(can){SAVE.coins+=can*FRDIA;toastSy(`친구가 내 부대를 ${can}번 빌려 갔어요! 고마움 보상 +${can*FRDIA} 다이아`,'🤝',1)}try{persist()}catch(e){}return can}
-async function frSync(force){if(!syOn()||frBusy)return;if(!force&&Date.now()-frLast<5*60000)return;frBusy=1;frMsg='';
- try{await frPub(force);await frThxClaim();SAVE.fr=SAVE.fr||[];for(const F of SAVE.fr){try{const o=await frGet(F.c);if(o&&frOK(o.tw)){F.n=String(o.n||'').slice(0,20)||'친구';F.lv=o.lv||1;F.tw=o.tw;F.ev=Math.max(0,Math.min(3,o.ev|0));F.tr=String(o.tr||'');F.gone=0}else if(!o)F.gone=1}catch(e){}}frLast=Date.now();try{persist()}catch(e){}}
- catch(e){frMsg=frErr(e)}frBusy=0;if(view==='fr')try{renderLobby()}catch(e){}}
+const frDue=()=>Date.now()-frLast>(frFail?60000:5*60000);
+async function frSync(force){if(!syOn()||frBusy)return;if(!force&&!frDue())return;frBusy=1;frMsg='';frLast=Date.now();
+ try{await frPub(force);await frThxClaim();SAVE.fr=SAVE.fr||[];for(const F of SAVE.fr){try{const o=await frGet(F.c);if(o&&frOK(o.tw)){F.n=String(o.n||'').slice(0,20)||'친구';F.lv=o.lv||1;F.tw=o.tw;F.ev=Math.max(0,Math.min(3,o.ev|0));F.tr=String(o.tr||'');F.gone=0}else if(!o)F.gone=1}catch(e){}}frLast=Date.now();frFail=0;try{persist()}catch(e){}}
+ catch(e){frMsg=frErr(e);frFail=1;frLast=Date.now()}frBusy=0;if(view==='fr')try{frRender()}catch(e){}}
 async function frAdd(v){const c=frNorm(v);SAVE.fr=SAVE.fr||[];if(c.length!==8){frMsg='친구 코드는 8자리예요 (예: ABCD-2345)';return renderLobby()}if(SAVE.fa&&c===SAVE.fa.c){frMsg='내 친구 코드예요. 친구의 코드를 넣어 주세요';return renderLobby()}if(SAVE.fr.some(f=>f.c===c)){frMsg='이미 추가한 친구예요';return renderLobby()}if(SAVE.fr.length>=FRMAX){frMsg=`친구는 ${FRMAX}명까지 추가할 수 있어요`;return renderLobby()}
  frBusy=1;frMsg='찾는 중…';renderLobby();try{const o=await frGet(c);if(!o||!frOK(o.tw))frMsg='그 코드의 친구를 찾지 못했어요. 코드를 다시 확인해 주세요';else{SAVE.fr.push({c,n:String(o.n||'').slice(0,20)||'친구',lv:o.lv||1,tw:o.tw,ev:Math.max(0,Math.min(3,o.ev|0)),tr:String(o.tr||''),at:Date.now()});persist();frMsg=`🤝 ${o.n||'친구'} 님을 친구로 추가했어요!`}}catch(e){frMsg=frErr(e)}frBusy=0;renderLobby()}
 async function frUsed(c){const F=(SAVE.fr||[]).find(f=>f.c===c);if(F){F.d=today();try{persist()}catch(e){}}if(!syOn())return;try{await faAuth();for(let i=0;i<4;i++){const o=await frGet(c);if(!o)return;try{await frPatch(c,{thx:(o.thx||0)+1},['thx'],'&currentDocument.updateTime='+encodeURIComponent(o.ut));return}catch(e){if(e!=='race')return;await new Promise(r=>setTimeout(r,300+Math.random()*400))}}}catch(e){}}
-function frRender(){const box=$('frv');if(!box)return;const A=SAVE.fa||{},L=SAVE.fr||[],tw=frLend(),d=TB[tw],day=today();
+function frRender(){const box=$('frv');if(!box)return;const ae=document.activeElement;if(ae&&ae.id==='frsel'&&box.contains(ae)){clearTimeout(frRender._t);frRender._t=setTimeout(frRender,800);return}const keepIn=$('frin')?$('frin').value:'',keepF=ae&&ae.id==='frin';const A=SAVE.fa||{},L=SAVE.fr||[],tw=frLend(),d=TB[tw],day=today();
  const own=TW.filter(x=>SAVE.owned[x.id]&&frOK(x.id));
  box.innerHTML=`<div class="frme"><div class="frc"><small>내 친구 코드</small><b>${A.c?frFmt(A.c):frBusy?'만드는 중…':'—'}</b>${A.c?'<button data-fr="copy">복사</button>':`<button data-fr="pub" ${frBusy?'disabled':''}>코드 만들기</button>`}</div>
   <div class="frl"><small>친구에게 빌려줄 부대</small><div class="frlb"><i id="frli"></i><select id="frsel">${own.map(x=>`<option value="${x.id}" ${x.id===tw?'selected':''}>${x.name} · ${EVN[Math.min(3,SAVE.evo[x.id]||0)]}</option>`).join('')}</select></div><span>오늘 받은 고마움 보상 ${A.td===day?A.tn||0:0}/${FRTHX} (한 번에 ${FRDIA} 다이아)</span></div></div>
@@ -3395,7 +3396,8 @@ function frRender(){const box=$('frv');if(!box)return;const A=SAVE.fa||{},L=SAVE
  const li=$('frli');if(li&&d)li.append(icon(d,48,0,Math.min(3,SAVE.evo[tw]||0)));
  box.querySelectorAll('[data-fi]').forEach(el=>{const F=L[+el.dataset.fi],T0=F&&TB[F.tw];if(T0)el.append(icon(T0,52,0,F.ev||0))});
  const sel=$('frsel');if(sel)sel.onchange=()=>{SAVE.fa=SAVE.fa||{};SAVE.fa.tw=sel.value;persist();frRender();frSync(true)};
- if(!frBusy&&Date.now()-frLast>5*60000)frSync()}
+ const fi=$('frin');if(fi){fi.value=keepIn;if(keepF){fi.focus();try{fi.setSelectionRange(keepIn.length,keepIn.length)}catch(e){}}}
+ if(!frBusy&&frDue())frSync()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b||view!=='fr')return;const v=b.dataset.fr;
  if(v==='copy'){const t=frFmt((SAVE.fa||{}).c);try{navigator.clipboard.writeText(t);frMsg='친구 코드를 복사했어요: '+t}catch(x){frMsg='친구 코드: '+t}renderLobby()}
  else if(v==='pub'||v==='ref')frSync(true);
@@ -3772,7 +3774,8 @@ function renderLobby(){$('coins').textContent=SAVE.infC?'∞':SAVE.coins;$('gcn'
   <div><span><b>튜토리얼 다시 보기</b><small>처음 시작할 때 나오는 안내를 다시 따라 해요 (보상은 처음 한 번만)</small></span><button data-s="tut">다시 보기</button></div>
   <div><span><b>계정 관리 · 삭제</b><small>계정 전환, 이름·PIN 변경, 계정 삭제는 계정 화면에서 할 수 있어요</small></span><button data-go="acct">계정 화면 열기</button></div>
   <div><span><b>데이터 초기화</b><small>다이아, 캐릭터, 별, 기록이 모두 처음으로 돌아가요</small></span><button class="danger" data-s="reset">${resetArm?'정말 초기화할까요? 한 번 더 누르세요':'초기화'}</button></div>`}}
-const UPV=[  {v:'5.1',t:'친구 부대',l:['더보기 → 「친구」: 내 친구 코드를 알려 주고, 친구의 코드를 넣어 친구로 추가해요 (최대 20명)','친구에게 빌려줄 부대를 직접 골라요. 진화 단계와 특성도 그대로 빌려줘요','전투 중 「🤝 친구 부대」 버튼: 전투마다 한 번, 친구가 키운 부대를 무료로 놓아요 (친구마다 하루 한 번)','친구 레벨이 높을수록 빌린 부대가 더 높은 레벨로 시작해요 (최대 Lv.5)','내 부대를 친구가 빌려 가면 고마움 보상 20 다이아 (하루 5번까지)','친구 부대에는 분홍 하트가 떠요','친구 기능은 GitHub 주소에서 쓸 수 있어요']},
+const UPV=[  {v:'5.1.1',t:'버그 수정',l:['친구 화면에서 빌려줄 캐릭터를 고를 때 목록이 바로 닫히던 문제를 고쳤어요','친구 코드를 입력하는 중에 글자가 지워지던 문제를 고쳤어요','친구 서버에 연결이 안 될 때 너무 자주 다시 시도하던 문제를 고쳤어요 (1분에 한 번)']},
+  {v:'5.1',t:'친구 부대',l:['더보기 → 「친구」: 내 친구 코드를 알려 주고, 친구의 코드를 넣어 친구로 추가해요 (최대 20명)','친구에게 빌려줄 부대를 직접 골라요. 진화 단계와 특성도 그대로 빌려줘요','전투 중 「🤝 친구 부대」 버튼: 전투마다 한 번, 친구가 키운 부대를 무료로 놓아요 (친구마다 하루 한 번)','친구 레벨이 높을수록 빌린 부대가 더 높은 레벨로 시작해요 (최대 Lv.5)','내 부대를 친구가 빌려 가면 고마움 보상 20 다이아 (하루 5번까지)','친구 부대에는 분홍 하트가 떠요','친구 기능은 GitHub 주소에서 쓸 수 있어요']},
   {v:'5.0',t:'새 단장 · 지원 부대 · 연말 · 기록',l:['기계 부대 34종 새 단장: 사람 캐릭터처럼 외곽선과 명암이 들어가요','대화창 초상화 새 단장: 빛줄기 배경, 외곽선, 볼터치, 액자 테두리','지원 부대가 하는 일이 보여요: 지휘 범위·파동, 효과를 받는 부대 위 ▲ 표시, 레이더 탐색 빛','지원 부대 정보에 「올려 준 피해」, 레이더에 「발견한 적」 기록이 생겼어요','연말 연출: 크리스마스엔 눈, 연말엔 반짝이, 12월 31일 저녁엔 새해 카운트다운, 새해엔 불꽃놀이','새해 첫 접속 축하 화면과 새해 선물 (1월 7일까지)','도감에 「기록」 탭: 부대별 누적 처치·피해·지원 기록, 맵별 기록, 진화 단계 도감','새 업적: 진화 도감, 에이스 부대','성능 모드를 켜면 기계 부대 외곽선 효과가 꺼져서 더 가벼워져요']},
   {v:'4.9',t:'버그 수정',l:['실험실에서 특정 맵에 부대를 놓으려 할 때 게임이 멈추던 문제를 고쳤어요','홈 화면에 추가했을 때 완료 알림이 뜨지 않던 문제를 고쳤어요','저장 데이터 일부가 손상됐을 때 게임이 시작되지 않던 문제를 고쳤어요 (안전하게 새로 시작해요)','오래된 저장 데이터의 골드·레벨 값이 이상하게 보일 수 있던 문제를 고쳤어요']},
   {v:'4.8',t:'새 소리 · 새 얼굴',l:['효과음이 새로워졌어요: 버튼, 부대 배치·판매, 강화, 웨이브 시작·클리어, 승리·패배, 보상, 필살기 소리가 모두 바뀌었어요','부대마다 공격 소리가 달라요: 총, 활·칼·창, 대포·로켓, 얼음, 마법, 레이저, 충격파','적이 쓰러질 때, 폭발할 때, 보스가 쓰러질 때 소리도 새로워졌어요','사람 캐릭터 새 단장: 두 눈과 볼터치가 있는 얼굴, 명암이 들어간 옷과 벨트, 새 부츠, 반짝이는 헬멧','이제 캐릭터가 무기를 손으로 잡고 있어요','도감·덱 카드에서 캐릭터 머리가 잘리던 문제를 고쳤어요']},
