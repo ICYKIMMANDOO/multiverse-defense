@@ -798,7 +798,7 @@ noel:[
 const SPQ={noel:'“선물은 꼭 제때 도착해야 해요. 그게 배달부의 약속이니까!”'};
 const RIV={};
 for(const b in SPV){const B=TB[b];SPV[b].forEach((F,f)=>{const mk=(Q,k)=>{const v=Object.assign({},B,{kind:undefined,chain:0,splash:0,p:undefined,arc:undefined,mel:0,echo:0,ev6:0,n:undefined,lc:undefined,pc:undefined,Lx:0,dot:0,dotT:0,slow:0,slowT:0,vulx:0,kig:0,bossx:0,crew:0,crs:0,crt:0,exe:0,apx:0,lorb:0,wx:0,dash:0,sst:0,lslx:0,bc:undefined,rage:0,npx:0},Q,{id:b+'~'+f+k,name:F.n,desc:F.ds,spb:b,fm:f,ti:typeof k==='number'?k:0,ab:F.ab||null,hung:Q.hung||F.hung||0,sg:F.sg,hill:F.hill||0,sp:1});v.kind=v.kind||(v.chain?'chain':'proj');TB[v.id]=v};F.t.forEach((Q,k)=>mk(Q,k));if(F.aw)mk(F.aw,'w')});
- const spF=()=>{try{return SPV[b][Math.min(2,evo(b))]}catch(e){return SPV[b][0]}};Object.defineProperty(B,'name',{get:()=>spF().n});Object.defineProperty(B,'desc',{get:()=>spF().ds});Object.defineProperty(B,'hill',{get:()=>spF().hill||0})}
+ const spF=()=>{let k=0;try{k=Math.max(0,Math.min(SPV[b].length-1,evo(b)|0))}catch(e){}return SPV[b][k]||SPV[b][0]};Object.defineProperty(B,'name',{get:()=>spF().n});Object.defineProperty(B,'desc',{get:()=>spF().ds});Object.defineProperty(B,'hill',{get:()=>spF().hill||0})}
 function spSync(t){const b=t.spb||String(t.id).split('~')[0],V=SPV[b];if(!V)return;t.spb=b;const f=Math.min(2,t.ev||0),F=V[f];let i=0;F.t.forEach((q,k)=>{if((t.lv||1)>=q.lv)i=k});t.id=b+'~'+f+(F.aw&&t.awT>0?'w':i)}
 const spB=id=>TB[id]&&TB[id].sp&&!TB[id].spb?TB[id+'~'+Math.min(2,evo(id))+'0']:TB[id];
 const mxL=t=>{spSync(t);const d=TB[t.id];return d&&d.sp?SPV[d.spb][d.fm].mx:MXL};
@@ -1188,7 +1188,6 @@ function drawBust(g,key,o){o=o||{};const C=CH[key];if(!C)return;const L=C.L,t=o.
   else if(o.mood==='sad'){g.beginPath();g.moveTo(hx-4,my+1.4);g.quadraticCurveTo(hx,my-1.6,hx+4,my+1.4);g.stroke()}
   else if(L.mo==='smile'||o.mood==='happy'){g.beginPath();g.moveTo(hx-4.5,my-1);g.quadraticCurveTo(hx,my+3.4,hx+4.5,my-1);g.stroke()}
   else if(L.mo==='grin'){g.beginPath();g.moveTo(hx-5,my-1);g.quadraticCurveTo(hx+1,my+2.6,hx+5,my-2.4);g.stroke()}
-  else if(o.mood==='sad'){g.beginPath();g.moveTo(hx-4,my+1.4);g.quadraticCurveTo(hx,my-1.6,hx+4,my+1.4);g.stroke()}
   else{g.beginPath();g.moveTo(hx-4,my);g.lineTo(hx+4,my);g.stroke()}}
  /* 금 간 투구 (균열 군주) */
  if((L.acc||[]).includes('crack')){g.fillStyle='rgba(20,6,30,.85)';rr(hx-hr+1,hy-4,hr*2-2,12,4);g.fill();g.save();g.shadowColor='#d68aff';g.shadowBlur=10;g.strokeStyle='#e8b4ff';g.lineWidth=1.6;g.beginPath();g.moveTo(hx-4,hy-4);g.lineTo(hx-1,hy+1);g.lineTo(hx-5,hy+5);g.lineTo(hx-2,hy+8);g.stroke();g.fillStyle='#e8b4ff';el(hx-8,hy+2,2.6,1.6);g.fill();el(hx+8,hy+2,2.6,1.6);g.fill();g.restore()}
@@ -1398,10 +1397,10 @@ const accKey=id=>id==='a1'?'forest-td-save-v2':'forest-td-save-v2:'+id,saveAcc=(
 let acctGate=false;try{acctGate=(ACC.list.length>1||!!curAcc().ph)&&sessionStorage.getItem('forest-td-auth')!==ACC.cur}catch(e){acctGate=ACC.list.length>1||!!curAcc().ph}
 const SK=accKey(ACC.cur),RK=SK+':run';let SAVE=null;
 try{SAVE=JSON.parse(localStorage.getItem(SK))}catch(e){}
-if(!SAVE||typeof SAVE.owned!=='object'){SAVE={tutNew:1,coins:300,owned:{arrow:1,sling:1,cannon:1,frost:1},deck:['arrow','sling','cannon','frost'],best:{}};
+if(!SAVE||typeof SAVE!=='object'||Array.isArray(SAVE)||!SAVE.owned||typeof SAVE.owned!=='object'){SAVE={tutNew:1,coins:300,owned:{arrow:1,sling:1,cannon:1,frost:1},deck:['arrow','sling','cannon','frost'],best:{}};
  try{const ob=+localStorage.getItem('forest-td-best');if(ob)SAVE.best.forest=ob}catch(e){}}
 SAVE.deck=(SAVE.deck||[]).filter(id=>TB[id]&&SAVE.owned[id]);SAVE.best=SAVE.best||{};SAVE.cleared=SAVE.cleared||{};if(!Array.isArray(SAVE.pity))SAVE.pity=[0,0,0];while(SAVE.pity.length<3)SAVE.pity.push(0);SAVE.mute=!!SAVE.mute;SAVE.stars=SAVE.stars||{};SAVE.endless=SAVE.endless||{};SAVE.seen=SAVE.seen||{};SAVE.auto=!!SAVE.auto;
-SAVE.traits=SAVE.traits||{};SAVE.lab=SAVE.lab||{deck:[],ev:0};SAVE.gc=SAVE.gc||0;SAVE.skins=SAVE.skins||{};SAVE.skin=SAVE.skin||{};if(!SAVE.owned.hillrifle){SAVE.owned.hillrifle=1;if(SAVE.deck.length<6)SAVE.deck.push('hillrifle')}SAVE.lv=SAVE.lv||1;SAVE.xp=SAVE.xp||0;
+SAVE.traits=SAVE.traits||{};SAVE.lab=SAVE.lab||{deck:[],ev:0};SAVE.lab.ev=+SAVE.lab.ev||0;if(!Array.isArray(SAVE.lab.deck))SAVE.lab.deck=[];SAVE.gc=SAVE.gc||0;SAVE.skins=SAVE.skins||{};SAVE.skin=SAVE.skin||{};if(!SAVE.owned.hillrifle){SAVE.owned.hillrifle=1;if(SAVE.deck.length<6)SAVE.deck.push('hillrifle')}SAVE.lv=Math.max(1,+SAVE.lv||1);SAVE.xp=Math.max(0,+SAVE.xp||0);SAVE.coins=Math.max(0,+SAVE.coins||0);
 const DQ=[{k:'kill',n:150,t:'적 150마리 처치',r:120},{k:'wave',n:20,t:'웨이브 20번 클리어',r:120},{k:'place',n:25,t:'부대 25번 배치',r:80},{k:'up',n:15,t:'부대 15번 강화',r:80},{k:'air',n:3,t:'공습 지원 3번 사용',r:80},{k:'clear',n:2,t:'스토리 단계 2번 클리어',r:150},{k:'pack',n:2,t:'소환 2번 하기',r:100}];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function daily(){const k=today();if(!SAVE.daily||SAVE.daily.day!==k){let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const ix=DQ.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[ix[i],ix[j]]=[ix[j],ix[i]]}SAVE.daily={day:k,q:ix.slice(0,3),p:{},got:[]}}return SAVE.daily}
@@ -1447,7 +1446,7 @@ async function sySync(force){const id=syId();if(!syOn()||!id||syBusy)return;if(S
   syLastOk=Date.now();SYM.ok=syLastOk;if(syFail&&syWarn)toastSy('다시 연결됐어요. 진행이 저장됐어요');syFail=0;clearTimeout(syRT);if(!/합쳤|불러왔/.test(syMsg))syMsg='';sySave();break}
  catch(e){if(e==='race'){await new Promise(r=>setTimeout(r,300+Math.random()*500));continue}syMsg=e instanceof TypeError?'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. (claude.ai 링크 안에서는 외부 서버 연결이 막혀 있어서, 연동은 html 파일이나 직접 올린 사이트에서만 돼요)':e===403||e===401?'서버가 접근을 거부했어요. Firebase 보안 규칙을 확인해 주세요':'동기화 실패 ('+e+'). 잠시 후 다시 시도해요';syFail++;if(syFail===1&&!syWarn){syWarn=1;toastSy('기기 연동에 실패했어요. 진행은 이 기기에 저장돼 있고, 연결되면 자동으로 올려요','⚠')}clearTimeout(syRT);syRT=setTimeout(()=>sySync(),Math.min(120000,15000*syFail));break}
  syBusy=0;if(view==='set')try{renderLobby()}catch(e){}}
-function toastSy(t,ic){try{let d=$('sytoast');if(!d){d=document.createElement('div');d.id='sytoast';document.body.append(d)}d.textContent=(ic||'🔄')+' '+t;d.className='on'+(ic?' warn':'');clearTimeout(d._t);d._t=setTimeout(()=>d.className='',ic?4200:2600)}catch(e){}}
+function toastSy(t,ic,ok){try{let d=$('sytoast');if(!d){d=document.createElement('div');d.id='sytoast';document.body.append(d)}d.textContent=(ic||'🔄')+' '+t;d.className='on'+(ic&&!ok?' warn':'');clearTimeout(d._t);d._t=setTimeout(()=>d.className='',ic?4200:2600)}catch(e){}}
 function syLinkNew(){SAVE.sync={id:syNewId()};SYM={id:SAVE.sync.id,t:Date.now()};persist();sySave();sySync(1)}
 let syArmD=null;
 const syPv=o=>({ch:Object.keys(o.owned||{}).length,lv:o.lv||1,st:Object.values(o.stars||{}).reduce((a,v)=>a+(Array.isArray(v)?v.reduce((x,y)=>x+(+y||0),0):+v||0),0),dia:o.coins||0,ach:Object.keys(o.ach||{}).length});
@@ -1472,7 +1471,7 @@ let appEvt=null,appHow=0;
 const appSA=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const appIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();appEvt=e;try{if(view==='set'&&$('game').hidden)renderLobby()}catch(_){}});
-addEventListener('appinstalled',()=>{appEvt=null;try{toast('📱 홈 화면에 추가됐어요! 이제 앱처럼 열 수 있어요')}catch(_){}});
+addEventListener('appinstalled',()=>{appEvt=null;try{toastSy('홈 화면에 추가됐어요! 이제 앱처럼 열 수 있어요','📱',1)}catch(_){}});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
 function appInstall(){if(appEvt){const e=appEvt;appEvt=null;e.prompt();(e.userChoice||Promise.resolve()).then(()=>{try{renderLobby()}catch(_){}});return}appHow=!appHow;try{renderLobby()}catch(_){}}
 function appRow(){if(appSA())return `<div><span><b>앱으로 실행 중</b><small>홈 화면에서 열어서 전체 화면으로 플레이하고 있어요</small></span></div>`;
@@ -1489,7 +1488,7 @@ setTimeout(()=>{if(syId())sySync()},1500);window.addEventListener('online',()=>{
 const PV=[5,10,20,40,80,160,320],EVN=['기본형','개량형','정예형','최종형'],EVC=['#9aa6b2','#7fd0ff','#c48bff','#ffd23f'];
 SAVE.evo=SAVE.evo||{};SAVE.parts=SAVE.parts||0;SAVE.medals=SAVE.medals||0;
 if(!SAVE.evoMig){for(const id in SAVE.owned){const d=TB[id];if(d&&SAVE.owned[id]>1){SAVE.parts+=(SAVE.owned[id]-1)*PV[d.r];SAVE.owned[id]=1}}SAVE.evoMig=1}
-let labOn=false,csL=null;const LABD=()=>labOn?SAVE.lab.deck:csL?[csL.id,...SAVE.deck.filter(x=>x!==csL.id)]:SAVE.deck;const evo=id=>labOn?SAVE.lab.ev:csL&&csL.id===id?csL.f:SAVE.evo[id]||0,stars=evo;
+let labOn=false,csL=null;const LABD=()=>labOn?SAVE.lab.deck:csL?[csL.id,...SAVE.deck.filter(x=>x!==csL.id)]:SAVE.deck;const evo=id=>labOn?(+SAVE.lab.ev||0):csL&&csL.id===id?csL.f:SAVE.evo[id]||0,stars=evo;
 SAVE.st=SAVE.st||{};SAVE.ach=SAVE.ach||{};SAVE.own=SAVE.own||{};SAVE.spF=SAVE.spF||{};
 {const G=['ren','ivel','raon','verk','kael','noctar','maru','harvan','lucien','morkan'];SAVE.spKeep=SAVE.spKeep||{};for(const id of G){if(SAVE.owned&&SAVE.owned[id]){SAVE.spKeep[id]={owned:1,own:(SAVE.own||{})[id]||0,evo:(SAVE.evo||{})[id]||0,trait:(SAVE.traits||{})[id]||null};delete SAVE.owned[id]}if(SAVE.deck)SAVE.deck=SAVE.deck.filter(x=>x!==id)}}
 if(!SAVE.st40){SAVE.st40=1;for(const m of MAPS)for(const q of['','#1','#m','#4'])delete SAVE.seen[m.id+q]}
@@ -3641,7 +3640,8 @@ function renderLobby(){$('coins').textContent=SAVE.infC?'∞':SAVE.coins;$('gcn'
   <div><span><b>튜토리얼 다시 보기</b><small>처음 시작할 때 나오는 안내를 다시 따라 해요 (보상은 처음 한 번만)</small></span><button data-s="tut">다시 보기</button></div>
   <div><span><b>계정 관리 · 삭제</b><small>계정 전환, 이름·PIN 변경, 계정 삭제는 계정 화면에서 할 수 있어요</small></span><button data-go="acct">계정 화면 열기</button></div>
   <div><span><b>데이터 초기화</b><small>다이아, 캐릭터, 별, 기록이 모두 처음으로 돌아가요</small></span><button class="danger" data-s="reset">${resetArm?'정말 초기화할까요? 한 번 더 누르세요':'초기화'}</button></div>`}}
-const UPV=[  {v:'4.8',t:'새 소리 · 새 얼굴',l:['효과음이 새로워졌어요: 버튼, 부대 배치·판매, 강화, 웨이브 시작·클리어, 승리·패배, 보상, 필살기 소리가 모두 바뀌었어요','부대마다 공격 소리가 달라요: 총, 활·칼·창, 대포·로켓, 얼음, 마법, 레이저, 충격파','적이 쓰러질 때, 폭발할 때, 보스가 쓰러질 때 소리도 새로워졌어요','사람 캐릭터 새 단장: 두 눈과 볼터치가 있는 얼굴, 명암이 들어간 옷과 벨트, 새 부츠, 반짝이는 헬멧','이제 캐릭터가 무기를 손으로 잡고 있어요','도감·덱 카드에서 캐릭터 머리가 잘리던 문제를 고쳤어요']},
+const UPV=[  {v:'4.9',t:'버그 수정',l:['실험실에서 특정 맵에 부대를 놓으려 할 때 게임이 멈추던 문제를 고쳤어요','홈 화면에 추가했을 때 완료 알림이 뜨지 않던 문제를 고쳤어요','저장 데이터 일부가 손상됐을 때 게임이 시작되지 않던 문제를 고쳤어요 (안전하게 새로 시작해요)','오래된 저장 데이터의 골드·레벨 값이 이상하게 보일 수 있던 문제를 고쳤어요']},
+  {v:'4.8',t:'새 소리 · 새 얼굴',l:['효과음이 새로워졌어요: 버튼, 부대 배치·판매, 강화, 웨이브 시작·클리어, 승리·패배, 보상, 필살기 소리가 모두 바뀌었어요','부대마다 공격 소리가 달라요: 총, 활·칼·창, 대포·로켓, 얼음, 마법, 레이저, 충격파','적이 쓰러질 때, 폭발할 때, 보스가 쓰러질 때 소리도 새로워졌어요','사람 캐릭터 새 단장: 두 눈과 볼터치가 있는 얼굴, 명암이 들어간 옷과 벨트, 새 부츠, 반짝이는 헬멧','이제 캐릭터가 무기를 손으로 잡고 있어요','도감·덱 카드에서 캐릭터 머리가 잘리던 문제를 고쳤어요']},
   {v:'4.7',t:'안전한 연동 · 앱처럼 설치',l:['기기 연동: 연동 코드를 넣으면 바로 덮어쓰지 않고, 이 기기와 서버(코드 주인)의 진행(캐릭터·사령관 레벨·별·다이아)을 먼저 비교해서 보여 줘요','세 가지 중에 고를 수 있어요: 「서버 진행으로 바꾸기」, 「둘 다 합치기」(캐릭터·별·업적·기록은 더 많은 쪽을 남겨요), 「이 기기 진행으로 덮기」','이 기기의 진행이 더 많으면 경고가 뜨고, 진행이 사라지는 선택은 한 번 더 확인해요','홈 화면에 추가: 더보기 → 설정에서 휴대폰 홈 화면에 게임 아이콘을 만들 수 있어요. 누르면 주소창 없이 전체 화면으로 열려요','링크 미리보기: 카카오톡 등에 게임 주소를 보내면 게임 그림과 소개가 함께 보여요']},
   {v:'4.6',t:'새해 이벤트 「해돋이 수비대」',l:['새해 이벤트 「해돋이 수비대」가 열렸어요 (1월 18일까지 · 이 기간에는 일반 이벤트 대신 열려요)','세뱃돈 봉투: 하루에 하나씩, 7일 동안 다이아·골드·부품·훈장과 「복」을 받아요','새 맵 「해돋이 언덕」에서 해돋이 작전(쉬움·보통·어려움)을 깨고 복을 모아요. 맵 전용 음악도 있어요','새해 미션 6개와 모두 완료 보너스, 복 교환소가 생겼어요','한정 스킨 「새해 해돋이」: 전통 갓과 색동 받침대, 떠오르는 햇살','적 디자인: 에메랄드 숲·해돋이 언덕의 적(슬라임, 달리기 적, 딱정벌레, 치료 적, 분열 적, 위장 적, 날벌레 등)과 화산의 마그마 적이 새 그림으로 바뀌었어요','공격 효과: 폭발, 총구 섬광, 연기가 새 그림으로 바뀌었어요','기기 연동: 마지막 연동 시간(몇 분 전)이 보이고, 서버에 아직 올리지 못한 진행이 있으면 알려 줘요','기기 연동: 연결에 실패하면 안내가 뜨고, 자동으로 다시 시도해요. 다시 연결되면 알려 줘요']},
   {v:'4.5',t:'새 옷 입은 수비대',l:['맵 디자인이 새로워졌어요: 숲의 나무, 길가의 덤불·바위·풀잎이 새 그림으로 바뀌었어요','사막·해변·협곡 맵의 땅과 숲길·모랫길에 모래 물결 무늬가 생겼어요','모든 부대가 돌로 된 새 받침대 위에 서요 (진화하면 받침대 모양도 바뀌어요)','부대를 놓을 때 놓을 수 있는 칸이 틀로 표시되고, 놓을 칸은 초록(가능)·주황(불가)으로 보여요','버튼이 입체감 있는 새 디자인으로 바뀌었어요 (주요 버튼 노랑, 공습 빨강, 일괄 강화 초록, 나머지는 화면에 맞춘 어두운 버튼)','아래 메뉴, 확대·축소·전체화면·음악 버튼, 소리 버튼에 새 아이콘이 붙었어요 (화면 색에 맞춘 어두운 버튼)','그림 출처: Kenney (kenney.nl) 무료 그림']},
