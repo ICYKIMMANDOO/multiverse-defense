@@ -1854,10 +1854,10 @@ function csLobby(box){if(!CST[csSel]||!csOpen(csSel)&&!csG(csSel)&&!CS_DT[csSel]
  const id=csSel,C=CST[id],d=TW[csK(id)],n=csN(id),nm=csNm(id),hd=document.createElement('div');hd.className='cshd';
  if(!csOpen(id)&&csG(id)){hd.innerHTML=`<p>메인 스토리 챕터 3 「멀티버스의 끝」의 마지막 맵 「${MAPS[WS[9]-1].name}」 ${code(WS[9]-1,5)}를 깨면 열려요. 챕터 3 결말 이후의 이야기라서, 결말을 먼저 보고 오는 게 좋아요.</p>`;box.append(hd);return}
  if(!csOpen(id)&&id==='lucien'){hd.innerHTML=`<div class="csp"></div><div><h3>루시엔의 이야기 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm"><b>12월 23일</b>에 열려요 · D-${luD()}<br>5화로 된 이야기예요.</p><button class="primary" data-lu2="1">▶ 예고편 보기</button></div>`;hd.querySelector('.csp').append(csIco(id,96,1,0));hd.querySelector('[data-lu2]').onclick=()=>trlLu(()=>renderLobby());box.append(hd);return}
- if(!csOpen(id)&&id==='maru'){hd.innerHTML=`<div class="csp"></div><div><h3>${nm}: 뉴 에라 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm"><b>12월 24일</b>에 열려요 · D-${arD()}<br>5화로 된 이야기예요. 난이도 <b>매우 어려움</b> (메인 스토리 챕터 1 월드 3 마지막 맵 수준)</p></div>`;hd.querySelector('.csp').append(csIco(id,96,1,0));box.append(hd);return}
+ if(!csOpen(id)&&id==='maru'){hd.innerHTML=`<div class="csp"></div><div><h3>${nm}: 뉴 에라 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm"><b>12월 24일</b>에 열려요 · D-${arD()}<br>5화로 된 이야기예요. 난이도 <b>매우 어려움</b> (메인 스토리 챕터 1 월드 3 마지막 맵 수준)</p><button class="primary" data-ar2="1">▶ 예고편 보기</button></div>`;hd.querySelector('.csp').append(csIco(id,96,1,0));hd.querySelector('[data-ar2]').onclick=()=>trlAr(()=>renderLobby());box.append(hd);return}
  if(!csOpen(id)){hd.innerHTML=`<p>메인 스토리 ${WLD[CSW[id]][0]} 「${WLD[CSW[id]][1]}」가 열리면 읽을 수 있어요. 캐릭터를 가지고 있으면 바로 열려요.</p>`;box.append(hd);return}
- hd.innerHTML=csG(id)?`<div class="csp"></div><div><h3>프로텍터스: 지키는 자들 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm">${n} / 5화 · 챕터 3 결말 다음 날부터 챕터 4 직전까지의 이야기예요. 주인공 없이 <b>내 덱 그대로</b> 싸우고, 수비대 지원으로 시작 골드 ${PRG}을 더 받아요.<br>처음 깨면 다이아와 훈장 1개(5화는 훈장 3개)를 받아요. 다시 깨면 다이아 30.</p></div>`:C.hd!=null?`<div class="csp"></div><div><h3>${nm}: 뉴 에라 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm">${n} / 5화 · 전투마다 <b>${nm}</b>이(가) 덱 맨 앞에 함께 출전해요. 가지고 있지 않아도 괜찮아요. 모든 화에서 첫 모습으로 싸워요.<br>난이도 <b>매우 어려움</b> · 메인 스토리 챕터 1 월드 3 마지막 맵 수준이에요. 웨이브 ${WAVES}개, 덱을 단단히 준비하고 오세요.<br>처음 깨면 다이아를 받고, 5화를 깨면 훈장 2개를 더 받아요. 다시 깨면 다이아 40.</p></div>`:`<div class="csp"></div><div><h3>${nm}의 이야기 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm">${n} / 5화 · 전투마다 <b>${nm}</b>이(가) 덱 맨 앞에 함께 출전해요. 가지고 있지 않아도 괜찮아요. 1·2화는 첫 모습, 3·4화는 두 번째 모습, 5화는 마지막 모습으로 싸워요.<br>처음 깨면 다이아와 ${nm} 전용 재료를 받고, 5화를 깨면 훈장 2개를 더 받아요. 다시 깨면 다이아 30 · 재료 1.</p></div>`;
- hd.querySelector('.csp').append(csIco(id,96,0,n>=4?2:n>=2?1:0));box.append(hd);
+ hd.innerHTML=csG(id)?`<div class="csp"></div><div><h3>프로텍터스: 지키는 자들 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm">${n} / 5화 · 챕터 3 결말 다음 날부터 챕터 4 직전까지의 이야기예요. 주인공 없이 <b>내 덱 그대로</b> 싸우고, 수비대 지원으로 시작 골드 ${PRG}을 더 받아요.<br>처음 깨면 다이아와 훈장 1개(5화는 훈장 3개)를 받아요. 다시 깨면 다이아 30.</p></div>`:C.hd!=null?`<div class="csp"></div><div><h3>${nm}: 뉴 에라 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm">${n} / 5화 · 전투마다 <b>${nm}</b>이(가) 덱 맨 앞에 함께 출전해요. 가지고 있지 않아도 괜찮아요. 모든 화에서 첫 모습으로 싸워요.<br>난이도 <b>매우 어려움</b> · 메인 스토리 챕터 1 월드 3 마지막 맵 수준이에요. 웨이브 ${WAVES}개, 덱을 단단히 준비하고 오세요.<br>처음 깨면 다이아를 받고, 5화를 깨면 훈장 2개를 더 받아요. 다시 깨면 다이아 40.</p><button data-ar2="1">▶ 예고편 보기</button></div>`:`<div class="csp"></div><div><h3>${nm}의 이야기 <small>${C.w}</small></h3><p>${C.ds}</p><p class="csm">${n} / 5화 · 전투마다 <b>${nm}</b>이(가) 덱 맨 앞에 함께 출전해요. 가지고 있지 않아도 괜찮아요. 1·2화는 첫 모습, 3·4화는 두 번째 모습, 5화는 마지막 모습으로 싸워요.<br>처음 깨면 다이아와 ${nm} 전용 재료를 받고, 5화를 깨면 훈장 2개를 더 받아요. 다시 깨면 다이아 30 · 재료 1.</p></div>`;
+ hd.querySelector('.csp').append(csIco(id,96,0,n>=4?2:n>=2?1:0));{const ab=hd.querySelector('[data-ar2]');if(ab)ab.onclick=()=>trlAr(()=>renderLobby())}box.append(hd);
  C.e.forEach((E,e)=>{const op=e<=n,dn=e<n,el=document.createElement('article');el.className='map csc'+(op?'':' lock')+(dn?' dn':'');const cv=document.createElement('canvas');cv.width=480;cv.height=300;cv.getContext('2d').drawImage(csMap(id,e).bg,0,0,480,300);el.append(cv);const dv=document.createElement('div');el.append(dv);
   const mr=WKR.find(r=>r[0]===E[2])||WKR[0],F=csG(id)?{n:'내 덱 그대로'}:SPV[id][csFm(id,e)],[dc,mc]=(C.rw||CSRW)[e],HW=C.hd!=null;
   dv.innerHTML=`<h3>제${e+1}화 · ${op?E[0]:'???'}${dn?' <span class="tag" style="--rc:#3fbf6a">완료</span>':''}</h3><p>${op?E[3]:'앞 이야기를 끝내면 열려요'}</p><p class="spm">적 「${mr[1]}」 · ${mr[2]}${e===4?' · 마지막 웨이브에 대왕':''}<br>${csG(id)?`출전 <b>내 덱 그대로</b> · 웨이브 ${SPW} · 시작 골드 ${SPG[e]+PRG}`:`함께 출전 <b>${F.n}</b> · 웨이브 ${HW?WAVES:SPW} · 시작 골드 ${HW?SGF('story',C.hd,e+1):SPG[e]}${HW?' · 난이도 매우 어려움':''}`}<br><em>${csG(id)?(dn?'다시 클리어: 다이아 30':`첫 클리어: 다이아 ${dc} · 훈장 ${e===4?3:1}`):dn?(C.rw?'다시 클리어: 다이아 40':'다시 클리어: 다이아 30 · 재료 1'):`첫 클리어: 다이아 ${dc}${mc?` · ${nm} 전용 재료 ${mc}`:''}${e===4?' · 훈장 2':''}`}</em></p>`;
@@ -4239,6 +4239,333 @@ function trlLu(cb,ask){if(trlOn){cb&&cb();return}trlOn=true;const ov=document.cr
  const play=()=>{const st=ov.querySelector('.tst');if(st)st.remove();ov.classList.add('on');try{bgmStop()}catch(e){}if(au){if(au.state==='suspended'&&!bgOff)au.resume();const b=au.currentTime+.08;for(const[tt,fn,a]of sched){try{A[fn](b+tt,...a)}catch(e){}}const pb=b+TOT;[0,1.6,3.2,4.8].forEach((o,i)=>{try{A.key(pb+o+.1,[392,330,262,523][i],.09)}catch(e){}});try{A.hit(pb+6.6,.6)}catch(e){}}t0=performance.now();loop()};
  if(ask)ov.querySelector('.tst .primary').onclick=play;else play()}
 
+function AR_TRL(){
+const W=1920,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;let g=cv.getContext('2d');const OFF=document.createElement('canvas');OFF.width=W;OFF.height=H;const og=OFF.getContext('2d');
+function onLayer(fn){const m=g;og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,W,H);og.setTransform(m.getTransform());og.globalAlpha=1;og.globalCompositeOperation='source-over';og.filter='none';g=og;try{fn()}finally{g=m}m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(OFF,0,0);m.restore()}const DUR=70;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t;
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const STARS=(()=>{const r=rnd(7),a=[];for(let i=0;i<300;i++)a.push([r()*W,r()*H*.55,r()*1.4+.2,r()*6]);return a})();
+/* 구름: 미리 그려 둔 흐린 층 */
+function mkClouds(seed,col,n,y0,y1){const c=document.createElement('canvas');c.width=W*1.5;c.height=H;const x=c.getContext('2d');x.filter='blur(28px)';const r=rnd(seed);for(let i=0;i<n;i++){x.fillStyle=col;x.globalAlpha=.25+r()*.5;x.beginPath();x.ellipse(r()*c.width,lerp(y0,y1,r()),120+r()*380,40+r()*110,0,0,7);x.fill()}return c}
+let CL1,CL2,CL3,CLW;
+/* ---------- 공통 ---------- */
+function grad(c1,c2,c3,mid=.55){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,c1);gr.addColorStop(mid,c2);gr.addColorStop(1,c3);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+function stars(t,a){g.save();for(const[x,y,r,p]of STARS){g.globalAlpha=a*(.3+.7*Math.abs(Math.sin(t*.9+p)));g.fillStyle='#dfe8ff';g.fillRect(x,y,r,r)}g.restore()}
+function glow(x,y,r,col,a=1){g.save();g.globalAlpha=a;const gl=g.createRadialGradient(x,y,0,x,y,r);gl.addColorStop(0,col);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(x-r,y-r,r*2,r*2);g.restore()}
+function sea(t,y0,top,bot,o={}){const gr=g.createLinearGradient(0,y0,0,H);gr.addColorStop(0,top);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,y0,W,H-y0);const still=o.still||0,sp=o.sp==null?1:o.sp;
+ g.save();for(let i=0;i<46;i++){const yy=y0+4+i*i*.42;if(yy>H)break;const amp=(1-still)*(1+i*.18);g.strokeStyle=o.line||'rgba(160,190,230,.18)';g.lineWidth=.8+i*.06;g.globalAlpha=.15+.018*i;g.beginPath();for(let x=-20;x<=W+20;x+=30){const yv=yy+Math.sin(x*.009+t*sp*(1.1+i*.02)+i*1.7)*amp+Math.sin(x*.023-t*sp*.7+i)*amp*.4;x>-20?g.lineTo(x,yv):g.moveTo(x,yv)}g.stroke()}g.restore();
+ if(o.refl){const[rx,rc]=o.refl;g.save();g.globalCompositeOperation='lighter';const r=rnd(3);for(let i=0;i<120;i++){const yy=y0+r()*(H-y0),w=(20+r()*120)*(1+(yy-y0)/(H-y0)),xx=rx+(r()-.5)*(60+(yy-y0)*.5)+Math.sin(t*2+i)*8;g.globalAlpha=(1-still)*.4*r()+still*.15;g.fillStyle=rc;g.fillRect(xx-w/2,yy,w,2)}g.restore()}}
+function bars(){g.fillStyle='#000';g.fillRect(0,0,W,138);g.fillRect(0,H-138,W,138)}
+function vign(a=.7){const gr=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*1.0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+function fade(a,col='#000'){if(a<=0)return;g.save();g.globalAlpha=cl(a);g.fillStyle=col;g.fillRect(0,0,W,H);g.restore()}
+function grain(t){const r=rnd((t*24|0)+3);g.save();g.globalAlpha=.06;for(let i=0;i<900;i++){g.fillStyle=r()<.5?'#fff':'#000';g.fillRect(r()*W,r()*H,2,2)}g.restore()}
+function grade(col,a){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,W,H);g.restore()}
+function flare(x,y,a,col='255,200,150'){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a;const gr=g.createLinearGradient(0,y,W,y);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(x/W,`rgba(${col},.55)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,y-3,W,6);glow(x,y,180,`rgba(${col},.6)`);g.restore()}
+function rain(t,a,ang=.25){const r=rnd(21);g.save();g.globalAlpha=a;g.strokeStyle='rgba(190,200,220,.35)';g.lineWidth=1.3;for(let i=0;i<420;i++){const x=(r()*W*1.3+t*300*ang*3)%(W*1.3)-W*.15,y=(r()*H+t*1400*(.7+r()*.6))%H,l=30+r()*40;g.beginPath();g.moveTo(x,y);g.lineTo(x-l*ang,y+l);g.stroke()}g.restore()}
+function bolt(x,y0,y1,seed,a){const r=rnd(seed);g.save();g.globalAlpha=a;g.strokeStyle='#e8f0ff';g.shadowColor='#9ab8ff';g.shadowBlur=30;g.lineWidth=4;g.beginPath();let xx=x;g.moveTo(xx,y0);for(let y=y0;y<y1;y+=40){xx+=(r()-.5)*70;g.lineTo(xx,y)}g.stroke();g.restore()}
+/* ---------- 글자 ---------- */
+function txt(s,x,y,o){g.save();g.textAlign=o.align||'center';g.textBaseline='middle';g.font=`${o.w||700} ${o.size||48}px ${o.font||'"Noto Sans KR"'}`;if(o.sp)g.letterSpacing=o.sp+'px';g.globalAlpha=o.a==null?1:o.a;if(o.blur){g.shadowColor=o.glow||'rgba(0,0,0,.9)';g.shadowBlur=o.blur}g.fillStyle=o.col||'#eee';g.fillText(s,x,y);g.restore()}
+const alphaIn=(t,a,b,fi=.5,fo=.5)=>t<a||t>b?0:Math.min(cl((t-a)/fi),cl((b-t)/fo));
+/* 내레이션 자막 */
+function vo(s,who,t,a,b){const al=alphaIn(t,a,b,.35,.35);if(!al)return;txt(s,W/2,H-205,{size:40,w:400,col:'#f2efe8',a:al,blur:12});if(who)txt(who,W/2,H-160,{size:22,w:300,col:'#a8b0bc',a:al*.9,sp:4})}
+/* 검은 화면 자막 카드 (마블식) */
+function card(s,t,a,b,o={}){if(t<a||t>b)return;const k=(t-a)/(b-a),al=Math.min(cl((t-a)/.25),cl((b-t)/.3));g.fillStyle='#000';g.fillRect(0,0,W,H);const sc=1+k*.06;g.save();g.translate(W/2,H/2);g.scale(sc,sc);
+ onLayer(()=>{g.save();g.globalAlpha=al;g.textAlign='center';g.textBaseline='middle';g.font=`900 ${o.size||96}px "Noto Serif KR"`;g.letterSpacing=(o.sp||14)+'px';const gr=g.createLinearGradient(-500,-60,500,60);gr.addColorStop(0,'#8a8f98');gr.addColorStop(.5,'#f4f1ea');gr.addColorStop(1,'#7a7f88');g.fillStyle=gr;g.shadowColor='rgba(255,255,255,.25)';g.shadowBlur=20;g.fillText(s,0,0);
+ // 빛 훑기
+ const sx=lerp(-700,700,k);g.globalCompositeOperation='source-atop';const sw=g.createLinearGradient(sx-120,0,sx+120,0);sw.addColorStop(0,'rgba(255,255,255,0)');sw.addColorStop(.5,'rgba(255,255,255,.55)');sw.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sw;g.fillRect(-900,-120,1800,240);g.restore()});g.restore()}
+/* ---------- 실루엣 인물 (사람 비율) ---------- */
+// h: 키(px). 발 위치 x,y. o.pose: 'stand','look','punch','raise','draw','hammer','fall'. o.hair, o.coat(망토 길이), o.rim: 테두리 빛 색
+function person(x,y,h,o={}){if(g!==og){onLayer(()=>person(x,y,h,o));return}const u=h/8;g.save();g.translate(x,y);if(o.flip)g.scale(-1,1);if(o.rot)g.rotate(o.rot);const col=o.col||'#06070a';g.fillStyle=col;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';
+ const P=o.pose||'stand',wind=o.wind||0,t=o.t||0;
+ const sh=-6.6*u,hip=-3.9*u,hw=o.big?1.35:1;
+ // 다리
+ g.lineWidth=u*.62*hw;g.beginPath();g.moveTo(-.38*u*hw,hip);g.lineTo(-.6*u*hw,-.1*u);g.moveTo(.38*u*hw,hip);g.lineTo(P==='punch'?1.2*u:.6*u*hw,-.1*u);g.stroke();
+ // 몸통
+ g.beginPath();g.moveTo(-1.05*u*hw,sh);g.quadraticCurveTo(-1.15*u*hw,(sh+hip)/2,-.72*u*hw,hip);g.lineTo(.72*u*hw,hip);g.quadraticCurveTo(1.15*u*hw,(sh+hip)/2,1.05*u*hw,sh);g.closePath();g.fill();
+ // 코트 자락 (바람)
+ if(o.coat){g.beginPath();g.moveTo(-1*u*hw,sh+.4*u);g.lineTo(-1.1*u*hw-wind*u*.6,hip+o.coat*u);g.quadraticCurveTo(-wind*u*1.4,hip+o.coat*u*.8+Math.sin(t*6)*u*.2,-1.6*u-wind*u*1.8,hip+o.coat*u*.6+Math.sin(t*5)*u*.3);g.lineTo(-.6*u,hip);g.closePath();g.fill();
+  g.beginPath();g.moveTo(1*u*hw,sh+.4*u);g.lineTo(1.1*u*hw-wind*u*.3,hip+o.coat*u);g.lineTo(.4*u,hip);g.closePath();g.fill()}
+ if(o.scarf){const L=1+wind*.9,wv=Math.sin(t*6.5)*u*.35;g.beginPath();g.moveTo(-.4*u,sh-.15*u);g.bezierCurveTo(-.9*u*L,sh+wv*.5,-1.2*u*L,sh+.9*u-wv,-1.5*u*L,sh+1.7*u+wv);g.lineTo(-1.25*u*L,sh+1.8*u+wv);g.bezierCurveTo(-1*u*L,sh+1*u-wv,-.8*u*L,sh+.4*u+wv*.5,-.3*u,sh+.3*u);g.fill()}
+ // 팔
+ g.lineWidth=u*.5*hw;const arm=(sx,a1,a2,l1=1.5,l2=1.4)=>{const ex=sx+Math.sin(a1)*l1*u,ey=sh+.25*u+Math.cos(a1)*l1*u,hx=ex+Math.sin(a2)*l2*u,hy=ey+Math.cos(a2)*l2*u;g.beginPath();g.moveTo(sx,sh+.25*u);g.lineTo(ex,ey);g.lineTo(hx,hy);g.stroke();g.beginPath();g.arc(hx,hy,u*.32*hw,0,7);g.fill();return[hx,hy]};
+ let hands=[];
+ if(P==='stand'){hands=[arm(-.95*u*hw,.15,.05),arm(.95*u*hw,-.15,-.05)]}
+ else if(P==='look'){hands=[arm(-.95*u,.2,.1),arm(.95*u,-.9,-2.2,1.4,1.2)]}
+ else if(P==='raise'){hands=[arm(-.95*u,.25,.1),arm(.95*u,-2.6,-3.0)]}
+ else if(P==='punch'){const L=o.reach||1.4;hands=[arm(-.95*u,-.6,-1.2),arm(.95*u,1.57,1.57,1.5,L)]}
+ else if(P==='wind'){hands=[arm(-.95*u,.4,.6),arm(.95*u,-1.9,-2.6)]}
+ else if(P==='draw'){hands=[arm(-.95*u,-.5,-1.3),arm(.95*u,-.6,-1.4)]}
+ else if(P==='hammer'){const a=o.swing||0;hands=[arm(-.95*u,.3,.2),arm(.95*u,lerp(-2.9,-.9,a),lerp(-3.1,-.6,a))]}
+ else if(P==='fall'){hands=[arm(-.95*u,-2.4,-2.8),arm(.95*u,2.5,2.9)]}
+ else if(P==='reach'){hands=[arm(-.95*u,.2,.1),arm(.95*u,-2.9,-3.1,1.5,1.6)]}
+ // 머리
+ const hy=sh-.95*u,hr=.62*u;g.beginPath();g.moveTo(-.28*u,sh);g.lineTo(-.28*u,sh-.4*u);g.lineTo(.28*u,sh-.4*u);g.lineTo(.28*u,sh);g.fill();g.beginPath();g.ellipse(0,hy,hr*.86,hr,0,0,7);g.fill();
+ if(o.hair==='spiky'){g.beginPath();g.moveTo(-hr,hy);for(let i=0;i<=8;i++){const a=Math.PI*1.05+i*Math.PI*.9/8,r=i%2?hr*1.05:hr*1.45+Math.sin(t*5+i)*hr*.05*wind;g.lineTo(Math.cos(a)*r-wind*u*.08*i,hy+Math.sin(a)*r)}g.lineTo(hr,hy);g.fill()}
+ if(o.hair==='bob'){g.beginPath();g.ellipse(0,hy-.1*u,hr*1.1,hr*1.08,0,Math.PI*.9,Math.PI*2.1);g.lineTo(hr*1.05,hy+.6*u);g.lineTo(-hr*1.05,hy+.6*u);g.fill()}
+ if(o.hair==='crop'){if(o.hairCol)g.fillStyle=o.hairCol;g.beginPath();g.ellipse(0,hy-.15*u,hr*.95,hr*.95,0,Math.PI,0);g.fill()}
+ g.fillStyle=col;if(o.beard){g.beginPath();g.moveTo(-hr*.7,hy+.1*u);g.quadraticCurveTo(0,hy+1.6*u,hr*.7,hy+.1*u);g.fill()}
+ if(o.hat){g.beginPath();g.ellipse(0,hy-hr*1.1,hr*1.15,hr*.55,0,0,7);g.fill();g.fillRect(-hr*.8,hy-hr*1.2,hr*1.6,hr*.5)}
+ if(o.tool==='hammer'&&hands[1]){const[hx,hy2]=hands[1];g.save();g.translate(hx,hy2);g.rotate(Math.atan2(hy2-(sh),hx)+(o.swing||0)*.4);g.fillRect(-u*.12,-u*.1,u*.24,u*1.8);g.fillRect(-u*.6,u*1.6,u*1.2,u*.55);g.restore()}
+ if(o.tool==='anchor'){g.save();g.translate(1.6*u,-.2*u);anchor(0,-4.2*u,u*.019,.05,col,col);g.restore()}
+ // 테두리 빛
+ if(o.rim){g.globalCompositeOperation='source-atop';const sd=(o.rimX||1)<0?-1:1;
+ // 실루엣을 빛 반대쪽으로 살짝 옮겨 그 차이만큼 테두리를 남긴다
+ g.save();g.globalCompositeOperation='destination-out';g.restore();
+ const rg=g.createLinearGradient(-1.6*u*sd,0,1.6*u*sd,0);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(.62,'rgba(0,0,0,0)');rg.addColorStop(.9,o.rim.replace(/[\d.]+\)$/,'.35)'));rg.addColorStop(1,o.rim);g.fillStyle=rg;g.fillRect(-1.6*u,-10*u,3.2*u,11*u);
+ const tg=g.createLinearGradient(0,-8.6*u,0,-6*u);tg.addColorStop(0,o.rim.replace(/[\d.]+\)$/,'.45)'));tg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=tg;g.fillRect(-8*u,-10*u,16*u,4*u)}
+ g.restore()}
+/* ---------- 소품 ---------- */
+function anchor(x,y,s,rot=0,col='#2a2d34',hl='#6a707c'){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);g.strokeStyle=col;g.fillStyle=col;g.lineCap='round';g.lineWidth=22;
+ g.beginPath();g.moveTo(0,-160);g.lineTo(0,120);g.stroke();g.lineWidth=18;g.beginPath();g.moveTo(-70,-110);g.lineTo(70,-110);g.stroke();g.lineWidth=22;g.beginPath();g.arc(0,40,110,Math.PI*.12,Math.PI*.88);g.stroke();
+ for(const sd of[-1,1]){g.beginPath();g.moveTo(sd*Math.cos(Math.PI*.12)*110,40+Math.sin(Math.PI*.12)*110);g.lineTo(sd*125,40);g.lineTo(sd*82,70);g.fill()}
+ g.lineWidth=14;g.beginPath();g.arc(0,-190,30,0,7);g.stroke();if(hl!==col){g.strokeStyle=hl;g.lineWidth=4;g.beginPath();g.moveTo(-8,-150);g.lineTo(-8,100);g.stroke();g.beginPath();g.arc(0,40,104,Math.PI*.55,Math.PI*.85);g.stroke()}g.restore()}
+function chain(x1,y1,x2,y2,w=10,col='#7d828c',sag=.06){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(2,d/(w*2.4)|0),a=Math.atan2(y2-y1,x2-x1);g.save();g.strokeStyle=col;g.lineWidth=w*.42;for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x1,x2,t),y=lerp(y1,y2,t)+Math.sin(t*Math.PI)*d*sag;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,w*1.4,i%2?w*.32:w*.78,0,0,7);g.stroke();g.restore()}g.restore()}
+function ship(x,y,s,o={}){g.save();g.translate(x,y);g.scale(s,s);const hull=o.hull||'#0a0b0e',sail=o.sail||'#0a0b0e';g.fillStyle=hull;
+ g.beginPath();g.moveTo(-210,-30);g.lineTo(230,-40);g.quadraticCurveTo(200,40,140,60);g.lineTo(-160,60);g.quadraticCurveTo(-210,30,-210,-30);g.fill();g.fillRect(150,-90,70,55);g.fillRect(-200,-70,60,45);
+ g.strokeStyle=hull;g.lineWidth=7;for(const[mx,mh]of(o.masts||[[-80,330],[20,380],[120,300]])){g.beginPath();g.moveTo(mx,-30);g.lineTo(mx,-mh);g.stroke();g.fillStyle=sail;for(let k=0;k<3;k++){const y1=-mh+20+k*(mh-60)/3,y2=y1+(mh-80)/3;g.beginPath();g.moveTo(mx-75+k*6,y1);g.quadraticCurveTo(mx+(o.wind||18),(y1+y2)/2,mx-80+k*6,y2);g.lineTo(mx+80-k*6,y2);g.quadraticCurveTo(mx+80+(o.wind||18),(y1+y2)/2,mx+75-k*6,y1);g.fill()}}
+ g.lineWidth=2;g.beginPath();g.moveTo(230,-40);g.lineTo(o.masts?o.masts[0][0]:-80,-(o.masts?o.masts[0][1]:330));g.moveTo(-210,-30);g.lineTo(120,-300);g.stroke();
+ if(o.flag){g.fillStyle=o.flag;const[mx,mh]=(o.masts||[[20,380]])[1]||[20,380];g.beginPath();g.moveTo(mx,-mh);g.quadraticCurveTo(mx+50,-mh+10,mx+90,-mh+6);g.lineTo(mx,-mh+30);g.fill()}
+ g.restore()}
+function compass(x,y,r,ang){g.save();g.translate(x,y);const rim=g.createLinearGradient(-r,-r,r,r);rim.addColorStop(0,'#6a5020');rim.addColorStop(.4,'#d4a95a');rim.addColorStop(.6,'#8a6a2a');rim.addColorStop(1,'#3a2a10');g.fillStyle=rim;g.beginPath();g.arc(0,0,r*1.12,0,7);g.fill();
+ const face=g.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);face.addColorStop(0,'#efe4c6');face.addColorStop(1,'#a8946a');g.fillStyle=face;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='rgba(60,40,10,.8)';g.lineWidth=2;for(let i=0;i<32;i++){const a=i*Math.PI/16,l=i%8?r*.06:r*.16;g.beginPath();g.moveTo(Math.cos(a)*(r-l),Math.sin(a)*(r-l));g.lineTo(Math.cos(a)*r*.97,Math.sin(a)*r*.97);g.stroke()}
+ g.font=`700 ${r*.14}px "Noto Serif KR"`;g.fillStyle='rgba(60,40,10,.85)';g.textAlign='center';g.textBaseline='middle';['N','E','S','W'].forEach((c,i)=>{const a=i*Math.PI/2-Math.PI/2;g.fillText(c,Math.cos(a)*r*.72,Math.sin(a)*r*.72)});
+ g.rotate(ang);g.fillStyle='#8a1e1e';g.beginPath();g.moveTo(0,-r*.84);g.lineTo(r*.07,0);g.lineTo(-r*.07,0);g.fill();g.fillStyle='#1e2a3e';g.beginPath();g.moveTo(0,r*.84);g.lineTo(r*.07,0);g.lineTo(-r*.07,0);g.fill();g.fillStyle='#c8a050';g.beginPath();g.arc(0,0,r*.06,0,7);g.fill();g.restore();
+ g.save();g.globalAlpha=.22;const sp=g.createLinearGradient(x-r,y-r,x+r,y+r);sp.addColorStop(0,'#fff');sp.addColorStop(.4,'rgba(255,255,255,0)');g.fillStyle=sp;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+function shock(x,y,k,col='255,255,255',sx=1100,sy=240){g.save();g.strokeStyle=`rgba(${col},${(1-k)*.9})`;g.lineWidth=24*(1-k)+2;g.beginPath();g.ellipse(x,y,k*sx,k*sy,0,0,7);g.stroke();g.restore()}
+function debris(x,y,k,seed,col='#0a0a0c'){const r=rnd(seed);g.save();g.fillStyle=col;for(let i=0;i<60;i++){const a=-Math.PI*(.1+r()*.8),sp=300+r()*900,px=x+Math.cos(a)*sp*k,py=y+Math.sin(a)*sp*k+900*k*k;g.globalAlpha=1-k;g.fillRect(px,py,4+r()*10,4+r()*10)}g.restore()}
+/* ---------- 장면 ---------- */
+const CUTS=[];function draw(t){g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+ let sh=0;for(const[a,d,m]of[[17.6,1,30],[22,.4,10],[46.4,.4,14],[50.6,1.2,22],[56.2,1.4,28]])if(t>=a&&t<a+d)sh=Math.max(sh,m*(1-(t-a)/d));
+ g.save();if(sh){const r=rnd(t*1000|0);g.translate((r()-.5)*sh,(r()-.5)*sh)}
+ if(t<12)A(t);else if(t<14)card('빈 왕좌의 해',t,12,14);else if(t<22)B(t);else if(t<28.6)C(t);else if(t<30)card('그리고',t,28.6,30,{size:80});else if(t<36.4)D(t);else if(t<47.4)E(t);else if(t<53.4)F(t);else if(t<56.2)G(t);else if(t<63.4)Tt(t);else Z(t);
+ g.restore();if(!(t>=56.2&&t<63.4))bars();grain(t);fade(1-cl(t/2.5));fade(cl((t-69.2)/.8));
+ for(const[a,col,d]of[[17.6,'#fff',.6],[50.6,'#fff',.5],[56.2,'#fff',.7]])if(t>=a&&t<a+d)fade(1-(t-a)/d,col)}
+function A(t){ // 밤바다, 황제의 배가 소용돌이로
+ const z=1+t*.006;g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
+ grad('#010207','#06101e','#0a1626',.6);stars(t,.8);glow(1320,250,520,'rgba(140,170,220,.16)');g.fillStyle='#d8dde6';g.beginPath();g.arc(1320,250,38,0,7);g.fill();glow(1320,250,120,'rgba(220,230,255,.45)');
+ g.drawImage(CL1,-t*12,40);
+ // 소용돌이 + 균열
+ if(t>5){const k=cl((t-5)/3);g.save();g.translate(1500,598);g.scale(1,.2);for(let i=0;i<12;i++){g.strokeStyle=`rgba(${110+i*8},${150+i*6},${230},${.35*k*(1-i/13)})`;g.lineWidth=5;g.beginPath();g.arc(0,0,30+i*34,t*1.6+i*.7,t*1.6+i*.7+4.2);g.stroke()}g.restore();
+  const rk=cl((t-8.2)/1.6);if(rk>0){glow(1500,560,300*rk,'rgba(150,190,255,.6)',rk);g.save();g.strokeStyle=`rgba(225,240,255,${rk})`;g.shadowColor='#8ab0ff';g.shadowBlur=26;g.lineWidth=3;g.beginPath();g.moveTo(1500,360);g.lineTo(1490,440);g.lineTo(1508,500);g.lineTo(1494,560);g.lineTo(1502,600);g.stroke();g.restore()}}
+ // 멀리 섬
+ g.fillStyle='#03060c';for(const[x,w,h]of[[160,420,40],[620,260,26],[980,340,34],[1780,300,30]]){g.beginPath();g.ellipse(x,602,w/2,h,0,Math.PI,0);g.fill()}
+ // 배
+ if(t>2.5){const k=cl((t-2.5)/7.5),x=lerp(250,1500,ease(k)),s=lerp(.75,.05,Math.pow(k,1.6));g.save();g.globalAlpha=1-cl((k-.88)/.12);ship(x,600,s,{sail:'#c9cdd4',hull:'#05070b',flag:'#d8dde6'});g.restore()}
+ sea(t,600,'#0a1828','#010306',{sp:.5,refl:[1320,'rgba(200,215,240,1)']});g.restore();vign(.8);grade('#2a4a7a',.25);
+ vo('스무 해 동안, 이 바다엔 황제가 있었다.','',t,2.6,6.2);vo('그가 떠난 날, 바다의 균형도 함께 사라졌다.','',t,7,11.4)}
+function B(t){ // 닻 함대, 폭풍, 닻 낙하
+ const lt=t-14;grad('#050404','#1c0c0c','#090505',.6);
+ const lf=[[15.1,1],[16.4,2],[19.3,3],[20.9,4]];let la=0;for(const[a,s]of lf)if(t>=a&&t<a+.25){la=1-(t-a)/.25;bolt(300+s*330,138,520,s,la)}if(la)fade(la*.25,'#cfd8ff');
+ g.drawImage(CL2,-lt*30-200,-80);g.globalAlpha=.8;g.drawImage(CL3,-lt*60,40);g.globalAlpha=1;
+ // 하늘 배 (아래로 사슬)
+ for(const[x,y,s,dx]of[[220,330,.42,12],[760,250,.6,8],[1400,300,.5,10],[1750,380,.35,14],[520,420,.3,16]]){const xx=x+lt*dx;ship(xx,y,s,{hull:'#080608',sail:'#140e10',wind:6});g.save();g.globalCompositeOperation='lighter';for(const k of[-80,10,90])glow(xx+k*s,y+10*s,24,'rgba(255,90,50,.6)');g.restore();chain(xx,y+40*s,xx-20,y+300*s,6,'rgba(60,50,50,.8)',.02)}
+ // 섬과 닻
+ const ax=1000,land=700,fk=cl((t-15.6)/2),ay=lerp(-700,land-250,ei(fk));
+ g.fillStyle='#070505';g.beginPath();g.moveTo(380,land+30);g.quadraticCurveTo(700,land-110,1000,land-90);g.quadraticCurveTo(1300,land-120,1640,land+30);g.fill();
+ // 마을 불빛
+ g.save();g.globalCompositeOperation='lighter';const r=rnd(2);for(let i=0;i<26;i++){const x=560+r()*900,y=land-20-r()*60;g.globalAlpha=t<17.6?.8:.8*(1-cl((t-17.6)/3));g.fillStyle='#ffb060';g.fillRect(x,y,3,3)}g.restore();
+ chain(ax,-50,ax,ay-420,20,'#3a3a40',.0);anchor(ax,ay-70,2.3,0,'#16171b','#5a5e68');
+ const still=cl((t-17.6)/2.5);sea(t,land+20,'#1a0a0a','#030101',{still,line:'rgba(230,120,100,.2)'});
+ if(t>=17.6){for(let i=0;i<3;i++){const k=cl((t-17.6-i*.3)/1.8);if(k<1)shock(ax,land+40,k,'255,180,150',1300,220)}debris(ax,land-40,cl((t-17.6)/1.6),4);
+  g.save();g.strokeStyle=`rgba(255,190,170,${.3*still})`;g.lineWidth=2;for(let i=1;i<7;i++){g.beginPath();g.ellipse(ax,land+50,560+i*120,60+i*22,0,0,7);g.stroke()}g.restore()}
+ rain(t,.7);vign(.85);grade('#7a2010',.3);
+ vo('"더 이상 아무도 떠나지 않는다."','닻 연합',t,18.6,21.8)}
+function C(t){ // 발라크
+ const lt=t-22;grad('#040406','#0e0e12','#040406');glow(W/2+40,H/2-80,700,'rgba(200,60,40,.35)');g.drawImage(CL3,-lt*40,-200);
+ const z=1.02+lt*.025;g.save();g.translate(W/2,H+330);g.scale(z,z);
+ // 쇠사슬 망토
+ person(0,0,1000,{hair:'crop',hairCol:'#30323a',coat:3,big:1,pose:'stand',rim:'rgba(255,120,90,.75)',rimX:220,t});
+ for(let i=0;i<6;i++)chain(-230,-820+i*22,230,-820+i*22,11,`rgba(${110-i*12},${105-i*12},${110-i*12},.95)`,.03);
+ g.restore();
+ // 닻 지팡이
+ g.save();g.translate(W/2+300,H+330);g.scale(z,z);chain(0,-1200,0,-980,8,'rgba(0,0,0,0)');anchor(0,-520,1.9,.04,'#07070a','#3a2a28');g.restore();
+ rain(t,.45);vign(.85);grade('#601810',.25);
+ vo('"자유는 강한 자의 사치다."','닻의 제독 · 발라크',t,22.6,25.2);vo('"황제는 떠났고, 그 값은 남은 자들이 치렀다."','',t,25.5,28.4)}
+function D(t){ // 아론 등장: 새벽 뱃머리, 나침반 클로즈업
+ const lt=t-30;
+ if(t<33.4){grad('#3a6a9c','#f2b886','#ffe2b0',.66);glow(W/2+380,640,900,'rgba(255,230,170,.75)');g.fillStyle='#fff6dc';g.beginPath();g.arc(W/2+380,640,70,0,7);g.fill();g.globalAlpha=.55;g.drawImage(CLW,-lt*20,60);g.globalAlpha=1;
+  sea(t,640,'#e8a878','#2a4a68',{sp:.6,line:'rgba(255,240,210,.35)',refl:[W/2+380,'rgba(255,240,200,1)']});
+  // 뱃머리
+  g.fillStyle='#1a120c';g.beginPath();g.moveTo(-50,H);g.lineTo(-50,860);g.lineTo(700,800);g.quadraticCurveTo(860,790,980,760);g.lineTo(1000,780);g.lineTo(760,H);g.fill();
+  const z=1+lt*.02;person(760,812,560*z,{hair:'spiky',coat:1.6,scarf:1,wind:1,pose:'stand',t,col:'#1a1410',rim:'rgba(255,230,170,1)',rimX:120});
+  vo('"누군가는 바다를 묶어서 지킨대."','아론',t,30.6,33.2)}
+ else{g.fillStyle='#050403';g.fillRect(0,0,W,H);glow(W/2,H/2,700,'rgba(255,180,110,.28)');const k=t-33.4;
+  // 손가락 실루엣
+  g.fillStyle='#020202';for(const[x,y,a]of[[W/2-470,H/2+260,.5],[W/2-500,H/2+120,.25],[W/2+470,H/2+250,-.5]]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,70,200,0,0,7);g.fill();g.restore()}
+  compass(W/2,H/2+20,360,.4+Math.sin(k*1.4)*.06);flare(W/2-150,H/2-160,.35+.2*Math.sin(k*3));
+  vo('"나는, 같이 건너서 지킬 거야."','',t,33.6,36.2)}
+ vign(.45);grade('#ffb060',.15)}
+function E(t){ // 몽타주
+ const cuts=[36.4,37.6,38.8,40.0,41.0,42.2,43.4,44.4,45.4,46.4,47.4];let i=0;while(t>=cuts[i+1])i++;const lt=t-cuts[i],d=cuts[i+1]-cuts[i],k=lt/d;
+ const z=1+k*.05;g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
+ if(i===0){ // 등불 아래 지도 그리는 손 (키라)
+  grad('#8ab8d8','#c8dce4','#7a6448',.5);glow(1500,200,800,'rgba(255,245,210,.8)');g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.15;for(let s=0;s<5;s++){g.fillStyle='#fff8e0';g.beginPath();g.moveTo(1300+s*120,138);g.lineTo(1380+s*120,138);g.lineTo(700+s*200,H);g.lineTo(600+s*200,H);g.fill()}g.restore();g.save();g.translate(W/2,H/2+80);g.rotate(-.05);const pg=g.createLinearGradient(-500,-260,500,260);pg.addColorStop(0,'#efe0bc');pg.addColorStop(1,'#a8946a');g.fillStyle=pg;g.fillRect(-560,-300,1120,600);g.strokeStyle='rgba(50,30,15,.85)';g.lineWidth=3;
+  const r=rnd(6);for(let s=0;s<9;s++){g.beginPath();g.ellipse(-420+r()*840,-220+r()*440,30+r()*70,14+r()*30,r(),0,7);g.stroke()}g.setLineDash([12,10]);g.beginPath();g.moveTo(-460,180);g.bezierCurveTo(-200,-200,100,200,lerp(-100,420,k),lerp(80,-160,k));g.stroke();g.setLineDash([]);
+  g.fillStyle='#3a2a1e';g.beginPath();g.ellipse(lerp(-60,460,k)+120,lerp(140,-120,k)+60,180,70,-.6,0,7);g.fill();g.fillRect(lerp(-100,420,k)-6,lerp(80,-160,k)-120,12,130);g.restore();
+  vo('"계산상으론… 무리야."','키라 · 항해사',t,36.5,37.55)}
+ else if(i===1){ // 불 앞의 노 요리사 실루엣
+  g.fillStyle='#060302';g.fillRect(0,0,W,H);const fl=.8+.2*Math.sin(t*23)+.1*Math.sin(t*37);glow(W/2+200,H/2+260,600*fl,'rgba(255,120,40,.6)');
+  g.save();g.globalCompositeOperation='lighter';const r=rnd((t*10|0));for(let s=0;s<30;s++){g.fillStyle='rgba(255,160,60,.8)';g.fillRect(W/2+100+r()*200,H/2+300-r()*400,3,3)}g.restore();
+  person(W/2-160,H-90,760,{hair:'crop',beard:1,hat:1,big:1,pose:'stand',rim:'rgba(255,140,60,.95)',rimX:180,t});
+  vo('"배는 바람으로 가고, 선원은 밥으로 간다."','보리 영감 · 요리사',t,37.65,38.75)}
+ else if(i===2){ // 도크의 망치
+  g.fillStyle='#040404';g.fillRect(0,0,W,H);glow(W/2+200,H/2,800,'rgba(255,170,90,.25)');const sw=eo(cl(lt/.35));person(W/2-120,H-100,820,{hair:'crop',beard:1,big:1,pose:'hammer',swing:sw,tool:'hammer',rim:'rgba(255,200,120,.8)',rimX:200,t});
+  if(lt>.35){const kk=cl((lt-.35)/.8);glow(W/2+330,H-200,400*(1-kk*.6),'rgba(255,190,90,.7)',1-kk);g.save();g.fillStyle='#ffcf80';const r=rnd(4);for(let s=0;s<50;s++){const a=-Math.PI*(r()),sp=200+500*r();g.globalAlpha=1-kk;g.fillRect(W/2+330+Math.cos(a)*sp*kk,H-200+Math.sin(a)*sp*kk+400*kk*kk,3,3)}g.restore()}
+  txt('말 없는 목수, 도크',W/2,H-170,{size:22,w:300,col:'#a8b0bc',sp:4,a:alphaIn(t,38.9,39.95,.2,.2)})}
+ else if(i===3){ // 사슬이 끊어진다
+  g.fillStyle='#050608';g.fillRect(0,0,W,H);glow(W/2,H/2,600,'rgba(120,140,170,.25)');const br=lt>.5;
+  if(!br)chain(-50,H/2-30,W+50,H/2+20,26,'#5a606a',.01);else{const q=eo(cl((lt-.5)/.6));g.save();g.translate(-q*120,q*60);g.rotate(q*.1);chain(-50,H/2-30,W/2-10,H/2-5,26,'#5a606a',0);g.restore();g.save();g.translate(q*140,q*80);g.rotate(-q*.12);chain(W/2+10,H/2-5,W+50,H/2+20,26,'#5a606a',0);g.restore();glow(W/2,H/2,300*(1-q),'rgba(255,230,180,.9)')}
+  vo('','',t,0,0)}
+ else if(i===4){ // 늘어나는 주먹 (실루엣, 동세)
+  grad('#3c80c8','#8cc4ec','#dcefff',.7);glow(1700,200,700,'rgba(255,250,230,.9)');g.globalAlpha=.8;g.drawImage(CLW,-lt*200,0);g.globalAlpha=1;g.fillStyle='#2a5a80';g.fillRect(0,H-140,W,20);g.save();g.globalAlpha=.5;for(let s=0;s<40;s++){const r=rnd(s+50);g.strokeStyle='rgba(200,220,255,.4)';g.lineWidth=1+r()*2;const y=200+r()*700;g.beginPath();g.moveTo(r()*W,y);g.lineTo(r()*W+300,y);g.stroke()}g.restore();
+  const reach=1.4+eo(cl(lt/.3))*11;person(330,H-120,620,{hair:'spiky',coat:1.2,scarf:1,wind:.6,pose:'punch',reach,col:'#141c28',rim:'rgba(255,250,230,1)',rimX:150,t});
+  if(lt>.28){const kk=cl((lt-.28)/.9);shock(1500,H-560,kk,'255,255,255',500,500);debris(1500,H-560,kk,9,'#1a2230')}
+  person(1580+cl(lt-.3)*600,H-120,560,{hair:'crop',pose:'fall',rot:cl(lt-.3)*1.2,col:'#20242c',t})}
+ else if(i===5){ // 맑은 바다를 가르는 작은 고래호
+  grad('#2a78c4','#7cc0ec','#d8f0ff',.62);glow(380,250,700,'rgba(255,252,235,.95)');g.fillStyle='#fffbea';g.beginPath();g.arc(380,250,60,0,7);g.fill();g.globalAlpha=.9;g.drawImage(CLW,-lt*120-200,-20);g.globalAlpha=1;
+  g.fillStyle='#4a7a9a';for(const[x,w,h]of[[1500,520,70],[1820,300,46],[200,260,36]]){g.beginPath();g.ellipse(x,672,w/2,h,0,Math.PI,0);g.fill()}
+  sea(t,670,'#2a8ac0','#0a3a5e',{sp:1.4,line:'rgba(255,255,255,.45)',refl:[380,'rgba(255,255,240,1)']});
+  const bx=lerp(700,1100,k);ship(bx,760+Math.sin(t*2)*6,.95,{hull:'#5a3a22',sail:'#fbf6ea',masts:[[-60,300],[60,340]],wind:40,flag:'#2fb7a6'});
+  g.save();g.globalAlpha=.8;g.fillStyle='#fff';for(let s=0;s<14;s++){const r=rnd(s+40);g.beginPath();g.ellipse(bx+200+r()*120-s*30,790+r()*20,20+r()*30,5,0,0,7);g.fill()}g.restore();
+  g.strokeStyle='#f4f4f4';g.lineWidth=4;for(let s=0;s<4;s++){const x=900+s*150+lt*120,y=320+Math.sin(t*3+s)*20+s*30,f=Math.sin(t*12+s)*10;g.beginPath();g.moveTo(x-22,y-f);g.quadraticCurveTo(x-10,y-8,x,y);g.quadraticCurveTo(x+10,y-8,x+22,y-f);g.stroke()}
+  vo('"동료 하자."','아론',t,42.3,43.35)}
+ else if(i===6){ // 물속으로 가라앉는 아론
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#4aa8d8');gr.addColorStop(1,'#0a2a44');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.save();g.globalCompositeOperation='lighter';for(let s=0;s<7;s++){g.globalAlpha=.08+.04*Math.sin(t*2+s);g.fillStyle='#a8d8ff';g.beginPath();g.moveTo(500+s*160,0);g.lineTo(560+s*160,0);g.lineTo(380+s*220,H);g.lineTo(300+s*220,H);g.fill()}g.restore();
+  person(W/2,H/2-180+lt*60,520,{hair:'spiky',coat:1.2,scarf:1,wind:-.4,pose:'fall',rot:2.7,col:'#0a2030',t});
+  for(let s=0;s<16;s++){const r=rnd(s+3),bt=(lt*1.5+r())%1;g.fillStyle='rgba(200,230,255,.5)';g.beginPath();g.arc(W/2-80+r()*160,H/2-bt*500,3+r()*7,0,7);g.fill()}
+  vo('"…괜찮아, 나 고무라서."','',t,43.5,44.35)}
+ else if(i===7){ // 위에서 뻗는 손과 밧줄
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8ad4f4');gr.addColorStop(1,'#145070');g.fillStyle=gr;g.fillRect(0,0,W,H);glow(W/2,0,700,'rgba(200,235,255,.6)');
+  g.strokeStyle='#04080c';g.lineWidth=12;g.beginPath();g.moveTo(W/2+40,0);g.quadraticCurveTo(W/2+70,H/3,W/2+20,lerp(200,H/2+40,eo(cl(lt/.6))));g.stroke();
+  person(W/2-140,lerp(-520,-160,eo(cl(lt/.7))),620,{hair:'bob',coat:1,pose:'reach',rot:Math.PI,col:'#0a2232',rim:'rgba(230,250,255,.9)',rimX:80,t});
+  vo('"계산상으론 무리. 근데 가자."','키라',t,44.5,45.35)}
+ else if(i===8){card('황제가 없는 바다에',t,45.4,46.4,{size:84})}
+ g.restore();
+ if(i===9){ // 동료 네 명의 실루엣 + 번개
+  grad('#04050a','#10141e','#04050a');const f=t-46.4;if(f<.2)fade(.6*(1-f/.2),'#dfe6ff');bolt(1500,138,700,17,f<.25?1-f/.25:0);g.drawImage(CL2,-f*40-200,-100);
+  g.fillStyle='#020203';g.fillRect(0,H-260,W,260);const ppl=[[560,{hair:'bob',coat:1.3,pose:'stand'}],[820,{hair:'spiky',coat:1.6,scarf:1,wind:.8,pose:'stand'}],[1100,{hair:'crop',beard:1,hat:1,big:1,pose:'stand'}],[1380,{hair:'crop',beard:1,big:1,pose:'hammer',swing:0,tool:'hammer'}]];
+  for(const[x,o]of ppl)person(x,H-250,lerp(430,470,f),Object.assign({t,rim:'rgba(180,200,255,.85)',rimX:120},o));txt('새로운 시대가 온다',W/2,250,{size:64,w:900,font:'"Noto Serif KR"',sp:12,col:'#eef0f4',a:alphaIn(t,46.5,47.4,.25,.2),blur:24,glow:'rgba(150,180,255,.6)'})}
+ vign(.75);grade('#204060',.18)}
+function F(t){ // 클라이맥스: 종언의 닻
+ const lt=t-47.4;grad('#020204','#0c0c14','#040406');g.drawImage(CL2,-lt*50,-60);g.globalAlpha=.7;g.drawImage(CL3,-lt*80-300,20);g.globalAlpha=1;
+ const ay=lerp(-300,420,ease(cl(lt/3.2)));glow(W/2+200,ay,800,'rgba(255,60,40,.25)');chain(W/2+200,-50,W/2+200,ay-560,26,'#202228',0);anchor(W/2+200,ay,3.4,0,'#060608','#26262c');
+ sea(t,H-300,'#0c0c14','#000',{sp:1.6,line:'rgba(160,170,210,.25)'});
+ // 아론, 주먹을 감는다
+ const wnd=cl((lt-1.2)/1.8),hit=t>=50.6;g.fillStyle='#010102';g.beginPath();g.moveTo(0,H);g.lineTo(0,H-250);g.lineTo(820,H-300);g.lineTo(900,H);g.fill();
+ person(470,H-300,600,{hair:'spiky',coat:1.8,scarf:1,wind:1.2,pose:hit?'punch':'wind',reach:hit?1.4+eo(cl((t-50.6)/.25))*8:1.4,rim:'rgba(255,120,90,.9)',rimX:150,t});
+ if(t>49&&!hit){g.save();g.globalAlpha=cl((t-49)/1.6)*.5;for(let s=0;s<50;s++){const r=rnd(s+90),a=r()*7,r0=200+r()*300;g.strokeStyle='rgba(255,220,200,.5)';g.lineWidth=1+r()*2;g.beginPath();g.moveTo(640+Math.cos(a)*r0,H-640+Math.sin(a)*r0);g.lineTo(640+Math.cos(a)*(r0+500),H-640+Math.sin(a)*(r0+500));g.stroke()}g.restore()}
+ if(hit){const q=cl((t-50.6)/1.6);shock(W/2+200,ay+200,q,'255,230,200',1400,600);debris(W/2+200,ay+200,q,12,'#111')}
+ rain(t,.8,.4);vign(.85);grade('#601810',.22);
+ vo('','',t,0,0);fade(cl((t-52.9)/.4))}
+function G(t){ // 정적 속 대사
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ const a1=alphaIn(t,53.6,55.1,.3,.3),a2=alphaIn(t,55.2,56.15,.2,.1);
+ if(a1){txt('"황제의 그림자를 쫓는 어린애가."',W/2,H/2-10,{size:44,w:400,col:'#e8e2da',a:a1});txt('발라크',W/2,H/2+44,{size:22,w:300,col:'#8a8f98',a:a1,sp:4})}
+ if(a2){txt('"아니. 내 바다를 찾으러 왔어."',W/2,H/2-10,{size:44,w:700,col:'#ffffff',a:a2});txt('아론',W/2,H/2+44,{size:22,w:300,col:'#8a8f98',a:a2,sp:4})}}
+function Tt(t){ // 타이틀
+ const lt=t-56.2;g.fillStyle='#000';g.fillRect(0,0,W,H);glow(W/2,H/2+200,1200,'rgba(60,180,190,.35)');glow(W/2,H/2+260,600,'rgba(255,220,160,'+(.25*cl(lt/3))+')');
+ sea(t,H/2+200,'rgba(8,30,40,.7)','#000',{sp:.4,line:'rgba(120,210,210,.2)'});
+ const al=cl(lt/.3)*cl((63.3-t)/.5),sc=1.08-eo(cl(lt/6))*.06;onLayer(()=>{g.save();g.translate(W/2,H/2-40);g.scale(sc,sc);g.globalAlpha=al;g.textAlign='center';g.textBaseline='middle';g.font='900 170px "Noto Serif KR"';g.letterSpacing='18px';
+ const gr=g.createLinearGradient(-600,-90,600,90);gr.addColorStop(0,'#6a7480');gr.addColorStop(.45,'#f6f3ea');gr.addColorStop(.55,'#cfd6da');gr.addColorStop(1,'#56606a');g.fillStyle=gr;g.shadowColor='rgba(60,200,200,.45)';g.shadowBlur=40;g.fillText('아론',-240,0);g.fillText('뉴 에라',300,0);
+ g.font='300 170px "Noto Sans KR"';g.fillText(':',-50,-6);
+ const sx=lerp(-900,900,cl(lt/2.4));g.globalCompositeOperation='source-atop';const sw=g.createLinearGradient(sx-160,0,sx+160,0);sw.addColorStop(0,'rgba(255,255,255,0)');sw.addColorStop(.5,'rgba(255,255,255,.8)');sw.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sw;g.fillRect(-1000,-140,2000,280);g.restore()});
+ txt('A R O N   :   N E W   E R A',W/2,H/2+90,{size:28,w:400,col:'#9fd6d2',a:al*cl((lt-.6)/.6),sp:6});
+ txt('황제의 바다가 끝난 날, 우리의 바다가 시작됐다',W/2,H/2+160,{size:30,w:300,col:'#d8dde2',a:al*cl((lt-1.6)/.8)});
+ txt('멀티버스 수비대 · 개별 스토리',W/2,H-150,{size:24,w:400,col:'#9aa2ac',a:al*cl((lt-3)/.6),sp:6});txt(arD()>0?'12월 24일 공개':'지금 공개',W/2,H-108,{size:24,w:700,col:'#9fd6d2',a:al*cl((lt-3.4)/.6),sp:14})}
+function Z(t){ // 제목 뒤 짧은 장면 (담백한 개그)
+ const lt=t-63.4;grad('#3a8ad0','#9cd0f0','#e4f4ff',.66);glow(1400,260,700,'rgba(255,252,235,.9)');g.globalAlpha=.8;g.drawImage(CLW,-lt*20,0);g.globalAlpha=1;
+ sea(t,700,'#3a9ad0','#0c4a70',{sp:.8,line:'rgba(255,255,255,.45)',refl:[1400,'rgba(255,255,240,1)']});
+ // 갑판 가장자리
+ g.fillStyle='#4a3020';g.beginPath();g.moveTo(0,H);g.lineTo(0,690);g.lineTo(1180,700);g.lineTo(1200,740);g.lineTo(1100,H);g.fill();g.fillRect(0,600,1180,10);for(let x=40;x<1180;x+=90)g.fillRect(x,600,10,100);
+ const fall=cl((t-67.1)/.5);
+ if(fall<=0)person(1120,700,330,{hair:'spiky',coat:1.2,scarf:1,wind:.3,pose:'stand',t,col:'#1a2230',rim:'rgba(255,250,230,1)',rimX:80});
+ else if(fall<1)person(1150+fall*90,700+fall*fall*220,330,{hair:'spiky',coat:1.2,scarf:1,pose:'fall',rot:fall*1.4,col:'#1a2230',t});
+ person(640,700,300,{hair:'bob',coat:1,pose:'stand',t,col:'#2a1e30',rim:'rgba(255,250,230,1)',rimX:80});
+ if(t>67.6){const q=cl((t-67.6)/1);g.save();g.fillStyle='rgba(220,235,255,.8)';const r=rnd(8);for(let s=0;s<40;s++){const a=-Math.PI*r(),sp=100+r()*260;g.globalAlpha=1-q;g.beginPath();g.arc(1260+Math.cos(a)*sp*q,760+Math.sin(a)*sp*q+300*q*q,3+r()*5,0,7);g.fill()}g.restore()}
+ vign(.35);
+ vo('"괜찮아. 나 고무라서, 대포알도 튕겨 내."','아론',t,63.8,65.6);vo('"…그건 대포알 얘기고. 넌 수영을 못 하잖아."','키라',t,65.7,67.2);
+ vo('"…아."','',t,67.25,68.2)}
+/* ================= 소리 ================= */
+function buildAudio(au){const mg=au.createGain();mg.gain.value=.48;const cmp=au.createDynamicsCompressor();cmp.threshold.value=-14;cmp.ratio.value=12;cmp.attack.value=.002;cmp.release.value=.3;mg.connect(cmp);cmp.connect(au.destination);
+ const L=au.sampleRate*4|0,ib=au.createBuffer(2,L,au.sampleRate);for(let c=0;c<2;c++){const x=ib.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}const rv=au.createConvolver();rv.buffer=ib;const rg=au.createGain();rg.gain.value=.5;rv.connect(rg);rg.connect(mg);
+ const out=(v,wet=0)=>{v.connect(mg);if(wet){const w=au.createGain();w.gain.value=wet;v.connect(w);w.connect(rv)}};
+ const nzB=d=>{const b=au.createBuffer(1,Math.max(1,au.sampleRate*d|0),au.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;return b};
+ const nz=(at,d)=>{const s=au.createBufferSource();s.buffer=nzB(d);s.start(at);return s};
+ const env=(node,at,a,peak,dur,wet)=>{const v=au.createGain();v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(peak,at+a);v.gain.exponentialRampToValueAtTime(.0001,at+dur);node.connect(v);out(v,wet);return v};
+ const osc=(ty,f,at,d)=>{const o=au.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,at);o.start(at);o.stop(at+d+.05);return o};
+ const flt=(n,ty,f,q=.7)=>{const b=au.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;n.connect(b);return b};
+ const hz=n=>440*Math.pow(2,(n-69)/12);
+ const sus=(node,a,b,vol,fi=1,fo=1,wet=.4)=>{const v=au.createGain();v.gain.setValueAtTime(0,a);v.gain.linearRampToValueAtTime(vol,a+fi);v.gain.setValueAtTime(vol,Math.max(a+fi,b-fo));v.gain.linearRampToValueAtTime(0,b);node.connect(v);out(v,wet)};
+ // 바다·바람·비
+ const ocean=(a,b,vol)=>{const s=nz(a,b-a),f=flt(s,'lowpass',420);const v=au.createGain();v.gain.setValueAtTime(0,a);v.gain.linearRampToValueAtTime(vol,a+1.5);for(let x=a+1.5;x<b-1.5;x+=2.6){v.gain.linearRampToValueAtTime(vol*.45,x+1.3);v.gain.linearRampToValueAtTime(vol,x+2.6)}v.gain.linearRampToValueAtTime(0,b);f.connect(v);out(v,.3)};
+ ocean(0,12.1,.2);ocean(30,36.4,.16);ocean(63.4,70,.2);
+ const rainS=(a,b,vol)=>{const s=nz(a,b-a);sus(flt(flt(s,'highpass',1800),'lowpass',7000),a,b,vol,.8,.6,.2)};rainS(14,22,.08);rainS(22,28.6,.05);rainS(47.4,53,.09);
+ // 드론 (낮은 현)
+ const drone=(a,b,n,vol)=>{for(const[m,det]of[[1,-5],[1,5],[2,0],[1.5,3]]){const o=osc('sawtooth',hz(n)*m,a,b-a);o.detune.value=det;sus(flt(o,'lowpass',260),a,b,vol/m,2,1.2,.6)}};
+ drone(0,12.1,26,.10);drone(14,22,25,.13);drone(22,28.6,24,.15);drone(30,36.4,26,.09);drone(47.4,53,26,.16);
+ // 초침
+ const tick=(at,v=.06)=>{const o=osc('square',3000,at,.015);env(flt(o,'highpass',2000),at,.001,v,.03,.3)};for(let x=22;x<28.4;x+=.5)tick(x,.05);for(let x=53.5;x<56;x+=.5)tick(x,.035);
+ // 브람
+ const braam=(at,d=3.6,v=1)=>{for(const[n,ty,vol]of[[26,'sawtooth',.3],[33,'sawtooth',.24],[38,'square',.1],[45,'sawtooth',.1],[29,'sawtooth',.12]]){for(const det of[-8,8]){const o=osc(ty,hz(n),at,d);o.detune.value=det;const f=au.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(150,at);f.frequency.linearRampToValueAtTime(1000,at+.18);f.frequency.exponentialRampToValueAtTime(140,at+d);o.connect(f);env(f,at,.04,vol*v*.6,d,.6)}}env(flt(nz(at,1),'lowpass',260),at,.01,.5*v,1,.4)};
+ const boom=(at,v=1)=>{const o=au.createOscillator();o.type='sine';o.frequency.setValueAtTime(75,at);o.frequency.exponentialRampToValueAtTime(24,at+1.6);o.start(at);o.stop(at+2);env(o,at,.004,.95*v,1.9,.3);env(flt(nz(at,1.5),'lowpass',900),at,.004,.55*v,1.3,.7)};
+ const whoosh=(at,d=1.2,v=.25)=>{const n=nz(at,d),f=au.createBiquadFilter();f.type='bandpass';f.Q.value=1.5;f.frequency.setValueAtTime(200,at);f.frequency.exponentialRampToValueAtTime(2600,at+d*.8);n.connect(f);env(f,at,d*.7,v,d,.5)};
+ const thunder=(at,v=.5)=>{env(flt(nz(at,3),'lowpass',300),at,.02,v,2.8,.6);env(flt(nz(at,.3),'highpass',1500),at,.001,v*.5,.25,.3)};
+ braam(12,3.2);boom(12,.7);whoosh(10.8);
+ for(const a of[15.1,16.4,19.3,20.9])thunder(a,.35);whoosh(16.4,1.2,.35);braam(17.6,4.6,1.1);boom(17.6,1.2);
+ braam(22,3.6,.9);boom(28.6,.7);braam(28.6,2.4,.7);
+ // 아론 테마: 낮은 현 오스티나토 + 호른 (D단조 → 상승)
+ const BPM=96,bt=60/BPM;
+ const str=(at,n,d,v)=>{for(const det of[-7,7]){const o=osc('sawtooth',hz(n),at,d);o.detune.value=det;env(flt(o,'lowpass',900),at,.01,v,d,.3)}};
+ const ost=[38,38,45,38,41,38,45,41];
+ for(let x=30,j=0;x<36.2;x+=bt/2,j++)str(x,ost[j%8],bt*.45,.05+j*.0015);
+ const horn=(at,ns,d,v=.05)=>{for(const n of ns)for(const det of[-5,5]){const o=osc('sawtooth',hz(n),at,d);o.detune.value=det;const f=au.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(300,at);f.frequency.linearRampToValueAtTime(1400,at+.6);f.frequency.linearRampToValueAtTime(700,at+d);o.connect(f);sus(f,at,at+d,v,.4,.6,.6)}};
+ horn(33.4,[50,57,62],2.6,.045);horn(36,[48,55,60],.4,.0);
+ // 몽타주: 타악 + 오스티나토 강하게
+ const tom=(at,v=1,f0=110)=>{const o=au.createOscillator();o.type='sine';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f0*.5,at+.5);o.start(at);o.stop(at+.7);env(o,at,.003,.85*v,.6,.4);env(flt(nz(at,.25),'lowpass',700),at,.002,.35*v,.25,.4)};
+ const hit=(at,v=1)=>{tom(at,v,70);env(flt(nz(at,.6),'bandpass',900,.6),at,.002,.45*v,.5,.6);boom(at,.45*v)};
+ const MC=[36.4,37.6,38.8,40.0,41.0,42.2,43.4,44.4,45.4,46.4];for(const a of MC)hit(a,1);
+ for(let x=36.4,j=0;x<47.3;x+=bt/2,j++){str(x,ost[j%8]+(x>41.4?2:0),bt*.45,.07);if(j%2===0)tom(x,.45,140);if(j%4===2)tom(x,.35,95)}
+ horn(36.4,[50,57,62,65],2.4,.05);horn(39,[48,55,60,63],2.4,.05);horn(41.4,[46,53,58,62],2.4,.055);horn(43.8,[50,57,62,66],3.4,.065);
+ // 금속·망치·파열음
+ const clang=at=>{for(const f of[410,690,1013,1477,2210]){const o=osc('sine',f,at,1.6);env(o,at,.001,.09,1.5,.6)}};clang(39.15);
+ const snap=at=>{env(flt(nz(at,.4),'highpass',2500),at,.001,.5,.35,.5);clang(at)};snap(40.5);
+ const stretch=at=>{const o=au.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(90,at);o.frequency.exponentialRampToValueAtTime(700,at+.3);o.start(at);o.stop(at+.35);env(flt(o,'lowpass',1200),at,.01,.08,.35,.3);whoosh(at,.35,.4)};stretch(41.0);boom(41.3,.6);ocean(42.2,43.5,.2);
+ // 물속: 먹먹한 소리
+ sus(flt(nz(43.4,1.1),'lowpass',260),43.4,44.4,.18,.1,.3,.6);for(let b=0;b<8;b++){const at=43.5+b*.11,o=au.createOscillator();o.type='sine';o.frequency.setValueAtTime(300+b*40,at);o.frequency.exponentialRampToValueAtTime(700+b*60,at+.1);o.start(at);o.stop(at+.12);env(o,at,.002,.05,.11,.5)}
+ // 합창 패드 (모음 필터)
+ const choir=(a,b,ns,vol)=>{for(const n of ns)for(const det of[-9,0,9]){const o=osc('sawtooth',hz(n),a,b-a);o.detune.value=det;const f1=flt(o,'bandpass',720,4),f2=flt(o,'bandpass',1150,5);const m=au.createGain();f1.connect(m);f2.connect(m);sus(m,a,b,vol,1.2,.6,.8)}};
+ choir(45.4,53,[50,57,62,65],.05);
+ // 클라이맥스
+ thunder(46.4,.45);
+ for(let x=47.4,j=0;x<50.6;x+=bt/(j<8?2:4),j++){tom(x,.5+j*.025,120);str(x,38,bt*.2,.07)}
+ const riser=(a,b)=>{const n=nz(a,b-a),f=au.createBiquadFilter();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(200,a);f.frequency.exponentialRampToValueAtTime(6000,b);n.connect(f);const v=au.createGain();v.gain.setValueAtTime(0,a);v.gain.linearRampToValueAtTime(.32,b);v.gain.linearRampToValueAtTime(0,b+.03);f.connect(v);out(v,.5);for(const det of[-10,10]){const o=au.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(70,a);o.frequency.exponentialRampToValueAtTime(560,b);o.detune.value=det;o.start(a);o.stop(b+.05);const v2=au.createGain();v2.gain.setValueAtTime(0,a);v2.gain.linearRampToValueAtTime(.06,b);v2.gain.linearRampToValueAtTime(0,b+.03);flt(o,'lowpass',1400).connect(v2);out(v2,.4)}};
+ riser(48.4,50.58);braam(50.6,2.4,1.2);boom(50.6,1.3);horn(50.6,[38,45,50,57,62],2.2,.07);
+ // 정적 → 대사 → 타이틀
+ braam(56.2,6.5,1.3);boom(56.2,1.4);horn(56.3,[38,45,50,57,62,66],6.5,.065);choir(56.3,63.2,[62,66,69,74],.045);
+ const bell=(at,n,v=.12)=>{for(const[m,vv]of[[1,1],[2.01,.4],[3.03,.2]]){const o=osc('sine',hz(n)*m,at,3);env(o,at,.003,v*vv,3,.8)}};bell(58.6,74);bell(60.2,69,.08);
+ // 제목 뒤 장면
+ bell(63.6,62,.05);
+ const plop=at=>{env(flt(nz(at,1.2),'lowpass',2500),at,.003,.5,1.1,.6);boom(at,.35);for(let b=0;b<6;b++){const t2=at+.25+b*.16,o=au.createOscillator();o.type='sine';o.frequency.setValueAtTime(380+b*70,t2);o.frequency.exponentialRampToValueAtTime(900+b*80,t2+.1);o.start(t2);o.stop(t2+.12);env(o,t2,.002,.05,.11,.4)}};plop(67.6);
+ boom(68.6,.4);
+}
+
+return{cv,draw,DUR,buildAudio,init:()=>{CL1=mkClouds(3,'#1a2a40',40,40,380);CL2=mkClouds(5,'#1a0e10',60,80,520);CL3=mkClouds(9,'#2a1a1c',40,0,400);CLW=mkClouds(13,'#ffffff',45,60,420)}}}
+let arAsk=0;
+function trlAr(cb,ask){if(trlOn){cb&&cb();return}trlOn=true;const ov=document.createElement('div');ov.id='trl';ov.className='lut';ov.innerHTML='<canvas></canvas><div class="trot">📱 가로로 돌리면 더 크게 볼 수 있어요</div><button class="tsk">건너뛰기 ▸▸</button>'+(ask?'<div class="tst"><small>새로운 소식이 도착했어요</small><b>개별 스토리 「아론: 뉴 에라」 예고편</b><button class="primary">▶ 재생</button><button class="tno">나중에 보기</button></div>':'');document.body.append(ov);
+ if(!$('arfont')){const l=document.createElement('link');l.id='arfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Noto+Serif+KR:wght@400;700;900&display=swap';document.head.append(l)}
+ let T=null;try{T=AR_TRL();T.init()}catch(e){T=null}
+ const sc=ov.querySelector('canvas'),sg=sc.getContext('2d');let DR=1,BX=0,BY=0,BW=0,BH=0,raf=0,t0=0,done=false,ax=null,a0=0;
+ const fit=()=>{DR=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*DR;sc.height=innerHeight*DR;BW=Math.min(innerWidth,innerHeight*16/9);BH=BW*9/16;BX=(innerWidth-BW)/2;BY=(innerHeight-BH)/2;ov.classList.toggle('port',innerHeight>innerWidth*1.1)};fit();addEventListener('resize',fit);
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlAr=1;try{persist()}catch(e){}cb&&cb()},450)};
+ ov.querySelector('.tsk').onclick=end;if(ask)ov.querySelector('.tno').onclick=end;
+ if(!T){setTimeout(end,50);return}
+ /* 시간: 소리가 있으면 소리 시계를 따라가요 (화면과 소리가 어긋나지 않게) */
+ const now=()=>ax&&ax.state==='running'?ax.currentTime-a0:(performance.now()-t0)/1000;
+ function loop(){const t=now();if(t>=T.DUR){end();return}try{T.draw(Math.max(0,t))}catch(e){}sg.setTransform(DR,0,0,DR,0,0);sg.fillStyle='#000';sg.fillRect(0,0,innerWidth,innerHeight);sg.drawImage(T.cv,BX,BY,BW,BH);raf=requestAnimationFrame(loop)}
+ const play=()=>{const st=ov.querySelector('.tst');if(st)st.remove();ov.classList.add('on');try{bgmStop()}catch(e){}t0=performance.now();
+  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume();a0=0;T.buildAudio(ax)}catch(e){ax=null}}loop()};
+ if(ask)ov.querySelector('.tst .primary').onclick=play;else play()}
 let luAsk=0;
 function go(v){if(acctGate&&v!=='acct')v='acct';view=v;resetArm=false;VIEWS.forEach(k=>$('v-'+k).hidden=k!==v);renderLobby();window.scrollTo(0,0)}
 /* 앱 전환·화면 꺼짐·탭 이동 시 소리 멈춤 */
@@ -4370,7 +4697,7 @@ function tutTick(dt){const b=tutBox();if(!S||S.over||$('game').hidden){b.hidden=
  if(i===1){S.tutR=(S.tutR||0)-dt;if(S.tutR<=0){S.tutR=.9;const id=S.place||LABD()[0],c=aiCells().find(o=>canBuild(o.c,o.r,id));if(c)S.fx.push({t:'ring',x:c.c*T+T/2,y:c.r*T+T/2,r:34,col:'255,230,90',k:3,life:.85,max:.85})}}}
 function tutIntro(){$('lobby').hidden=true;$('game').hidden=false;newGame(0,0,'story');S.started=false;talk([['레온','어서 와라, 새 수비대장. 나는 아벨 레온, 멀티버스 수비대 사령관이다.'],['미오','저는 차원물리학자 미오 아스터예요. 지금 여러 세계에서 균열이 열리고, 침입자들이 쏟아져 들어오고 있어요.'],['레온','네 임무는 간단하다. 부대를 길가에 세워서, 적이 마을까지 오지 못하게 막는 것.'],['루미','첫 작전 지역은 에메랄드 숲입니다. 화면 위에 나오는 안내를 따라 하면 됩니다.'],['레온','처음엔 내가 옆에서 알려 주지. 가자, 수비대장.']],()=>{startBattle(0,0,'story');if(S){S.tut=1;S.tutI=0}})}
 let tutShown=false;
-function renderLobby(){$('coins').textContent=SAVE.infC?'∞':SAVE.coins;$('gcn').textContent=SAVE.gc||0;if(view==='skin')renderSkin();$('acctn').textContent=curAcc().name+(SAVE.ttl?' 「'+SAVE.ttl+'」':'');$('acctb').hidden=acctGate;if(view==='home'){renderResume();renderGuide();{const e=$('xmb');if(xmShop()){const n=xmN();e.hidden=false;e.innerHTML=`<span><b>🎄 크리스마스 이벤트 「눈 내리는 수비대」</b><small>${xmOn()?'12월 25일까지 · 매일 선물 · 눈사람 작전 · ❄ 레이드 · 이벤트 캐릭터 「노엘」 · 한정 스킨 「겨울 순록」':'눈송이 교환은 12월 31일까지'}${n?` · <em>받을 선물 ${n}개</em>`:''}</small></span><button class="primary" data-go="evt">🎁 이벤트 보기</button>`}else e.hidden=true}{$('trlb').hidden=false;$('trlb').innerHTML=`<span><b>프로텍터스: 새로운 시작 (Protectors: The New Start)</b><small>완전히 새로 쓴 이야기 · 지구 → 우주 → 거울 세계 · 24개 맵</small></span><span class="trbs"><button data-trl="1">▶ 프롤로그</button><button class="primary" data-go="play">플레이</button></span>`;$('trlb').querySelector('[data-trl]').onclick=()=>cutPlay('prologue',()=>renderLobby())}{const e=$('lub'),d=luD();e.innerHTML=`<span><b>개별 스토리 「루시엔」</b><small>${d>0?`12월 23일 공개 · D-${d}`:d===0?'오늘 공개!':'공개!'} · 최강이라 불린 소년이, 지키는 법을 배우기까지</small></span><span class="trbs">${d<=0?'<button class="primary" data-lus="1">📖 이야기 시작</button><button data-lu="1">▶ 예고편</button>':'<button class="primary" data-lu="1">▶ 예고편 보기</button>'}</span>`;e.querySelector('[data-lu]').onclick=()=>trlLu(()=>renderLobby());const q=e.querySelector('[data-lus]');if(q)q.onclick=()=>{showLobby('play');const m=document.querySelector('[data-mode=cstory]');if(m)m.click()};const ms=document.querySelector('[data-mode=cstory] small');if(ms)ms.textContent='캐릭터마다 따로 펼쳐지는 이야기 · '+(arD()<=0?'「루시엔」 · 「아론: 뉴 에라」 공개 중!':d>0?'첫 이야기 「루시엔」 12월 23일 공개':'「루시엔」 공개 중! · 「아론: 뉴 에라」 12월 24일 공개')}if(!acctGate&&!cutOn&&!(SAVE.cuts||{}).prologue&&$('game').hidden){setTimeout(()=>{if(!acctGate&&!cutOn&&!(SAVE.cuts||{}).prologue&&$('game').hidden)cutPlay('prologue',()=>renderLobby())},300)}else if(SAVE.tutNew&&!SAVE.tutDone&&!tutShown&&!acctGate&&(SAVE.cuts||{}).prologue&&!cutOn){tutShown=true;setTimeout(tutIntro,350)}else if(!luAsk&&luD()<=0&&!SAVE.luOpen&&!acctGate&&!cutOn&&!trlOn&&(SAVE.cuts||{}).prologue&&$('game').hidden&&!(SAVE.tutNew&&!SAVE.tutDone)){luAsk=1;setTimeout(()=>{if(view==='home'&&!acctGate&&!cutOn&&!trlOn&&!$('nygr')&&$('ov').hidden&&$('game').hidden)luOpenPop()},700)}else if(!luAsk&&luD()>0&&!acctGate&&!cutOn&&!trlOn&&!SAVE.trlLu&&(SAVE.cuts||{}).prologue&&$('game').hidden&&!(SAVE.tutNew&&!SAVE.tutDone)){luAsk=1;setTimeout(()=>{if(view==='home'&&!acctGate&&!cutOn&&!trlOn&&!$('nygr')&&$('game').hidden)trlLu(()=>renderLobby(),1)},700)}}if(view==='acct')renderAcct();lvUI();{const n=achN(),e=$('achn');e.hidden=!n;e.textContent=n}{const n=evN(),e=$('evn');e.hidden=!n;e.textContent=n}
+function renderLobby(){$('coins').textContent=SAVE.infC?'∞':SAVE.coins;$('gcn').textContent=SAVE.gc||0;if(view==='skin')renderSkin();$('acctn').textContent=curAcc().name+(SAVE.ttl?' 「'+SAVE.ttl+'」':'');$('acctb').hidden=acctGate;if(view==='home'){renderResume();renderGuide();{const e=$('xmb');if(xmShop()){const n=xmN();e.hidden=false;e.innerHTML=`<span><b>🎄 크리스마스 이벤트 「눈 내리는 수비대」</b><small>${xmOn()?'12월 25일까지 · 매일 선물 · 눈사람 작전 · ❄ 레이드 · 이벤트 캐릭터 「노엘」 · 한정 스킨 「겨울 순록」':'눈송이 교환은 12월 31일까지'}${n?` · <em>받을 선물 ${n}개</em>`:''}</small></span><button class="primary" data-go="evt">🎁 이벤트 보기</button>`}else e.hidden=true}{$('trlb').hidden=false;$('trlb').innerHTML=`<span><b>프로텍터스: 새로운 시작 (Protectors: The New Start)</b><small>완전히 새로 쓴 이야기 · 지구 → 우주 → 거울 세계 · 24개 맵</small></span><span class="trbs"><button data-trl="1">▶ 프롤로그</button><button class="primary" data-go="play">플레이</button></span>`;$('trlb').querySelector('[data-trl]').onclick=()=>cutPlay('prologue',()=>renderLobby())}{const e=$('lub'),d=luD();e.innerHTML=`<span><b>개별 스토리 「루시엔」</b><small>${d>0?`12월 23일 공개 · D-${d}`:d===0?'오늘 공개!':'공개!'} · 최강이라 불린 소년이, 지키는 법을 배우기까지</small></span><span class="trbs">${d<=0?'<button class="primary" data-lus="1">📖 이야기 시작</button><button data-lu="1">▶ 예고편</button>':'<button class="primary" data-lu="1">▶ 예고편 보기</button>'}</span>`;e.querySelector('[data-lu]').onclick=()=>trlLu(()=>renderLobby());const q=e.querySelector('[data-lus]');if(q)q.onclick=()=>{showLobby('play');const m=document.querySelector('[data-mode=cstory]');if(m)m.click()};const ms=document.querySelector('[data-mode=cstory] small');if(ms)ms.textContent='캐릭터마다 따로 펼쳐지는 이야기 · '+(arD()<=0?'「루시엔」 · 「아론: 뉴 에라」 공개 중!':d>0?'첫 이야기 「루시엔」 12월 23일 공개':'「루시엔」 공개 중! · 「아론: 뉴 에라」 12월 24일 공개')}if(!acctGate&&!cutOn&&!(SAVE.cuts||{}).prologue&&$('game').hidden){setTimeout(()=>{if(!acctGate&&!cutOn&&!(SAVE.cuts||{}).prologue&&$('game').hidden)cutPlay('prologue',()=>renderLobby())},300)}else if(SAVE.tutNew&&!SAVE.tutDone&&!tutShown&&!acctGate&&(SAVE.cuts||{}).prologue&&!cutOn){tutShown=true;setTimeout(tutIntro,350)}else if(!luAsk&&luD()<=0&&!SAVE.luOpen&&!acctGate&&!cutOn&&!trlOn&&(SAVE.cuts||{}).prologue&&$('game').hidden&&!(SAVE.tutNew&&!SAVE.tutDone)){luAsk=1;setTimeout(()=>{if(view==='home'&&!acctGate&&!cutOn&&!trlOn&&!$('nygr')&&$('ov').hidden&&$('game').hidden)luOpenPop()},700)}else if(!luAsk&&luD()>0&&!acctGate&&!cutOn&&!trlOn&&!SAVE.trlLu&&(SAVE.cuts||{}).prologue&&$('game').hidden&&!(SAVE.tutNew&&!SAVE.tutDone)){luAsk=1;setTimeout(()=>{if(view==='home'&&!acctGate&&!cutOn&&!trlOn&&!$('nygr')&&$('game').hidden)trlLu(()=>renderLobby(),1)},700)}else if(!arAsk&&!SAVE.trlAr&&csN('maru')===0&&!acctGate&&!cutOn&&!trlOn&&!$('luop')&&(SAVE.cuts||{}).prologue&&$('game').hidden&&!(SAVE.tutNew&&!SAVE.tutDone)){arAsk=1;setTimeout(()=>{if(view==='home'&&!acctGate&&!cutOn&&!trlOn&&!$('luop')&&!$('nygr')&&$('ov').hidden&&$('game').hidden)trlAr(()=>renderLobby(),1);else arAsk=0},900)}}if(view==='acct')renderAcct();lvUI();{const n=achN(),e=$('achn');e.hidden=!n;e.textContent=n}{const n=evN(),e=$('evn');e.hidden=!n;e.textContent=n}
  if(view==='home'&&nyOn()){const n=nyN();$('tev').innerHTML=`<b>새해 이벤트</b><span><em>🌅 「해돋이 수비대」</em>세뱃돈 봉투 · 해돋이 작전 · 한정 스킨 「새해 해돋이」</span><small>1월 18일까지 · 남은 기간 ${nyLeft()}일${n?` · 받을 보상 ${n}개`:''}</small><button class="primary" data-go="evt">🧧 이벤트 보기</button>`}else if(view==='home'){const E=evt(),n=evN();$('tev').innerHTML=`<b>이벤트</b><span><em>${E.name}</em>기간 동안 접속하고 미션을 깨면 보상을 받아요!</span><small>남은 기간 ${E.left}일${n?` · 받을 보상 ${n}개`:''}</small><button class="${n?'primary':''}" data-go="evt">이벤트 보기</button>`}
  if(view==='evt'&&nyOn()){$('evsub').textContent='새해 이벤트 「해돋이 수비대」 · 1월 18일까지. 세뱃돈 봉투를 열고 해돋이 작전을 깨서 복을 모아 보세요.';$('evbox').innerHTML=nyHtml()+xmHtml()}else if(view==='evt'){const E=evt(),can=E.last!==today()&&E.login<7,all=E.got.length===E.q.length;$('evsub').textContent=`${E.name} · 남은 기간 ${E.left}일. 이벤트 기간 동안 접속하고 미션을 깨면 보상을 받아요. 미션은 이벤트가 시작된 뒤의 기록만 쳐요.`;
   $('evbox').innerHTML=xmHtml()+`<div class="att"><div class="dh"><h3>이벤트 접속 보상</h3><small>하루에 한 번 · ${E.login}/7일</small></div><div class="atd">${EVL.map((a,i)=>`<div class="ad${i<E.login?' got':''}${can&&i===E.login?' now':''}"><b>${i+1}일</b><small>${attTxt(a)}</small></div>`).join('')}</div>${can?'<button class="primary" data-ev2="login">접속 보상 받기</button>':`<button disabled>${E.login>=7?'접속 보상을 모두 받았어요':'내일 다시 받을 수 있어요'}</button>`}</div>
@@ -4441,7 +4768,7 @@ function renderLobby(){$('coins').textContent=SAVE.infC?'∞':SAVE.coins;$('gcn'
   <div><span><b>튜토리얼 다시 보기</b><small>처음 시작할 때 나오는 안내를 다시 따라 해요 (보상은 처음 한 번만)</small></span><button data-s="tut">다시 보기</button></div>
   <div><span><b>계정 관리 · 삭제</b><small>계정 전환, 이름·PIN 변경, 계정 삭제는 계정 화면에서 할 수 있어요</small></span><button data-go="acct">계정 화면 열기</button></div>
   <div><span><b>데이터 초기화</b><small>지금 계정 「${esc(curAcc().name)}」의 다이아, 캐릭터, 별, 기록이 모두 처음으로 돌아가요. 다른 계정은 그대로예요. 계정을 골라서 초기화하거나 설정을 남기려면 계정 화면의 「진행 초기화」를 쓰세요</small></span><button class="danger" data-s="reset">${resetArm?'정말 초기화할까요? 한 번 더 누르세요':'초기화'}</button></div>`}}
-const UPV=[  {v:'5.9.5',t:'새 개별 스토리 「아론: 뉴 에라」',l:['개별 스토리에 「아론: 뉴 에라」가 12월 24일에 열려요. 황제가 떠난 바다, 수영 못 하는 소년 선장의 첫 항해를 5화로 만나 보세요.','난이도가 매우 어려워요. 메인 스토리 챕터 1 월드 3 마지막 맵 수준이니 덱을 단단히 준비하고 오세요.','이야기 업적 4개가 새로 생겼어요. 그중 2개는 숨겨져 있어요.']},  {v:'5.9.4',t:'궁극기 자동 사용',l:['전투 화면에 「⚡ 궁극기·필살기 자동 사용」 스위치가 생겼어요. 켜 두면 준비된 궁극기·필살기를 사거리 안에 적이 들어왔을 때 알아서 써요.','한 번 켜면 다음 전투에도 그대로 켜져 있어요. 보상은 줄지 않아요.']},  {v:'5.9.3',t:'루시엔 이야기, 영화처럼',l:['개별 스토리 「루시엔」에 영화 같은 컷신 13편이 들어왔어요. 각 화의 시작과 끝, 전투 한가운데의 결정적인 순간까지 장면으로 볼 수 있어요.','컷신을 끝까지 보면 같은 대사는 다시 나오지 않고, 건너뛰면 대사창으로 이어서 읽을 수 있어요.','이야기 목록의 「컷신으로 다시 보기」로 언제든 다시 볼 수 있어요.']},  {v:'5.9.2',t:'루시엔 공개일 변경',l:['개별 스토리 「루시엔」이 하루 빨리, 12월 23일에 공개돼요!']},  {v:'5.9.1',t:'친구 기능 잠시 쉬어요',l:['친구 기능은 더 좋게 다듬어서 나중에 다시 열 예정이에요. 그동안 더보기 메뉴와 전투 화면에서 잠시 빠져요','친구 목록은 지워지지 않고 그대로 남아 있어요']},  {v:'5.9',t:'특성 대확장',l:['공격 특성 7종 추가: 대공 사수·사냥꾼·급소 공략·철갑탄·거인 사냥꾼·정밀 사격·파멸 (공격 특성 모두 16종)','지원 특성 7종 추가: 응원단·관측병·전술 연동·약점 분석·전장 지휘·국고·불멸의 군단 (지원 특성 모두 16종)','새 효과: 공중·보스 추가 피해, 급소(확률로 큰 피해), 방어력 무시, 지휘 범위 안 아군 공격 속도, 감지한 적이 받는 피해 증가','등급별로 나올 확률(일반 80% · 희귀 14% · 영웅 5.5% · 전설 0.5%)은 그대로예요. 보관함의 「📊 특성 확률표」에서 특성마다 확률을 볼 수 있어요','이미 가진 특성은 그대로 남아요','루시엔 공개 기념 다이아 코드 2개가 추가됐어요 (설정 → 코드 입력)']},  {v:'5.8',t:'지원 특성 · 특성 확률표',l:['지원 캐릭터(지휘·감지·보급)에게 지원 전용 특성 9종이 생겼어요: 확성기·보급 담당·정비병·사기 진작·신속 대응·명참모·비상 체계·전략가·대원수','지원 특성은 지휘 효과·보급 골드·범위를 올리거나, 강화 비용을 줄이고 필살기를 더 자주·오래 쓰게 해 줘요','보관함 위쪽 「📊 특성 확률표」에서 뽑기마다 모든 특성이 나올 확률을 볼 수 있어요','이미 지원 캐릭터에 붙어 있던 공격 특성은 그대로 남고, 새로 뽑으면 지원 특성이 나와요']},  {v:'5.7.2',t:'캐릭터 정보 창',l:['도감 캐릭터 목록이 깔끔해졌어요. 카드에는 그림·등급·이름·짧은 소개만 보여요','도감이나 보관함에서 캐릭터를 누르면 정보 창이 열려요: 능력·특성·진화 단계·프로필','정보 창에서 바로 덱에 넣거나 뺄 수 있어요. 보관함에서 카드를 눌러도 이제 덱이 바로 바뀌지 않아요','도감 정보 창의 「보관함에서 진화·특성」 버튼으로 바로 이동할 수 있어요']},  {v:'5.7.1',t:'계정별 진행 초기화',l:['계정 화면에서 계정마다 「진행 초기화」를 할 수 있어요. 다른 계정은 그대로 남아요','계정 이름과 PIN은 남고, 다이아·캐릭터·별·스토리·업적·기록만 처음으로 돌아가요','소리·글자 크기·색약 모드 같은 설정은 남길지 고를 수 있어요','실수하지 않도록 계정 이름(PIN이 있으면 PIN도)을 입력해야 초기화돼요']},  {v:'5.7',t:'신화 진화 · 등장인물 프로필',l:['신화 4명(사령관 레온 · 균열 군주 · 노병 아벨 · 제로)이 진화할 때마다 전용 이름과 새 능력을 얻어요','진화 단계마다 겉모습도 달라져요. 레온은 금빛 견장과 붉은 망토, 균열 군주는 길어지는 뿔과 균열 왕관…','도감 → 캐릭터에서 챕터 1 등장인물을 누르면 프로필과 대표 대사를 볼 수 있어요','챕터 1 등장인물을 처음 소환하면 첫 만남 인사를 건네요']},  {v:'5.6',t:'챕터 1 등장인물 합류',l:['챕터 1에 나온 등장인물 13명이 이제 부대로 싸워요','전설: 정찰대장 덱스 · LUMI · 시엘 · 볼크 장군 · 시계지기 틱','불가능: 미오 박사 · 바론 · 사일러 · 하루','신화: 사령관 레온 · 균열 군주 · 노병 아벨 · 제로','소환에서 만날 수 있고, 모두 전용 필살기와 스페셜 매치 작전이 있어요','도감 티어표에도 13명이 모두 들어갔어요','12월 23일 처음 들어오면 「루시엔」 공개 소식이 떠요. 바로 제1화를 시작할 수 있어요']},  {v:'5.5',t:'루시엔 이야기 음악',l:['개별 스토리 「루시엔」에 전용 배경음악 「별빛 학원」이 생겼어요','마지막 화의 보스가 나타나면 보스전 음악 「저녁별」로 바뀌어요']},  {v:'5.4',t:'루시엔 이야기 업적',l:['도감 티어표에 루시엔이 들어갔어요 (SS급)','이야기 업적에 개별 스토리 「루시엔」 업적 3개가 생겼어요. 받으면 새 칭호도 달 수 있어요','숨겨진 업적도 2개 더 생겼어요. 힌트를 잘 읽어 보세요']},  {v:'5.3',t:'개별 스토리 「루시엔」',l:['플레이 화면에 「개별 스토리」가 생겼어요. 첫 이야기는 「루시엔」, 12월 23일에 열려요','5화로 된 이야기: 혼자 빛나는 별 · 별을 세는 아이 · 가장 높은 별자리 · 꺼진 별의 지도 · 잔상주야','마지막 화의 보스 「저녁별 베스퍼」는 우리 부대의 빛을 꺼서 잠시 공격하지 못하게 해요','마지막 화를 끝내면 엔딩 크레딧 앞뒤로 장면이 하나씩 더 있어요']},  {v:'5.2',t:'루시엔 예고편',l:['개별 스토리 「루시엔」 예고편 공개! 홈 화면 소식에서 언제든 다시 볼 수 있어요','개별 스토리 「루시엔」은 12월 23일에 공개돼요','예고편 끝까지 보면 작은 장면이 하나 더 있어요']},  {v:'5.1.1',t:'버그 수정',l:['친구 화면에서 빌려줄 캐릭터를 고를 때 목록이 바로 닫히던 문제를 고쳤어요','친구 코드를 입력하는 중에 글자가 지워지던 문제를 고쳤어요','친구 서버에 연결이 안 될 때 너무 자주 다시 시도하던 문제를 고쳤어요 (1분에 한 번)']},
+const UPV=[  {v:'5.9.5',t:'새 개별 스토리 「아론: 뉴 에라」',l:['개별 스토리에 「아론: 뉴 에라」가 12월 24일에 열려요. 황제가 떠난 바다, 수영 못 하는 소년 선장의 첫 항해를 5화로 만나 보세요.','난이도가 매우 어려워요. 메인 스토리 챕터 1 월드 3 마지막 맵 수준이니 덱을 단단히 준비하고 오세요.','이야기 업적 4개가 새로 생겼어요. 그중 2개는 숨겨져 있어요.','「아론: 뉴 에라」 예고편이 공개됐어요! 처음 들어오면 한 번 보여 주고, 개별 스토리 목록에서 언제든 다시 볼 수 있어요.']},  {v:'5.9.4',t:'궁극기 자동 사용',l:['전투 화면에 「⚡ 궁극기·필살기 자동 사용」 스위치가 생겼어요. 켜 두면 준비된 궁극기·필살기를 사거리 안에 적이 들어왔을 때 알아서 써요.','한 번 켜면 다음 전투에도 그대로 켜져 있어요. 보상은 줄지 않아요.']},  {v:'5.9.3',t:'루시엔 이야기, 영화처럼',l:['개별 스토리 「루시엔」에 영화 같은 컷신 13편이 들어왔어요. 각 화의 시작과 끝, 전투 한가운데의 결정적인 순간까지 장면으로 볼 수 있어요.','컷신을 끝까지 보면 같은 대사는 다시 나오지 않고, 건너뛰면 대사창으로 이어서 읽을 수 있어요.','이야기 목록의 「컷신으로 다시 보기」로 언제든 다시 볼 수 있어요.']},  {v:'5.9.2',t:'루시엔 공개일 변경',l:['개별 스토리 「루시엔」이 하루 빨리, 12월 23일에 공개돼요!']},  {v:'5.9.1',t:'친구 기능 잠시 쉬어요',l:['친구 기능은 더 좋게 다듬어서 나중에 다시 열 예정이에요. 그동안 더보기 메뉴와 전투 화면에서 잠시 빠져요','친구 목록은 지워지지 않고 그대로 남아 있어요']},  {v:'5.9',t:'특성 대확장',l:['공격 특성 7종 추가: 대공 사수·사냥꾼·급소 공략·철갑탄·거인 사냥꾼·정밀 사격·파멸 (공격 특성 모두 16종)','지원 특성 7종 추가: 응원단·관측병·전술 연동·약점 분석·전장 지휘·국고·불멸의 군단 (지원 특성 모두 16종)','새 효과: 공중·보스 추가 피해, 급소(확률로 큰 피해), 방어력 무시, 지휘 범위 안 아군 공격 속도, 감지한 적이 받는 피해 증가','등급별로 나올 확률(일반 80% · 희귀 14% · 영웅 5.5% · 전설 0.5%)은 그대로예요. 보관함의 「📊 특성 확률표」에서 특성마다 확률을 볼 수 있어요','이미 가진 특성은 그대로 남아요','루시엔 공개 기념 다이아 코드 2개가 추가됐어요 (설정 → 코드 입력)']},  {v:'5.8',t:'지원 특성 · 특성 확률표',l:['지원 캐릭터(지휘·감지·보급)에게 지원 전용 특성 9종이 생겼어요: 확성기·보급 담당·정비병·사기 진작·신속 대응·명참모·비상 체계·전략가·대원수','지원 특성은 지휘 효과·보급 골드·범위를 올리거나, 강화 비용을 줄이고 필살기를 더 자주·오래 쓰게 해 줘요','보관함 위쪽 「📊 특성 확률표」에서 뽑기마다 모든 특성이 나올 확률을 볼 수 있어요','이미 지원 캐릭터에 붙어 있던 공격 특성은 그대로 남고, 새로 뽑으면 지원 특성이 나와요']},  {v:'5.7.2',t:'캐릭터 정보 창',l:['도감 캐릭터 목록이 깔끔해졌어요. 카드에는 그림·등급·이름·짧은 소개만 보여요','도감이나 보관함에서 캐릭터를 누르면 정보 창이 열려요: 능력·특성·진화 단계·프로필','정보 창에서 바로 덱에 넣거나 뺄 수 있어요. 보관함에서 카드를 눌러도 이제 덱이 바로 바뀌지 않아요','도감 정보 창의 「보관함에서 진화·특성」 버튼으로 바로 이동할 수 있어요']},  {v:'5.7.1',t:'계정별 진행 초기화',l:['계정 화면에서 계정마다 「진행 초기화」를 할 수 있어요. 다른 계정은 그대로 남아요','계정 이름과 PIN은 남고, 다이아·캐릭터·별·스토리·업적·기록만 처음으로 돌아가요','소리·글자 크기·색약 모드 같은 설정은 남길지 고를 수 있어요','실수하지 않도록 계정 이름(PIN이 있으면 PIN도)을 입력해야 초기화돼요']},  {v:'5.7',t:'신화 진화 · 등장인물 프로필',l:['신화 4명(사령관 레온 · 균열 군주 · 노병 아벨 · 제로)이 진화할 때마다 전용 이름과 새 능력을 얻어요','진화 단계마다 겉모습도 달라져요. 레온은 금빛 견장과 붉은 망토, 균열 군주는 길어지는 뿔과 균열 왕관…','도감 → 캐릭터에서 챕터 1 등장인물을 누르면 프로필과 대표 대사를 볼 수 있어요','챕터 1 등장인물을 처음 소환하면 첫 만남 인사를 건네요']},  {v:'5.6',t:'챕터 1 등장인물 합류',l:['챕터 1에 나온 등장인물 13명이 이제 부대로 싸워요','전설: 정찰대장 덱스 · LUMI · 시엘 · 볼크 장군 · 시계지기 틱','불가능: 미오 박사 · 바론 · 사일러 · 하루','신화: 사령관 레온 · 균열 군주 · 노병 아벨 · 제로','소환에서 만날 수 있고, 모두 전용 필살기와 스페셜 매치 작전이 있어요','도감 티어표에도 13명이 모두 들어갔어요','12월 23일 처음 들어오면 「루시엔」 공개 소식이 떠요. 바로 제1화를 시작할 수 있어요']},  {v:'5.5',t:'루시엔 이야기 음악',l:['개별 스토리 「루시엔」에 전용 배경음악 「별빛 학원」이 생겼어요','마지막 화의 보스가 나타나면 보스전 음악 「저녁별」로 바뀌어요']},  {v:'5.4',t:'루시엔 이야기 업적',l:['도감 티어표에 루시엔이 들어갔어요 (SS급)','이야기 업적에 개별 스토리 「루시엔」 업적 3개가 생겼어요. 받으면 새 칭호도 달 수 있어요','숨겨진 업적도 2개 더 생겼어요. 힌트를 잘 읽어 보세요']},  {v:'5.3',t:'개별 스토리 「루시엔」',l:['플레이 화면에 「개별 스토리」가 생겼어요. 첫 이야기는 「루시엔」, 12월 23일에 열려요','5화로 된 이야기: 혼자 빛나는 별 · 별을 세는 아이 · 가장 높은 별자리 · 꺼진 별의 지도 · 잔상주야','마지막 화의 보스 「저녁별 베스퍼」는 우리 부대의 빛을 꺼서 잠시 공격하지 못하게 해요','마지막 화를 끝내면 엔딩 크레딧 앞뒤로 장면이 하나씩 더 있어요']},  {v:'5.2',t:'루시엔 예고편',l:['개별 스토리 「루시엔」 예고편 공개! 홈 화면 소식에서 언제든 다시 볼 수 있어요','개별 스토리 「루시엔」은 12월 23일에 공개돼요','예고편 끝까지 보면 작은 장면이 하나 더 있어요']},  {v:'5.1.1',t:'버그 수정',l:['친구 화면에서 빌려줄 캐릭터를 고를 때 목록이 바로 닫히던 문제를 고쳤어요','친구 코드를 입력하는 중에 글자가 지워지던 문제를 고쳤어요','친구 서버에 연결이 안 될 때 너무 자주 다시 시도하던 문제를 고쳤어요 (1분에 한 번)']},
   {v:'5.1',t:'친구 부대',l:['더보기 → 「친구」: 내 친구 코드를 알려 주고, 친구의 코드를 넣어 친구로 추가해요 (최대 20명)','친구에게 빌려줄 부대를 직접 골라요. 진화 단계와 특성도 그대로 빌려줘요','전투 중 「🤝 친구 부대」 버튼: 전투마다 한 번, 친구가 키운 부대를 무료로 놓아요 (친구마다 하루 한 번)','친구 레벨이 높을수록 빌린 부대가 더 높은 레벨로 시작해요 (최대 Lv.5)','내 부대를 친구가 빌려 가면 고마움 보상 20 다이아 (하루 5번까지)','친구 부대에는 분홍 하트가 떠요','친구 기능은 GitHub 주소에서 쓸 수 있어요']},
   {v:'5.0',t:'새 단장 · 지원 부대 · 연말 · 기록',l:['기계 부대 34종 새 단장: 사람 캐릭터처럼 외곽선과 명암이 들어가요','대화창 초상화 새 단장: 빛줄기 배경, 외곽선, 볼터치, 액자 테두리','지원 부대가 하는 일이 보여요: 지휘 범위·파동, 효과를 받는 부대 위 ▲ 표시, 레이더 탐색 빛','지원 부대 정보에 「올려 준 피해」, 레이더에 「발견한 적」 기록이 생겼어요','연말 연출: 크리스마스엔 눈, 연말엔 반짝이, 12월 31일 저녁엔 새해 카운트다운, 새해엔 불꽃놀이','새해 첫 접속 축하 화면과 새해 선물 (1월 7일까지)','도감에 「기록」 탭: 부대별 누적 처치·피해·지원 기록, 맵별 기록, 진화 단계 도감','새 업적: 진화 도감, 에이스 부대','성능 모드를 켜면 기계 부대 외곽선 효과가 꺼져서 더 가벼워져요']},
   {v:'4.9',t:'버그 수정',l:['실험실에서 특정 맵에 부대를 놓으려 할 때 게임이 멈추던 문제를 고쳤어요','홈 화면에 추가했을 때 완료 알림이 뜨지 않던 문제를 고쳤어요','저장 데이터 일부가 손상됐을 때 게임이 시작되지 않던 문제를 고쳤어요 (안전하게 새로 시작해요)','오래된 저장 데이터의 골드·레벨 값이 이상하게 보일 수 있던 문제를 고쳤어요']},
