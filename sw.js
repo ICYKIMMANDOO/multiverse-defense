@@ -1,4 +1,4 @@
-// 멀티버스 수비대: 항상 최신 버전을 먼저 받고, 인터넷이 끊겼을 때만 저장해 둔 화면을 보여줘요.
+// 프로젝트: 옴니버스: 항상 최신 버전을 먼저 받고, 인터넷이 끊겼을 때만 저장해 둔 화면을 보여줘요.
 const C = 'mvd-v1';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
