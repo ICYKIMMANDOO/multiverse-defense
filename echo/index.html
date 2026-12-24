@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>10초 전의 나</title>
+<meta name="claude:search" content="10초 전 내 움직임을 그대로 따라 하는 분신과 협력해 문을 여는 퍼즐 게임. 방향키나 끌기로 움직이며 8개 스테이지를 풀어요. 노란 바탕에 빨간 캐릭터와 파란 분신이 나와요. Time echo, clone puzzle game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffd23f;--ink:#1e1b3c;--me:#ef3340;--echo:#1f6fee}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{height:100%;max-width:860px;margin:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;gap:8px}
+h1{font:400 clamp(20px,5.6vw,34px)/1.05 Jua,sans-serif;margin:0;flex:1;white-space:nowrap}
+button{font:400 16px/1 Jua,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--echo);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#info{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+#info b{font:400 20px/1.2 Jua,sans-serif}
+#time{font-variant-numeric:tabular-nums;white-space:nowrap}
+#tip{margin:0;word-break:keep-all;min-height:2.9em}
+#stage{flex:1;min-height:0;position:relative;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#tape{height:62px;width:100%;display:block;flex:none}
+nav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+nav button{padding:0;position:relative}
+nav button[aria-current=true]{background:var(--ink);color:#fff}
+nav button.gold::after{content:"";position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--me)}
+#pop{position:absolute;inset:0;display:grid;place-items:center;touch-action:auto}
+#pop[hidden]{display:none}
+#pop div{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:20px;text-align:center;width:min(320px,94%);box-shadow:0 8px 0 var(--ink)}
+#pop h2{font:400 28px/1.15 Jua,sans-serif;margin:0 0 6px}
+@media(max-width:480px){header{gap:6px}header button{padding:0 8px;font-size:15px}}
+#pop p{margin:0 0 14px}
+#go{background:var(--me);color:#fff;font-size:20px;width:100%;min-height:52px}
+</style></head><body>
+<main>
+<header><h1>10초 전의 나</h1><button id="hint">힌트</button><button id="snd">소리 켬</button><button id="again">다시</button></header>
+<div id="info"><b id="name"></b><span id="time"></span></div>
+<p id="tip" aria-live="polite"></p>
+<div id="stage"><canvas id="board" role="img" aria-label="게임판"></canvas><section id="pop" hidden><div><h2 id="pt"></h2><p id="pd"></p><button id="go"></button></div></section></div>
+<canvas id="tape" role="img" aria-label="최근 10초 기록 띠: 왼쪽이 분신, 오른쪽이 나"></canvas>
+<nav id="levels" aria-label="스테이지"></nav>
+</main>
+<script>
+{
+// ── 규칙 ── 1초 = 60틱. 분신은 DELAY틱 전의 내 위치를 그대로 재생해요.
+// # 벽, S 시작, E 출구, s 시간 조각, a/b 발판 → A/B 문(밟는 동안만 열림)
+// d 발판 → D 문(d를 모두 동시에 밟으면 계속 열림), paradox: 분신과 닿으면 실패
+const DELAY = 600, STEP = 9;
+const LEVELS = [
+ {name:'첫 번째 메아리', par:14, tip:'동그라미 발판을 밟는 동안만 문이 열려요. 10초 뒤, 분신이 대신 밟아 줄 거예요.', hint:'발판 위에 2초쯤 서 있다가 문 앞에서 기다려요.',
+  map:['#########','#...E...#','#.......#','####A####','#.......#','#.......#','#..a....#','#.......#','#...S...#','#########']},
+ {name:'순서대로', par:17, tip:'문이 두 개예요. 분신은 내가 밟은 순서 그대로 밟아요.', hint:'동그라미, 세모 순서로 2초씩 밟고 첫 번째 문 앞으로 가요.',
+  map:['#########','#...E...#','####B####','#.......#','#.......#','####A####','#.......#','#.a...b.#','#...S...#','#########']},
+ {name:'둘이 함께', par:15, tip:'네모 발판은 둘을 동시에 밟아야 해요. 한 번 열린 네모 문은 닫히지 않아요.', hint:'한쪽을 2초 밟고, 반대쪽으로 가서 분신을 기다려요.',
+  map:['#########','#...E...#','####D####','#.......#','#.d...d.#','#.......#','#...S...#','#########']},
+ {name:'돌아올 시간', par:27, tip:'들어간 방에서 다시 나와야 해요. 문은 언제까지 열려 있을까요?', hint:'동그라미를 4초 넘게 밟아 둬요. 방에서 세모를 2초 밟고 얼른 나와요.',
+  map:['#########','#..#E...#','#b.#....#','#..##B###','##A#....#','#.......#','#.a.....#','#...S...#','#########']},
+ {name:'서둘러', par:13, tip:'발판에서 내려온 순간부터 10초. 머뭇거리면 문이 닫혀요.', hint:'발판을 2초 밟은 뒤, 모퉁이마다 다음 방향을 미리 눌러요.',
+  map:['#############','#a.S........#','###########.#','#...........#','#.###########','#...........#','###########.#','#...........#','#.###########','#...........#','###########A#','###########E#','#############']},
+ {name:'마주치지 마', par:19, paradox:1, tip:'이제 분신과 닿으면 실패예요. 시간 조각을 가지고 왼쪽 출구로 돌아와요.', hint:'발판을 3초 밟아요. 조각을 얻으면 위쪽 틈에 숨어 분신을 먼저 보내요.',
+  map:['#############','#######.#####','#E.S.a....As#','#############']},
+ {name:'안과 밖', par:21, tip:'네모 발판 하나는 문 안쪽에 있어요. 분신은 어디에 있어야 할까요?', hint:'동그라미 2초, 바깥 네모 3초를 차례로 밟고 동그라미 문으로 들어가요.',
+  map:['#########','#E.D....#','#####.d.#','######A##','#.......#','#.a...d.#','#...S...#','#########']},
+ {name:'마지막 10초', par:36, paradox:1, tip:'배운 것을 모두 써요. 조각 두 개를 모으고, 분신과는 닿지 마세요.', hint:'동그라미와 세모를 3초씩 밟아 조각을 모두 모은 다음, 네모 두 개를 분신과 나눠 밟아요.',
+  map:['#########','#s.#E#.s#','#..#.#..#','##A#D#B##','#.......#','#d.....d#','#.a...b.#','#.......#','#...S...#','#########']}
+];
+class Sim {
+  constructor(L) {
+    this.L = L; this.w = L.map[0].length; this.h = L.map.length; this.t = 0; this.hist = []; this.state = 'ready';
+    this.plates = []; this.doors = []; this.shards = []; this.latched = false; this.open = {}; this.held = {}; this.face = [0, 1];
+    L.map.forEach((r, y) => [...r].forEach((c, x) => {
+      if (c === 'S') { this.x = this.tx = x; this.y = this.ty = y; }
+      else if (c === 'E') this.exit = {x, y};
+      else if (c === 's') this.shards.push({x, y, got: false});
+      else if ('abd'.includes(c)) this.plates.push({x, y, k: c, on: false});
+      else if ('ABD'.includes(c)) this.doors.push({x, y, k: c.toLowerCase()});
+    }));
+    this.p = 0;
+  }
+  get pos() { const q = this.p / STEP; return [this.x + (this.tx - this.x) * q, this.y + (this.ty - this.y) * q]; }
+  get echo() { return this.t > DELAY ? this.hist[this.t - DELAY - 1] : null; }
+  free(x, y) {
+    if ((this.L.map[y] || '')[x] === undefined || this.L.map[y][x] === '#') return false;
+    const d = this.doors.find(d => d.x === x && d.y === y);
+    return !d || !!this.open[d.k];
+  }
+  // dirs: 우선순위대로 정렬된 방향 목록
+  tick(dirs) {
+    if (this.state === 'ready') { if (!dirs.length) return; this.state = 'play'; }
+    if (this.state !== 'play') return;
+    const ev = [];
+    if (this.x === this.tx && this.y === this.ty) {
+      const d = dirs.find(d => this.free(this.x + d[0], this.y + d[1]));
+      if (d) { this.tx = this.x + d[0]; this.ty = this.y + d[1]; }
+      if (d || dirs[0]) this.face = d || dirs[0];
+    }
+    if (this.x !== this.tx || this.y !== this.ty) {
+      if (++this.p >= STEP) { this.x = this.tx; this.y = this.ty; this.p = 0; }
+    }
+    const [px, py] = this.pos, cx = Math.round(px), cy = Math.round(py);
+    const rec = {x: px, y: py, f: this.face, k: ''};
+    this.hist.push(rec); this.t++;
+    const e = this.echo, on = (q, x, y) => Math.round(x) === q.x && Math.round(y) === q.y;
+    for (const q of this.plates) {
+      const mine = on(q, cx, cy), was = q.on;
+      if (mine) rec.k = q.k;
+      q.on = mine || !!(e && on(q, e.x, e.y));
+      if (q.on && !was) ev.push('plate');
+    }
+    for (const k of ['a', 'b', 'd']) {
+      const ps = this.plates.filter(q => q.k === k); if (!ps.length) continue;
+      let o = ps.every(q => q.on);
+      if (k === 'd') { this.latched = this.latched || o; o = this.latched; }
+      if (o !== !!this.open[k]) ev.push(o ? 'open' : 'close');
+      this.open[k] = o;
+    }
+    for (const s of this.shards) if (!s.got && on(s, cx, cy)) { s.got = true; ev.push('shard'); }
+    if (this.L.paradox && e && Math.hypot(e.x - px, e.y - py) < .6) { this.state = 'fail'; ev.push('fail'); }
+    else if (this.p === 0 && on(this.exit, cx, cy) && this.shards.every(s => s.got)) { this.state = 'win'; ev.push('win'); }
+    return ev;
+  }
+}
+window.EchoGame = {Sim, LEVELS, DELAY};
+
+// ── 저장 ──
+const $ = i => document.getElementById(i), KEY = 'echo10-v1';
+let save = {best: [], mute: false, cur: 0};
+try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+const unlocked = i => i === 0 || save.best[i - 1] != null;
+const allClear = () => LEVELS.every((_, i) => save.best[i] != null);
+
+// ── 소리 ──
+let ac;
+const NOTES = {plate:[330], open:[440,660], close:[300,220], shard:[880,1175], fail:[220,150,100], win:[523,659,784,1047]};
+function sound(n) {
+  if (save.mute || !NOTES[n]) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    NOTES[n].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .09;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.13, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .2); });
+  } catch {}
+}
+
+// ── 진행 ──
+let cur = Math.min(LEVELS.length - 1, Math.max(0, save.cur | 0)), sim, popAct;
+if (!unlocked(cur)) cur = 0;
+function load(i) {
+  cur = i; save.cur = i; store(); sim = new Sim(LEVELS[i]); $('pop').hidden = true; popAct = null;
+  $('name').textContent = `${i + 1}. ${LEVELS[i].name}`; $('tip').textContent = LEVELS[i].tip; nav();
+}
+function nav() {
+  $('levels').replaceChildren(...LEVELS.map((L, i) => {
+    const b = document.createElement('button'); b.textContent = i + 1; b.disabled = !unlocked(i);
+    b.setAttribute('aria-current', i === cur); const gold = save.best[i] <= L.par && save.best[i] != null;
+    b.className = gold ? 'gold' : ''; b.setAttribute('aria-label', `${i + 1}스테이지 ${L.name}${gold ? ', 메달 획득' : ''}`);
+    b.onclick = () => { b.blur(); load(i); }; return b;
+  }));
+}
+function pop(t, d, btn, act) { $('pt').textContent = t; $('pd').textContent = d; $('go').textContent = btn; popAct = act; $('pop').hidden = false; }
+function done() {
+  if (sim.state === 'fail') return pop('나와 부딪혔어요', '10초 전의 나와 닿으면 시간이 꼬여요.', '다시 하기', () => load(cur));
+  const s = Math.round(sim.t / 6) / 10, L = LEVELS[cur], old = save.best[cur];
+  save.best[cur] = old == null ? s : Math.min(old, s); store(); nav();
+  const d = `${s.toFixed(1)}초. ` + (s <= L.par ? '메달을 얻었어요!' : `${L.par}초 안에 들어오면 메달을 얻어요.`);
+  if (cur === LEVELS.length - 1) pop(allClear() ? '모두 풀었어요!' : '통과!', d, '처음 스테이지로', () => load(0));
+  else pop('통과!', d, '다음 스테이지', () => load(cur + 1));
+}
+$('go').onclick = () => popAct && popAct();
+$('again').onclick = e => { e.currentTarget.blur(); load(cur); };
+$('hint').onclick = e => { e.currentTarget.blur(); $('tip').textContent = LEVELS[cur].hint; };
+const mute = () => $('snd').textContent = save.mute ? '소리 끔' : '소리 켬';
+$('snd').onclick = e => { e.currentTarget.blur(); save.mute = !save.mute; store(); mute(); }; mute();
+
+// ── 입력 ──
+const K = {ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+let keys = [], drag = null;
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (K[e.code]) { e.preventDefault(); if (!e.repeat) keys = [e.code, ...keys.filter(k => k !== e.code)]; }
+  else if (e.code === 'KeyR' && !e.repeat) load(cur);
+  else if ((e.code === 'Enter' || e.code === 'Space') && popAct && !e.repeat && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); popAct(); }
+});
+addEventListener('keyup', e => keys = keys.filter(k => k !== e.code));
+const letGo = () => { keys = []; drag = null; };
+addEventListener('blur', letGo); document.addEventListener('visibilitychange', letGo);
+const st = $('stage');
+st.addEventListener('pointerdown', e => { if (e.target.closest('#pop') || drag) return; st.setPointerCapture(e.pointerId); const r = st.getBoundingClientRect(); drag = {id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, sx: e.clientX - r.left, sy: e.clientY - r.top}; });
+st.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return;
+  drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; const m = Math.hypot(drag.dx, drag.dy), M = 44;
+  if (m > M) { drag.dx *= M / m; drag.dy *= M / m; drag.x = e.clientX - drag.dx; drag.y = e.clientY - drag.dy; } });
+for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, e => { if (drag && drag.id === e.pointerId) drag = null; });
+st.addEventListener('contextmenu', e => e.preventDefault());
+function dirs() {
+  if (keys.length) return keys.map(k => K[k]);
+  if (!drag || Math.hypot(drag.dx, drag.dy) < 12) return [];
+  const h = [Math.sign(drag.dx), 0], v = [0, Math.sign(drag.dy)], ax = Math.abs(drag.dx), ay = Math.abs(drag.dy);
+  const r = ax > ay ? [h] : [v]; if (Math.min(ax, ay) > .45 * Math.max(ax, ay)) r.push(ax > ay ? v : h); return r;
+}
+
+// ── 그리기 ──
+const INK = '#1e1b3c', ME = '#ef3340', EC = '#1f6fee', COL = {a:'#00a08a', b:'#f57c00', d:'#8b3fd1'};
+function fit(c) { const d = Math.min(3, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
+function glyph(g, k, x, y, r) { g.beginPath();
+  if (k === 'a') g.arc(x, y, r, 0, 7);
+  else if (k === 'b') { g.moveTo(x, y - r * 1.1); g.lineTo(x + r * 1.1, y + r * .85); g.lineTo(x - r * 1.1, y + r * .85); g.closePath(); }
+  else g.rect(x - r * .9, y - r * .9, r * 1.8, r * 1.8); }
+function person(g, x, y, s, col, f, walk) {
+  g.save(); g.translate(x, y); g.fillStyle = col;
+  const b = walk ? Math.sin(walk) * s * .07 : 0;
+  g.beginPath(); g.roundRect(-s * .22, s * .2 + b, s * .16, s * .2, s * .07); g.roundRect(s * .06, s * .2 - b, s * .16, s * .2, s * .07); g.fill();
+  g.beginPath(); g.roundRect(-s * .3, -s * .42, s * .6, s * .72, s * .29); g.fill();
+  g.beginPath(); g.arc(0, -s * .46, s * .07, 0, 7); g.fill();
+  if (f[1] >= 0) for (const e of [-1, 1]) { const ex = e * s * .11 + f[0] * s * .1, ey = -s * .13 + f[1] * s * .04;
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex, ey, s * .085, s * .11, 0, 0, 7); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(ex + f[0] * s * .03, ey + f[1] * s * .03, s * .045, 0, 7); g.fill(); }
+  g.restore();
+}
+function draw() {
+  let [g, W, H] = fit($('board')); if (W < 10 || H < 10) return;
+  const s = Math.min(W / sim.w, (H - 6) / sim.h, 64), ox = (W - s * sim.w) / 2, oy = (H - 6 - s * sim.h) / 2, X = x => ox + (x + .5) * s, Y = y => oy + (y + .5) * s;
+  g.fillStyle = INK; g.beginPath(); g.roundRect(ox, oy, s * sim.w, s * sim.h + 6, s * .35); g.fill();
+  sim.L.map.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') return;
+    g.fillStyle = (x + y) % 2 ? '#fff' : '#f3f0fa'; g.fillRect(ox + x * s, oy + y * s, s + .5, s + .5);
+    if ((sim.L.map[y - 1] || '')[x] === '#') { g.fillStyle = '#cbc5e2'; g.fillRect(ox + x * s, oy + y * s, s + .5, s * .16); } }));
+  // 출구
+  const E = sim.exit, ready = sim.shards.every(q => q.got), ex = X(E.x), ey = Y(E.y);
+  g.fillStyle = ready ? '#ffd23f' : '#d9d5e6'; g.strokeStyle = INK; g.lineWidth = s * .06;
+  g.beginPath(); g.roundRect(ex - s * .34, ey - s * .4, s * .68, s * .8, [s * .34, s * .34, 0, 0]); g.fill(); g.stroke();
+  g.fillStyle = INK; g.beginPath(); g.arc(ex + s * .17, ey + s * .08, s * .06, 0, 7); g.fill();
+  for (const q of sim.plates) { const dn = q.on ? 0 : s * .07; g.fillStyle = INK; glyph(g, q.k, X(q.x), Y(q.y) + s * .05, s * .34); g.fill();
+    g.fillStyle = COL[q.k]; g.globalAlpha = 1; glyph(g, q.k, X(q.x), Y(q.y) + s * .05 - dn, s * .34); g.fill();
+    if (q.on) { g.fillStyle = '#fff'; g.globalAlpha = .45; glyph(g, q.k, X(q.x), Y(q.y) + s * .05, s * .22); g.fill(); g.globalAlpha = 1; } }
+  for (const q of sim.doors) { const x = ox + q.x * s, y = oy + q.y * s, o = sim.open[q.k]; g.fillStyle = COL[q.k];
+    if (o) { g.fillRect(x, y, s * .12, s); g.fillRect(x + s * .88, y, s * .12, s); }
+    else { g.fillRect(x, y, s, s); g.fillStyle = 'rgba(30,27,60,.25)'; g.fillRect(x, y + s * .84, s, s * .16); g.fillStyle = '#fff'; glyph(g, q.k, X(q.x), Y(q.y), s * .2); g.fill(); } }
+  const now = performance.now();
+  for (const q of sim.shards) if (!q.got) { const y = Y(q.y) + Math.sin(now / 350) * s * .05, x = X(q.x); g.fillStyle = INK; g.beginPath();
+    g.moveTo(x, y - s * .34); g.lineTo(x + s * .24, y); g.lineTo(x, y + s * .34); g.lineTo(x - s * .24, y); g.fill();
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x, y - s * .24); g.lineTo(x + s * .16, y); g.lineTo(x, y + s * .24); g.lineTo(x - s * .16, y); g.fill(); }
+  // 분신이 앞으로 지나갈 길
+  g.fillStyle = EC; const from = Math.max(0, sim.t - DELAY);
+  for (let i = Math.ceil(from / STEP) * STEP; i < sim.t; i += STEP) { const h = sim.hist[i]; g.globalAlpha = .3; g.beginPath(); g.arc(X(h.x), Y(h.y), s * .055, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  const e = sim.echo, [px, py] = sim.pos;
+  person(g, X(px), Y(py), s, ME, sim.face, sim.p && sim.t * .5);
+  if (e) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = .82; person(g, X(e.x), Y(e.y), s, EC, e.f, (e.x % 1 || e.y % 1) && sim.t * .5); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  if (drag) { g.strokeStyle = INK; g.globalAlpha = .35; g.lineWidth = 3; g.beginPath(); g.arc(drag.sx, drag.sy, 44, 0, 7); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(drag.sx + drag.dx, drag.sy + drag.dy, 18, 0, 7); g.fill(); g.globalAlpha = 1; }
+  // 기록 띠: 오른쪽(나)에서 적혀 10초 동안 왼쪽(분신)으로 흘러가요
+  [g, W, H] = fit($('tape')); const l = 40, w = W - 80, top = 10, hh = 32;
+  g.fillStyle = INK; g.beginPath(); g.roundRect(0, 0, W, 52, 14); g.fill();
+  g.fillStyle = '#fff'; g.fillRect(l, top, w, hh);
+  for (let i = from; i < sim.t; i++) { const h = sim.hist[i], x = l + w * (i - sim.t + DELAY) / DELAY, u = w / DELAY + .6, n = sim.hist[i + 1];
+    if (h.k) { g.fillStyle = COL[h.k]; g.fillRect(x, top, u, hh); }
+    else if (n && (n.x !== h.x || n.y !== h.y)) { g.fillStyle = '#bdb6d6'; g.fillRect(x, top + hh * .4, u, hh * .2); } }
+  g.fillStyle = INK; for (let i = 1; i < 10; i++) g.fillRect(l + w * i / 10, top + hh - 7, 1.5, 7);
+  person(g, 20, 28, 34, EC, [1, 0]); person(g, W - 20, 28, 34, ME, [-1, 0]);
+  const wait = Math.max(0, (DELAY - sim.t) / 60), best = save.best[cur];
+  $('time').textContent = sim.state === 'ready' ? (best != null ? `최고 ${best.toFixed(1)}초` : '움직이면 시작') : `${(sim.t / 60).toFixed(1)}초` + (wait ? ` (분신까지 ${Math.ceil(wait)}초)` : '');
+}
+let last = performance.now(), acc = 0;
+function loop(n) {
+  acc = Math.min(acc + (n - last) * .06, 6); last = n;
+  while (acc >= 1) { acc--; const ev = $('pop').hidden ? sim.tick(dirs()) : null;
+    if (ev) { ev.forEach(sound); if (sim.state === 'win' || sim.state === 'fail') done(); } }
+  draw(); requestAnimationFrame(loop);
+}
+load(cur); requestAnimationFrame(loop);
+window.EchoGame.view = () => sim;
+}
+</script></body></html>
