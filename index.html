@@ -3543,7 +3543,7 @@ function dySave(){const d=dyDay();if(!SAVE.dy||SAVE.dy.d!==d)SAVE.dy={d,best:0,o
 const dyLeft=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),mi=Math.floor(m%36e5/6e4);return h?h+'시간 '+mi+'분':mi+'분'};
 const wkP=()=>S&&S.dy?DYP:WKP;
 /* 훈련소: 골드로 사는 영구 강화 */
-const TRN=[['atk','⚔️ 공격 훈련','모든 부대의 공격력이 올라가요',10,l=>100+60*l,l=>'+'+l+'%'],['gold','💰 군자금','전투를 시작할 때 골드를 더 들고 가요',10,l=>60+30*l,l=>'+'+15*l+' 골드'],['life','🧱 성벽 보강','전투를 시작할 때 생명이 늘어나요',5,l=>200+150*l,l=>'+'+l],['air','✈️ 공습 정비','공습 지원의 재정비 시간이 줄어요',10,l=>80+40*l,l=>'-'+4*l+'%']];
+const TRN=[['atk','⚔️ 공격 훈련','모든 부대의 공격력이 올라가요',10,l=>300+200*l,l=>'+'+l+'%'],['gold','💰 군자금','전투를 시작할 때 골드를 더 들고 가요',10,l=>200+100*l,l=>'+'+15*l+' 골드'],['life','🧱 성벽 보강','전투를 시작할 때 생명이 늘어나요',5,l=>600+500*l,l=>'+'+l],['air','✈️ 공습 정비','공습 지원의 재정비 시간이 줄어요',10,l=>250+150*l,l=>'-'+4*l+'%']];
 const trnL=k=>+((SAVE.trn||{})[k]||0),trnV=k=>k==='atk'?1+.01*trnL('atk'):k==='gold'?15*trnL('gold'):k==='life'?trnL('life'):k==='air'?1-.04*trnL('air'):0;
 const wkDay=()=>Math.floor(Date.now()/864e5)+3,wkIdx=()=>Math.floor(wkDay()/7),wkLeft=()=>7-wkDay()%7;
 function wkInfo(i){i=i==null?wkIdx():i;let x=(i*2654435761>>>0)^0x5bd1e995;const rn=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};rn();rn();return{i,map:Math.floor(rn()*MAPS.length),mod:WKR[Math.floor(rn()*WKR.length)],tw:WKT[Math.floor(rn()*WKT.length)]}}
