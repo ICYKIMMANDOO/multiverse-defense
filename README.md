@@ -6,7 +6,7 @@
 - 설치 없이 PC · 휴대폰 브라우저에서 바로 실행돼요. 휴대폰에서는 「홈 화면에 추가」로 앱처럼 쓸 수 있어요.
 - 설정 → 기기 연동에서 연동 코드를 쓰면 여러 기기에서 같은 진행을 이어서 할 수 있어요.
 
-게임 전체가 `index.html` 파일 하나에 들어 있어요.
+게임은 `index.html` 파일 하나에 들어 있고, 엔딩곡만 `song` 폴더에 따로 있어요.
 
 ## 그림 출처
 
@@ -17,3 +17,7 @@
 - New Platformer Pack (적)
 - Smoke Particles · Particle Pack (효과)
 - Interface Sounds · Impact Sounds · Sci-Fi Sounds · RPG Audio · Digital Audio · Music Jingles (효과음)
+
+## 음악 출처
+
+- 챕터 1 엔딩곡 「One More Second」: Made with ElevenMusic
