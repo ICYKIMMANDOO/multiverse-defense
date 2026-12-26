@@ -5166,7 +5166,7 @@ function bStepL(st,t){const bar=Math.floor(st/16)%32,x=st%16,C=LCH[bar%8],sx=60/
  if(bar>=16){const m=LMEL[(bar-16)%4][x];if(m>=0){let len=1;while(len<8&&LMEL[(bar-16)%4][x+len]===-1)len++;bNote(t,mf(m),sx*len*.95,'triangle',.04,1400,0);bNote(t,mf(m-12),sx*len*.95,'sine',.015,0,0)}}
  if(x===14&&bar%4===3)bNote(t,mf(C[3]+36),sx*6,'sine',.012,0)}
 function lobKey(){try{if(SAVE.stars[sKey(MAPS.length-1,5)])return'ending';if(unlocked(WS[2]))return'mirror';if(unlocked(WS[1]))return'space'}catch(e){}return'earth'}
-function bgmLobby(){bgmStop();if(!bgmOn()||bgmYield||cutOn)return;bgmClaim();const LK=lobKey();if(LK!=='space'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!bgOff)AC.resume();if(!BGM.nz){const L=AC.sampleRate;BGM.nz=AC.createBuffer(1,L,L);const ch=BGM.nz.getChannelData(0);for(let i=0;i<L;i++)ch[i]=Math.random()*2-1}const T=LOBT[LK],cmp=AC.createDynamicsCompressor(),dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();BGM.out=AC.createGain();BGM.out.gain.value=0;BGM.out.gain.linearRampToValueAtTime(.45*T.g,AC.currentTime+2.5);BGM.out.connect(cmp);BGM.out.connect(dl);dl.delayTime.value=Math.min(.9,60/T.bpm*.75);fb.gain.value=.32;wet.gain.value=T.dl;dl.connect(fb).connect(dl);dl.connect(wet).connect(cmp);cmp.connect(AC.destination);BGM.song={T,bpm:T.bpm};BGM.lob=1;BGM.lk=LK;BGM.step=0;BGM.next=AC.currentTime+.1;BGM.t=setInterval(()=>{if(!BGM.song||!BGM.song.T)return;const sx=60/BGM.song.bpm/4;while(BGM.next<AC.currentTime+.2){try{thStep(BGM.step,BGM.next)}catch(e){}BGM.next+=sx;BGM.step++}},30)}catch(e){}return}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!bgOff)AC.resume();
+function bgmLobby(){if(trlBz())return;bgmStop();if(!bgmOn()||bgmYield||cutOn)return;bgmClaim();const LK=lobKey();if(LK!=='space'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!bgOff)AC.resume();if(!BGM.nz){const L=AC.sampleRate;BGM.nz=AC.createBuffer(1,L,L);const ch=BGM.nz.getChannelData(0);for(let i=0;i<L;i++)ch[i]=Math.random()*2-1}const T=LOBT[LK],cmp=AC.createDynamicsCompressor(),dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();BGM.out=AC.createGain();BGM.out.gain.value=0;BGM.out.gain.linearRampToValueAtTime(.45*T.g,AC.currentTime+2.5);BGM.out.connect(cmp);BGM.out.connect(dl);dl.delayTime.value=Math.min(.9,60/T.bpm*.75);fb.gain.value=.32;wet.gain.value=T.dl;dl.connect(fb).connect(dl);dl.connect(wet).connect(cmp);cmp.connect(AC.destination);BGM.song={T,bpm:T.bpm};BGM.lob=1;BGM.lk=LK;BGM.step=0;BGM.next=AC.currentTime+.1;BGM.t=setInterval(()=>{if(!BGM.song||!BGM.song.T)return;const sx=60/BGM.song.bpm/4;while(BGM.next<AC.currentTime+.2){try{thStep(BGM.step,BGM.next)}catch(e){}BGM.next+=sx;BGM.step++}},30)}catch(e){}return}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!bgOff)AC.resume();
  if(!BGM.nz){const L=AC.sampleRate;BGM.nz=AC.createBuffer(1,L,L);const ch=BGM.nz.getChannelData(0);for(let i=0;i<L;i++)ch[i]=Math.random()*2-1}
  const cmp=AC.createDynamicsCompressor(),dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();BGM.out=AC.createGain();BGM.out.gain.value=0;BGM.out.gain.linearRampToValueAtTime(.45,AC.currentTime+2.5);
  dl.delayTime.value=.42;fb.gain.value=.38;wet.gain.value=.35;BGM.out.connect(cmp);BGM.out.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(cmp);cmp.connect(AC.destination);
@@ -5178,7 +5178,8 @@ var INST=Math.random().toString(36).slice(2),bgmYield=0,bgmCh=null;try{bgmCh=new
 function bgmQuiet(){if(bgmYield)return;bgmYield=1;bgmStop()}
 function bgmClaim(){bgmYield=0;try{bgmCh&&bgmCh.postMessage({id:INST,t:Date.now()})}catch(e){}try{localStorage.setItem('mvs-bgm',INST+':'+Date.now())}catch(e){}}
 addEventListener('storage',e=>{if(e.key==='mvs-bgm'&&e.newValue&&!e.newValue.startsWith(INST+':'))bgmQuiet()});
-function bgmSync(){if(cutOn)return;if(crTh){if(crTh==='song')return;if(!bgmOn())bgmStop();else if(!BGM.t)bgmPlay(0);return}const inG=S&&!$('game').hidden&&M;if(bgmOn()&&inG){if(!BGM.t||BGM.lob)bgmPlay(M.def.seed)}else if(bgmOn()&&!inG&&AC){if(!BGM.t||!BGM.lob)bgmLobby()}else bgmStop();const b=$('zmu');if(b)b.textContent=bgmOn()?'♪':'🔇';b.classList.toggle('off',!bgmOn())}
+function trlBz(){try{return trlOn&&!crTh}catch(e){return 0}}
+function bgmSync(){if(cutOn||trlBz())return;if(crTh){if(crTh==='song')return;if(!bgmOn())bgmStop();else if(!BGM.t)bgmPlay(0);return}const inG=S&&!$('game').hidden&&M;if(bgmOn()&&inG){if(!BGM.t||BGM.lob)bgmPlay(M.def.seed)}else if(bgmOn()&&!inG&&AC){if(!BGM.t||!BGM.lob)bgmLobby()}else bgmStop();const b=$('zmu');if(b)b.textContent=bgmOn()?'♪':'🔇';b.classList.toggle('off',!bgmOn())}
 const muteBtn=()=>{$('mute').textContent=SAVE.mute?'소리 꺼짐':'소리 켜짐';$('mute').classList.toggle('off',!!SAVE.mute);$('mute').title=$('mute').textContent};
 $('mute').addEventListener('click',()=>{SAVE.mute=!SAVE.mute;persist();muteBtn();sfx('buy');if(typeof bgmSync==='function')bgmSync()});muteBtn();
 
@@ -6667,9 +6668,13 @@ function trailer4(cb){if(trlOn)return;trlOn=true;const ov=document.createElement
 
 /* ---------- 개별 스토리 「루시엔」 예고편 (v5.2) ---------- */
 const LU_DATE=new Date(2026,11,23),luD=()=>Math.ceil((LU_DATE-new Date(new Date().toDateString()))/864e5);
+const TSN={};
+function trlGet(k){return TSN[k]||(TSN[k]=fetch('song/trl-'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete TSN[k];return null}))}
+/* 10초 안에 못 받으면 null → 예전처럼 바로 합성 */
+function trlSnd(k,ax){return Promise.race([trlGet(k).then(b=>b&&new Promise((y,n)=>{const p=ax.decodeAudioData(b.slice(0),y,n);p&&p.catch&&p.catch(n)})).catch(()=>null),new Promise(y=>setTimeout(()=>y(null),10000))])}
 function trlLu(cb,ask){if(trlOn){cb&&cb();return}trlOn=true;const ov=document.createElement('div');ov.id='trl';ov.className='lut';ov.innerHTML='<canvas></canvas><div class="trot">📱 가로로 돌리면 더 크게 볼 수 있어요</div><button class="tsk">건너뛰기 ▸▸</button>'+(ask?'<div class="tst"><small>새로운 소식이 도착했어요</small><b>개별 스토리 「루시엔」 예고편</b><button class="primary">▶ 재생</button><button class="tno">나중에 보기</button></div>':'');document.body.append(ov);
  const cv=ov.querySelector('canvas'),g=cv.getContext('2d');let W2=0,H2=0,raf=0,t0=0,done=false,au=null,mg=null,rv=null,DR=1,OY=0;const fit=()=>{DR=Math.min(2,devicePixelRatio||1);W2=innerWidth;H2=Math.min(innerHeight,Math.round(innerWidth*(innerHeight>innerWidth*1.1?.5625:.75)));OY=Math.round((innerHeight-H2)/2);cv.width=innerWidth*DR;cv.height=innerHeight*DR;ov.classList.toggle('port',innerHeight>innerWidth*1.1)};fit();addEventListener('resize',fit);
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(mg&&au){try{mg.gain.cancelScheduledValues(au.currentTime);mg.gain.setTargetAtTime(0,au.currentTime,.12);const m=mg;setTimeout(()=>{try{m.disconnect()}catch(e){}},900)}catch(e){}}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlLu=1;try{persist()}catch(e){}cb&&cb()},450)};
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(mg&&au){try{mg.gain.cancelScheduledValues(au.currentTime);mg.gain.setTargetAtTime(0,au.currentTime,.12);const m=mg;setTimeout(()=>{try{m.disconnect()}catch(e){}},900)}catch(e){}}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlLu=1;try{persist()}catch(e){}cb&&cb();try{bgmSync()}catch(e){}},450)};
  ov.querySelector('.tsk').onclick=end;if(ask)ov.querySelector('.tno').onclick=end;
  /* ===== 소리 (모두 직접 합성) ===== */
  const A={},sched=[];
@@ -7134,17 +7139,17 @@ return{cv,draw,DUR,buildAudio,init:()=>{CL1=mkClouds(3,'#1a2a40',40,40,380);CL2=
 let arAsk=0;
 function trlAr(cb,ask){if(trlOn){cb&&cb();return}trlOn=true;const ov=document.createElement('div');ov.id='trl';ov.className='lut';ov.innerHTML='<canvas></canvas><div class="trot">📱 가로로 돌리면 더 크게 볼 수 있어요</div><button class="tsk">건너뛰기 ▸▸</button>'+(ask?'<div class="tst"><small>새로운 소식이 도착했어요</small><b>개별 스토리 「아론: 뉴 에라」 예고편</b><button class="primary">▶ 재생</button><button class="tno">나중에 보기</button></div>':'');document.body.append(ov);
  if(!$('arfont')){const l=document.createElement('link');l.id='arfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Noto+Serif+KR:wght@400;700;900&display=swap';document.head.append(l)}
- let T=null;try{T=AR_TRL();T.init()}catch(e){T=null}
+ let T=null;try{T=AR_TRL();T.init()}catch(e){T=null}if(!SAVE.mute)trlGet('ar');
  const sc=ov.querySelector('canvas'),sg=sc.getContext('2d');let DR=1,BX=0,BY=0,BW=0,BH=0,raf=0,t0=0,done=false,ax=null,a0=0;
  const fit=()=>{DR=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*DR;sc.height=innerHeight*DR;BW=Math.min(innerWidth,innerHeight*16/9);BH=BW*9/16;BX=(innerWidth-BW)/2;BY=(innerHeight-BH)/2;ov.classList.toggle('port',innerHeight>innerWidth*1.1)};fit();addEventListener('resize',fit);
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlAr=1;try{persist()}catch(e){}cb&&cb()},450)};
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlAr=1;try{persist()}catch(e){}cb&&cb();try{bgmSync()}catch(e){}},450)};
  ov.querySelector('.tsk').onclick=end;if(ask)ov.querySelector('.tno').onclick=end;
  if(!T){setTimeout(end,50);return}
  /* 시간: 소리가 있으면 소리 시계를 따라가요 (화면과 소리가 어긋나지 않게) */
  const now=()=>ax&&ax.state==='running'?ax.currentTime-a0:(performance.now()-t0)/1000;
  function loop(){const t=now();if(t>=T.DUR){end();return}try{T.draw(Math.max(0,t))}catch(e){}sg.setTransform(DR,0,0,DR,0,0);sg.fillStyle='#000';sg.fillRect(0,0,innerWidth,innerHeight);sg.drawImage(T.cv,BX,BY,BW,BH);raf=requestAnimationFrame(loop)}
  const play=()=>{const st=ov.querySelector('.tst');if(st)st.remove();ov.classList.add('on');try{bgmStop()}catch(e){}t0=performance.now();
-  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume();a0=0;T.buildAudio(ax)}catch(e){ax=null}}loop()};
+  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume()}catch(e){ax=null}}if(!ax){loop();return}sg.fillStyle='#8a8f98';sg.font=15*DR+'px sans-serif';sg.textAlign='center';sg.fillText('불러오는 중…',sc.width/2,sc.height/2);trlSnd('ar',ax).then(b=>{if(done)return;try{if(b){const n=ax.createBufferSource();n.buffer=b;n.connect(ax.destination);a0=ax.currentTime+.04;n.start(a0)}else{a0=ax.currentTime;T.buildAudio(ax)}}catch(e){}t0=performance.now();loop()})};
  if(ask)ov.querySelector('.tst .primary').onclick=play;else play()}
 /* ---------- 「카엘: 새벽을 잇는 검」 예고편 ---------- */
 function KA_TRL(){
@@ -7293,17 +7298,17 @@ return{cv,draw,DUR,buildAudio,init:()=>{try{const T='여덟명의영웅하나이
 function trailerU(cb){trlUv(cb,0)}
 function trlUv(cb,ask){if(trlOn){cb&&cb();return}trlOn=true;const ov=document.createElement('div');ov.id='trl';ov.className='lut';ov.innerHTML='<canvas></canvas><div class="trot">📱 가로로 돌리면 더 크게 볼 수 있어요</div><button class="tsk">건너뛰기 ▸▸</button>'+(ask?'<div class="tst"><small>새로운 소식이 도착했어요</small><b>메인 스토리 챕터 2 「프로텍터스: 반갑지않은 이웃」 예고편</b><button class="primary">▶ 재생</button><button class="tno">나중에 보기</button></div>':'');document.body.append(ov);
  if(!$('arfont')){const l=document.createElement('link');l.id='arfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Noto+Serif+KR:wght@400;700;900&display=swap';document.head.append(l)}
- let T=null;try{T=UV_TRL();T.init()}catch(e){T=null}
+ let T=null;try{T=UV_TRL();T.init()}catch(e){T=null}if(!SAVE.mute)trlGet('uv');
  const sc=ov.querySelector('canvas'),sg=sc.getContext('2d');let DR=1,BX=0,BY=0,BW=0,BH=0,raf=0,t0=0,done=false,ax=null,a0=0;
  const fit=()=>{DR=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*DR;sc.height=innerHeight*DR;BW=Math.min(innerWidth,innerHeight*16/9);BH=BW*9/16;BX=(innerWidth-BW)/2;BY=(innerHeight-BH)/2;ov.classList.toggle('port',innerHeight>innerWidth*1.1)};fit();addEventListener('resize',fit);
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlUv=1;try{persist()}catch(e){}cb&&cb()},450)};
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlUv=1;try{persist()}catch(e){}cb&&cb();try{bgmSync()}catch(e){}},450)};
  ov.querySelector('.tsk').onclick=end;if(ask)ov.querySelector('.tno').onclick=end;
  if(!T){setTimeout(end,50);return}
  /* 시간: 소리가 있으면 소리 시계를 따라가요 (화면과 소리가 어긋나지 않게) */
  const now=()=>ax&&ax.state==='running'?ax.currentTime-a0:(performance.now()-t0)/1000;
  function loop(){const t=now();if(t>=T.DUR){end();return}try{T.draw(Math.max(0,t))}catch(e){}sg.setTransform(DR,0,0,DR,0,0);sg.fillStyle='#000';sg.fillRect(0,0,innerWidth,innerHeight);sg.drawImage(T.cv,BX,BY,BW,BH);raf=requestAnimationFrame(loop)}
  const play=()=>{const st=ov.querySelector('.tst');if(st)st.remove();ov.classList.add('on');try{bgmStop()}catch(e){}t0=performance.now();
-  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume();a0=0;T.buildAudio(ax)}catch(e){ax=null}}loop()};
+  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume()}catch(e){ax=null}}if(!ax){loop();return}sg.fillStyle='#8a8f98';sg.font=15*DR+'px sans-serif';sg.textAlign='center';sg.fillText('불러오는 중…',sc.width/2,sc.height/2);trlSnd('uv',ax).then(b=>{if(done)return;try{if(b){const n=ax.createBufferSource();n.buffer=b;n.connect(ax.destination);a0=ax.currentTime+.04;n.start(a0)}else{a0=ax.currentTime;T.buildAudio(ax)}}catch(e){}t0=performance.now();loop()})};
  if(ask)ov.querySelector('.tst .primary').onclick=play;else play()}
 /* ---------- 「라온: 태초의 수비대」 예고편 ---------- */
 function RA_TRL(){
@@ -7395,30 +7400,30 @@ return{cv,draw,DUR,buildAudio,init:()=>{try{const T='라온태초의수비대하
 let raAsk=0;
 function trlRa(cb,ask){if(trlOn){cb&&cb();return}trlOn=true;const ov=document.createElement('div');ov.id='trl';ov.className='lut';ov.innerHTML='<canvas></canvas><div class="trot">📱 가로로 돌리면 더 크게 볼 수 있어요</div><button class="tsk">건너뛰기 ▸▸</button>'+(ask?'<div class="tst"><small>새로운 소식이 도착했어요</small><b>개별 스토리 「라온: 태초의 수비대」 예고편</b><button class="primary">▶ 재생</button><button class="tno">나중에 보기</button></div>':'');document.body.append(ov);
  if(!$('arfont')){const l=document.createElement('link');l.id='arfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Noto+Serif+KR:wght@400;700;900&display=swap';document.head.append(l)}
- let T=null;try{T=RA_TRL();T.init()}catch(e){T=null}
+ let T=null;try{T=RA_TRL();T.init()}catch(e){T=null}if(!SAVE.mute)trlGet('ra');
  const sc=ov.querySelector('canvas'),sg=sc.getContext('2d');let DR=1,BX=0,BY=0,BW=0,BH=0,raf=0,t0=0,done=false,ax=null,a0=0;
  const fit=()=>{DR=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*DR;sc.height=innerHeight*DR;BW=Math.min(innerWidth,innerHeight*16/9);BH=BW*9/16;BX=(innerWidth-BW)/2;BY=(innerHeight-BH)/2;ov.classList.toggle('port',innerHeight>innerWidth*1.1)};fit();addEventListener('resize',fit);
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlRa=1;try{persist()}catch(e){}cb&&cb()},450)};
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlRa=1;try{persist()}catch(e){}cb&&cb();try{bgmSync()}catch(e){}},450)};
  ov.querySelector('.tsk').onclick=end;if(ask)ov.querySelector('.tno').onclick=end;
  if(!T){setTimeout(end,50);return}
  /* 시간: 소리가 있으면 소리 시계를 따라가요 (화면과 소리가 어긋나지 않게) */
  const now=()=>ax&&ax.state==='running'?ax.currentTime-a0:(performance.now()-t0)/1000;
  function loop(){const t=now();if(t>=T.DUR){end();return}try{T.draw(Math.max(0,t))}catch(e){}sg.setTransform(DR,0,0,DR,0,0);sg.fillStyle='#000';sg.fillRect(0,0,innerWidth,innerHeight);sg.drawImage(T.cv,BX,BY,BW,BH);raf=requestAnimationFrame(loop)}
  const play=()=>{const st=ov.querySelector('.tst');if(st)st.remove();ov.classList.add('on');try{bgmStop()}catch(e){}t0=performance.now();
-  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume();a0=0;T.buildAudio(ax)}catch(e){ax=null}}loop()};
+  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume()}catch(e){ax=null}}if(!ax){loop();return}sg.fillStyle='#8a8f98';sg.font=15*DR+'px sans-serif';sg.textAlign='center';sg.fillText('불러오는 중…',sc.width/2,sc.height/2);trlSnd('ra',ax).then(b=>{if(done)return;try{if(b){const n=ax.createBufferSource();n.buffer=b;n.connect(ax.destination);a0=ax.currentTime+.04;n.start(a0)}else{a0=ax.currentTime;T.buildAudio(ax)}}catch(e){}t0=performance.now();loop()})};
  if(ask)ov.querySelector('.tst .primary').onclick=play;else play()}function trlKa(cb,ask){if(trlOn){cb&&cb();return}trlOn=true;const ov=document.createElement('div');ov.id='trl';ov.className='lut';ov.innerHTML='<canvas></canvas><div class="trot">📱 가로로 돌리면 더 크게 볼 수 있어요</div><button class="tsk">건너뛰기 ▸▸</button>'+(ask?'<div class="tst"><small>새로운 소식이 도착했어요</small><b>개별 스토리 「카엘: 새벽을 잇는 검」 예고편</b><button class="primary">▶ 재생</button><button class="tno">나중에 보기</button></div>':'');document.body.append(ov);
  if(!$('arfont')){const l=document.createElement('link');l.id='arfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Noto+Serif+KR:wght@400;700;900&display=swap';document.head.append(l)}
- let T=null;try{T=KA_TRL();T.init()}catch(e){T=null}
+ let T=null;try{T=KA_TRL();T.init()}catch(e){T=null}if(!SAVE.mute)trlGet('ka');
  const sc=ov.querySelector('canvas'),sg=sc.getContext('2d');let DR=1,BX=0,BY=0,BW=0,BH=0,raf=0,t0=0,done=false,ax=null,a0=0;
  const fit=()=>{DR=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*DR;sc.height=innerHeight*DR;BW=Math.min(innerWidth,innerHeight*16/9);BH=BW*9/16;BX=(innerWidth-BW)/2;BY=(innerHeight-BH)/2;ov.classList.toggle('port',innerHeight>innerWidth*1.1)};fit();addEventListener('resize',fit);
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlKa=1;try{persist()}catch(e){}cb&&cb()},450)};
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);if(ax){const x=ax;try{x.suspend()}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)}ov.classList.add('out');setTimeout(()=>{ov.remove();trlOn=false;SAVE.trlKa=1;try{persist()}catch(e){}cb&&cb();try{bgmSync()}catch(e){}},450)};
  ov.querySelector('.tsk').onclick=end;if(ask)ov.querySelector('.tno').onclick=end;
  if(!T){setTimeout(end,50);return}
  /* 시간: 소리가 있으면 소리 시계를 따라가요 (화면과 소리가 어긋나지 않게) */
  const now=()=>ax&&ax.state==='running'?ax.currentTime-a0:(performance.now()-t0)/1000;
  function loop(){const t=now();if(t>=T.DUR){end();return}try{T.draw(Math.max(0,t))}catch(e){}sg.setTransform(DR,0,0,DR,0,0);sg.fillStyle='#000';sg.fillRect(0,0,innerWidth,innerHeight);sg.drawImage(T.cv,BX,BY,BW,BH);raf=requestAnimationFrame(loop)}
  const play=()=>{const st=ov.querySelector('.tst');if(st)st.remove();ov.classList.add('on');try{bgmStop()}catch(e){}t0=performance.now();
-  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume();a0=0;T.buildAudio(ax)}catch(e){ax=null}}loop()};
+  if(!SAVE.mute){try{ax=new(window.AudioContext||window.webkitAudioContext)();if(ax.state==='suspended')ax.resume()}catch(e){ax=null}}if(!ax){loop();return}sg.fillStyle='#8a8f98';sg.font=15*DR+'px sans-serif';sg.textAlign='center';sg.fillText('불러오는 중…',sc.width/2,sc.height/2);trlSnd('ka',ax).then(b=>{if(done)return;try{if(b){const n=ax.createBufferSource();n.buffer=b;n.connect(ax.destination);a0=ax.currentTime+.04;n.start(a0)}else{a0=ax.currentTime;T.buildAudio(ax)}}catch(e){}t0=performance.now();loop()})};
  if(ask)ov.querySelector('.tst .primary').onclick=play;else play()}
 let luAsk=0;
 function go0(v){if(acctGate&&v!=='acct')v='acct';view=v;resetArm=false;VIEWS.forEach(k=>$('v-'+k).hidden=k!==v);renderLobby();window.scrollTo(0,0)}
@@ -7430,7 +7435,7 @@ document.addEventListener('visibilitychange',()=>bgSusp(!bgVis()));addEventListe
 /* 앱이 신호를 안 보내는 경우(파일 뷰어·앱 안 브라우저 등): 화면 그리기가 멈추면 소리도 멈춤 */
 (function hb(){bgRaf=performance.now();if(bgOff&&bgVis())bgSusp(0);requestAnimationFrame(hb)})();
 setInterval(()=>{if(!bgOff){if(!bgVis())bgSusp(1);else if(performance.now()-bgRaf>1200)bgSusp(1,1)}},300);
-addEventListener('keydown',()=>{if(bgmYield&&!cutOn){bgmYield=0;try{bgmSync()}catch(e){}}},true);addEventListener('pointerdown',()=>{if(cutOn)return;if(bgmYield){bgmYield=0;try{bgmSync()}catch(e){}}if(!BGM.t&&bgmOn()&&$('game').hidden){AC=AC||new(window.AudioContext||window.webkitAudioContext)();bgmSync()}},true);
+addEventListener('keydown',()=>{if(bgmYield&&!cutOn){bgmYield=0;try{bgmSync()}catch(e){}}},true);addEventListener('pointerdown',()=>{if(cutOn||trlBz())return;if(bgmYield){bgmYield=0;try{bgmSync()}catch(e){}}if(!BGM.t&&bgmOn()&&$('game').hidden){AC=AC||new(window.AudioContext||window.webkitAudioContext)();bgmSync()}},true);
 $('lobby').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sfx('buy');go(b.dataset.go)}});
 let hTab=null;const NVM={home:'home',play:'play',inv:'inv',shop:'shop',evt:'evt',more:'more',skin:'more',dex:'more',ach:'more',set:'more',upd:'more',acct:'more',dsp:'more'};
 function lobUI(){const nv=$('lnav');if(!nv)return;nv.hidden=acctGate;document.querySelectorAll('#lnav [data-nv]').forEach(b=>b.classList.toggle('on',b.dataset.nv===NVM[view]));
@@ -7808,7 +7813,7 @@ function renderLobby(){{const t=SAVE.thm||{};thmApply(t.b,t.p)}$('coins').textCo
   <div><span><b>계정 관리 · 삭제</b><small>계정 전환, 이름·PIN 변경, 계정 삭제는 계정 화면에서 할 수 있어요</small></span><button data-go="acct">계정 화면 열기</button></div>
   <div><span><b>데이터 초기화</b><small>지금 계정 「${esc(curAcc().name)}」의 다이아, 캐릭터, 별, 기록이 모두 처음으로 돌아가요. 다른 계정은 그대로예요. 계정을 골라서 초기화하거나 설정을 남기려면 계정 화면의 「진행 초기화」를 쓰세요</small></span><button class="danger" data-s="reset">${resetArm?'정말 초기화할까요? 한 번 더 누르세요':'초기화'}</button></div>`}}
 const UPV=[
- {v:'9.5',t:'챕터 2 예고편',l:['🎬 메인 스토리 챕터 2 「프로텍터스: 반갑지않은 이웃」 예고편이 나왔어요. 처음 화면 소식과 플레이 탭에서 볼 수 있어요','💥 플레이 탭에서 챕터 2를 누르면 제목이 쾅 하고 나타나요','🔒 챕터 2는 준비하고 있어요. 조금만 기다려 주세요']},
+ {v:'9.5',t:'챕터 2 예고편',l:['🎬 메인 스토리 챕터 2 「프로텍터스: 반갑지않은 이웃」 예고편이 나왔어요. 처음 화면 소식과 플레이 탭에서 볼 수 있어요','💥 플레이 탭에서 챕터 2를 누르면 제목이 쾅 하고 나타나요','🔊 예고편 소리가 지지직거리거나 로비 음악으로 바뀌던 문제를 고쳤어요','🔒 챕터 2는 준비하고 있어요. 조금만 기다려 주세요']},
  {v:'9.4',t:'자동 안전장치 · 새해 카운트다운',l:['⏩ 「자동」이 더 똑똑해졌어요. 보스가 살아 있거나 생명이 얼마 안 남으면 미리 부르기를 잠깐 멈추고, 남은 적을 다 잡으면 이어 가요','🎆 12월 31일 저녁부터 처음 화면에 새해 카운트다운이 떠요. 0시에는 불꽃놀이와 새해 선물이 기다려요','🛠 「카엘」과 「라온」 5화에서 마지막 보스의 체력이 더 줄지 않은 채 마을에 닿던 문제를 고쳤어요']},
  {v:'9.3',t:'자동 미리 부르기',l:['⏩ 전투 화면에 「자동」 버튼이 생겼어요. 켜 두면 적이 다 나올 때마다 다음 웨이브를 알아서 미리 불러요 (골드 보너스도 그대로 받아요)','⛶ 전체 화면 버튼을 게임 화면의 확대 · 축소 버튼 옆으로 옮겼어요']},
  {v:'9.2',t:'「라온」 공개 시각 변경',l:['📖 「라온: 태초의 수비대」가 더 일찍, 12월 25일 오후 8시에 열려요']},
