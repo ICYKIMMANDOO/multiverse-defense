@@ -6839,8 +6839,8 @@ function skbDraw(){const el=$('skb');if(!el)return;const on=S&&!S.over&&!$('game
 function useK(k){const t=S.towers.find(t=>abK(t)===k&&hasAb(TB[t.id])&&!(t.abCd>0)&&!(t.abT>0)&&t.lv>=(abInfo(TB[t.id]).lv||MXL));if(t)useAb(t);skbKey='';skbDraw()}
 $('qsk').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(b&&S&&!S.over)useK(b.dataset.qs)});
 function autoAbTick(dt){if(!S||S.over||S.paused||!$('ov').hidden||!S.active)return;S.aaT=(S.aaT||0)-dt;if(S.aaT>0)return;S.aaT=.25;for(const t of S.towers){if((t.abCd||0)>0||t.abT>0)continue;if(!abAuto(abK(t)))continue;let R=0;try{R=(stat(t).range||3)*T*1.15}catch(e){R=3*T}if(S.en.some(e=>!e.dead&&e.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<=R+(e.r||0))){if(useAb(t)&&S.paused)return}}}
-/* 자동 미리 부르기: 보스가 살아 있거나 생명이 적으면 남은 적을 다 잡을 때까지 기다린다 */
-function skHold(){if(!S||!SAVE.skpA||!S.active||S.over)return'';if(S.en.some(e=>!e.dead&&e.hp>0&&(e.k==='boss'||e.k==='king'||e.sbk)))return'보스 대기';if(S.lives<=Math.max(2,Math.floor((S.lvM||0)*.35)))return'생명 부족';return''}
+/* 자동 미리 부르기: 생명이 적으면 남은 적을 다 잡을 때까지 기다린다 */
+function skHold(){if(!S||!SAVE.skpA||!S.active||S.over)return'';if(S.lives<=Math.max(2,Math.floor((S.lvM||0)*.35)))return'생명 부족';return''}
 function aiTick(dt){if(!S||S.over||S.paused||!$('ov').hidden)return;S.aiUsed=1;
  if(!S.active&&S.wave<S.max){S.aiW=(S.aiW==null?2.5:S.aiW)-dt;if(S.aiW<=0){S.aiW=4;startWave()}}
  S.aiT=(S.aiT||0)-dt;if(S.aiT>0)return;S.aiT=.4+Math.random()*.4;if(Math.random()<.06)return;for(let k=0;k<3;k++)if(!aiAct())break}
@@ -8451,7 +8451,7 @@ function renderLobby(){{const t=SAVE.thm||{};thmApply(t.b,t.p)}$('coins').textCo
   <div><span><b>웨이브 자동 진행</b><small>전투를 시작할 때의 기본값이에요</small></span><button data-s="auto">${SAVE.auto?'켜짐':'꺼짐'}</button></div>
   <div><span><b>배경 음악</b><small>로비에선 잔잔한 테마곡, 전투 중엔 맵마다 다른 전투곡이 나와요 (전투 중 ♪ 버튼이나 M 키)</small></span><button data-s="bgm">${SAVE.nobgm?'꺼짐':'켜짐'}</button></div>
   <div class="cdrow"><span><b>게임 코드</b><small id="cdmsg">${cdMsg||'코드를 입력하면 보상을 받아요'}</small></span><input id="cdin" maxlength="20" placeholder="코드 입력" autocomplete="off"><button data-s="code">받기</button></div>
-  <div><span><b>내 기록</b><small>별 ${totStars()}개 · 캐릭터 ${ownedN()}종 · 다이아 ${SAVE.coins}개<br>게임 v10.8 · ${APPF?'앱(전체 화면)':APPM?'앱(일반 화면)':'브라우저'}</small></span></div>
+  <div><span><b>내 기록</b><small>별 ${totStars()}개 · 캐릭터 ${ownedN()}종 · 다이아 ${SAVE.coins}개<br>게임 v10.9 · ${APPF?'앱(전체 화면)':APPM?'앱(일반 화면)':'브라우저'}</small></span></div>
   <div><span><b>성능 모드</b><small>화면 흔들림·번쩍임·파티클·스킨 효과를 줄여서 휴대폰에서 더 부드럽게 돌아가요</small></span><button data-s="lowfx">${SAVE.lowfx?'켜짐':'꺼짐'}</button></div>
   <div><span><b>피해 숫자 표시</b><small>적이 받은 피해를 숫자로 띄워요. 1천 이상은 주황색 (전투 중 D 키)</small></span><button data-s="dmgn">${SAVE.dmgn?'켜짐':'꺼짐'}</button></div>
   <div><span><b>글자 크기</b><small>로비와 전투 사이드 패널의 글자·버튼 크기</small></span><span class="seg">${['보통','크게','아주 크게'].map((n,i)=>`<button data-s="ui${i}" class="${(SAVE.ui||0)===i?'on':''}">${n}</button>`).join('')}</span></div>
@@ -8467,6 +8467,7 @@ function renderLobby(){{const t=SAVE.thm||{};thmApply(t.b,t.p)}$('coins').textCo
   <div><span><b>계정 관리 · 삭제</b><small>계정 전환, 이름·PIN 변경, 계정 삭제는 계정 화면에서 할 수 있어요</small></span><button data-go="acct">계정 화면 열기</button></div>
   <div><span><b>데이터 초기화</b><small>지금 계정 「${esc(curAcc().name)}」의 다이아, 캐릭터, 별, 기록이 모두 처음으로 돌아가요. 다른 계정은 그대로예요. 계정을 골라서 초기화하거나 설정을 남기려면 계정 화면의 「진행 초기화」를 쓰세요</small></span><button class="danger" data-s="reset">${resetArm?'정말 초기화할까요? 한 번 더 누르세요':'초기화'}</button></div>`}}
 const UPV=[
+ {v:'10.9',t:'자동 미리 부르기',l:['⏩ 「자동」을 켜 두면 보스가 나와도 멈추지 않고 다음 웨이브를 계속 불러요','생명이 얼마 안 남았을 때는 그대로 잠깐 멈춰요']},
  {v:'10.8',t:'아론의 마지막 진화',l:['🐋 아론의 마지막 진화가 「온 바다의 선장」으로 바뀌었어요. 청록 겉옷에 커다란 고래가 함께해요','🌊 새 궁극기 「전원, 승선!」: 고래의 파도가 맵 전체를 덮어요','능력 수치는 그대로예요']},
  {v:'10.7',t:'논-웰이 소환에 나와요',l:['🚪 새 캐릭터 8명: 신화 세이르 · 카라스, 불가능 리크 · 미르 · 테르, 전설 브론 · 니아 · 하엘','✋ 모두 무기 없이 저마다의 초능력으로 싸워요. 전용 필살기 · 진화 · 대화 · 스페셜 매치 맵도 있어요','🏅 티어표와 비용표에도 넣었어요']},
  {v:'10.6',t:'강화 숫자와 앱 화면',l:['🔢 강화 창의 다음 레벨 숫자에 지휘 버프 · 강화 발판 · 훈련소 효과가 똑같이 들어가요','📱 앱으로 할 때 알림창을 내렸다 올려도 게임 화면이 밀리지 않게 전체 화면 방식을 바꿨어요']},
