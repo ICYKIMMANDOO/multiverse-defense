@@ -2,21 +2,21 @@
 const $ = id => document.getElementById(id), wait = s => new Promise(r => Loop.timers.push({ t: s, r }));
 const Loop = { timers: [], fns: new Set(), last: 0, run(now) { requestAnimationFrame(Loop.run); const raw = Math.min(.25, (now - Loop.last) / 1000 || 0), dt = Math.min(.05, raw); Loop.last = now; for (const f of [...Loop.fns]) f(dt * Stage.slow, dt); Stage.update(dt); for (let i = Loop.timers.length - 1; i >= 0; i--) if ((Loop.timers[i].t -= dt) <= 0) Loop.timers.splice(i, 1)[0].r(); Loop.perf(raw); }, n: 0, acc: 0, perf(dt) { if (document.hidden || dt > .2) return; this.acc += dt; if (++this.n >= 90) { const f = this.n / this.acc; if (Opt.auto && f < 34 && Stage.q > 0) Stage.setQ(Stage.q - 1); this.n = this.acc = 0; } } };
 const touch = matchMedia('(pointer:coarse)').matches;
-const Opt = Object.assign({ diff: 1, easy: touch, full: false, vol: .7, auto: true, q: touch ? 1 : 2, sens: 1.1 }, store.get(KEY + '-opt') || {}), saveOpt = () => store.set(KEY + '-opt', Opt);
+const Opt = Object.assign({ diff: 1, fld: true, easy: touch, full: false, vol: .7, auto: true, q: touch ? 1 : 2, sens: 1.1 }, store.get(KEY + '-opt') || {}), saveOpt = () => store.set(KEY + '-opt', Opt);
 // 난이도: slow 공 체감 시간, tw 타이밍 허용(초), r 타격 포인트, me 투구 게이지 속도, cpu 상대 보정
 const DIFF = [{ n: '루키', d: '공이 천천히 와요. 처음이라면 여기부터', slow: 2.05, tw: .135, r: 1.15, me: 1.05, cpu: -7 }, { n: '프로', d: '적당히 긴장되는 속도', slow: 1.65, tw: .094, r: .88, me: .88, cpu: 0 }, { n: '올스타', d: '노림수 없이는 어려워요', slow: 1.36, tw: .084, r: .82, me: .74, cpu: 4 }, { n: '레전드', d: '실제 투구에 가까운 속도', slow: 1.12, tw: .076, r: .77, me: .62, cpu: 9 }];
 const D = () => DIFF[Opt.diff];
-const REST = { K: '삼진', BB: '볼넷', HBP: '몸에 맞는 공', HR: '홈런', '1B': '안타', '2B': '2루타', '3B': '3루타', GO: '땅볼 아웃', FO: '뜬공 아웃', DP: '병살타', SF: '희생플라이', E: '실책 출루' };
+const REST = { K: '삼진', BB: '볼넷', HBP: '몸에 맞는 공', HR: '홈런', '1B': '안타', '2B': '2루타', '3B': '3루타', GO: '땅볼 아웃', FO: '뜬공 아웃', DP: '병살타', SF: '희생플라이', SH: '희생번트', FC: '야수 선택', IP: '그라운드 홈런', E: '실책 출루' };
 const POSK = ['투수', '포수', '1루수', '2루수', '3루수', '유격수', '좌익수', '중견수', '우익수'];
 
 /* ── 입력 ── */
 const Input = {
   dx: 0, dy: 0, mx: null, my: null, on: null, ptr: null,
   init(cv) {
-    cv.addEventListener('pointerdown', e => { Snd.resume(); this.isT = e.pointerType !== 'mouse'; if (e.pointerType === 'mouse') { this.mx = e.clientX; this.my = e.clientY; this.fire(e.button === 2 ? 'pow' : 'tap'); return; } this.ptr = e.pointerId; this.lx = e.clientX; this.ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch { } if (Opt.easy || this.tapMode) this.fire('tap'); });
+    cv.addEventListener('pointerdown', e => { Snd.resume(); this.isT = e.pointerType !== 'mouse'; if (e.pointerType === 'mouse') { this.mx = e.clientX; this.my = e.clientY; this.fire(e.button === 2 ? 'pow' : 'tap'); return; } this.ptr = e.pointerId; this.lx = this.sx = e.clientX; this.ly = this.sy = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch { } if (Opt.easy || this.tapMode) this.fire('tap'); });
     cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { this.mx = e.clientX; this.my = e.clientY; } else if (e.pointerId === this.ptr) { this.dx += e.clientX - this.lx; this.dy += e.clientY - this.ly; this.lx = e.clientX; this.ly = e.clientY; } });
     cv.addEventListener('pointerup', e => { if (e.pointerId === this.ptr) this.ptr = null; }); cv.addEventListener('contextmenu', e => e.preventDefault());
-    addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const k = e.code; this.keys[k] = 1; const m = { Space: 'tap', KeyS: 'tap', KeyA: 'con', KeyD: 'pow', Enter: 'tap' }[k]; if (m && !e.repeat && this.on) { e.preventDefault(); this.fire(m); } const n = /^Digit([1-6])$/.exec(k); if (n && this.onNum) this.onNum(+n[1] - 1); if (k.startsWith('Arrow') && this.on) { e.preventDefault(); this.mx = null; } });
+    addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const k = e.code; this.keys[k] = 1; const m = { Space: 'tap', KeyS: 'tap', KeyA: 'con', KeyD: 'pow', KeyF: 'bunt', Enter: 'tap' }[k]; if (m && !(this.moveMode && /^Key/.test(k)) && !e.repeat && this.on) { e.preventDefault(); this.fire(m); } const n = /^Digit([1-6])$/.exec(k); if (n && this.onNum) this.onNum(+n[1] - 1); if (k.startsWith('Arrow') && this.on) { e.preventDefault(); this.mx = null; } });
     addEventListener('keyup', e => delete this.keys[e.code]); addEventListener('blur', () => this.keys = {});
   }, keys: {},
   fire(k) { if (this.on) this.on(k); },
@@ -31,7 +31,7 @@ Stage.unproject = function (sx, sy) { const v = V3(sx / this.w * 2 - 1, 1 - sy /
 /* ── 경기 ── */
 class Match {
   // cfg: {me, my(팀), opp(팀), home, myR, opR, tod, slot, pitchFirst, title, ghost, maxInn, bat, pit, closer, onEnd}
-  constructor(c) { Object.assign(this, c); this.score = [0, 0]; this.inn = 1; this.top = true; this.st = { outs: 0, bases: [null, null, null] }; this.idx = [0, 0]; this.R = { bat: newBat(), pit: newPit(), win: null, flip: 0, log: [] }; this.feed = []; this.balls = this.strikes = 0; this.en = 100; this.pitching = false; this.pdone = false; this.line = [[], []]; this.auto = false; this.heat = this.heat || 0; this.pp = [0, 0];
+  constructor(c) { Object.assign(this, c); this.score = [0, 0]; this.inn = 1; this.top = true; this.st = { outs: 0, bases: [null, null, null] }; this.idx = [0, 0]; this.R = { bat: newBat(), pit: newPit(), win: null, flip: 0, log: [], kinds: {}, fd: { good: 0, great: 0, err: 0 } }; this.feed = []; this.balls = this.strikes = 0; this.en = 100; this.pitching = false; this.pdone = false; this.line = [[], []]; this.auto = false; this.heat = this.heat || 0; this.pp = [0, 0];
     const L = this.myR.bats.map(p => ({ ...p })), me = this.me; if (this.bat) { const at = L.findIndex(p => p.pos === me.pos); L.splice(at < 0 ? 4 : at, 1); L.splice(this.slot, 0, me); } this.lu = this.home ? [this.opR.bats, L] : [L, this.opR.bats];
     const mp = this.pit && !this.closer ? me : this.myR.pits[this.sp || 0], op = this.opR.pits[this.osp || 0], prep = p => ({ ...p, tired: 0 }); this.ps = this.home ? [prep(op), prep(mp)] : [prep(mp), prep(op)]; // [원정 투수, 홈 투수]
   }
@@ -65,17 +65,17 @@ class Match {
       const b = s.hitter; b.tired = 0;
       if (s.mineNow()) {
         if (!s.fresh) { s.dressField(); s.fresh = true; } else if (s.pChanged) { s.dressPitcher(); s.pChanged = false; } s.balls = s.strikes = 0; s.dressBatter(); s.runners(); HUD.bug(s); if (s.feed.length || !s.shown) { s.shown = 1; await HUD.recap(s); s.feed = []; if (s.auto) continue; if (s.skip1) { s.skip1 = false; s.auto1 = true; continue; } }
-        const res = s.myBat ? await s.batPA() : await s.pitPA(); if (s.quit) return; if (res === 'auto') continue; s.apply(res.code, res.deep, res.rbiMsg, true);
-      } else { const p = s.pitcher, me = p.me; if (me) { p.tired = Math.max(0, (35 - s.en) / 70); s.useArm(rand(2, 6) | 0); s.R.pit.np += 4; } else p.np = (p.np || 0) + 4; s.apply(simPA(b, p, s.st), chance(.5), null, false); }
+        const res = s.myBat ? await s.batPA() : await s.pitPA(); if (s.quit) return; if (res === 'auto') continue; s.apply(res.code, res.deep, res.label, true, res.o);
+      } else { const p = s.pitcher, me = p.me; if (me) { p.tired = Math.max(0, (35 - s.en) / 70); s.useArm(rand(2, 6) | 0); s.R.pit.np += 4; } else p.np = (p.np || 0) + 4; const c = simPA(b, p, s.st); const f = s.wantField(c) ? await s.fieldPA() : null; if (s.quit) return; f ? s.apply(f.code, f.deep, null, false, f.o) : s.apply(c, chance(.5), null, false); }
       if (s.walkoff()) break; if (s.pitching && s.pitcher.me && !s.pdone && (s.en <= 0 || (!s.closer && s.R.pit.er >= 7))) { s.pdone = true; s.pitching = false; s.led = s.score[s.mySide] > s.score[1 - s.mySide]; s.swap(s.mySide, s.R.pit.outs < 21 ? 4 : 5); s.pChanged = true; s.feed.push([`${s.me.name} 강판. ${ip(s.R.pit.outs)}이닝 ${s.R.pit.er}자책 ${s.R.pit.k}탈삼진`, 1]); if (!Opt.full) await HUD.toast('수고했어요! 마운드를 내려갑니다', `${ip(s.R.pit.outs)}이닝 ${s.R.pit.k}탈삼진 ${s.R.pit.er}자책`, 1.8); }
     }
     if (s.pitching && !s.closer && !s.pdone) { s.led = s.score[s.mySide] > s.score[1 - s.mySide]; if (s.inn >= 9) s.pdone = true; }
   }
   swap(side, i) { const R = side === this.mySide ? this.myR : this.opR; const n = R.pits[i]; if (this.ps[side].slot !== n.slot && !(this.ps[side].me && this.pitching)) { this.ps[side] = { ...n, tired: 0 }; } }
   useArm(n) { const s = this; s.en = Math.max(0, s.en - n * (s.closer ? 1.9 : 1.22 - (s.me.sta - 50) * .0085) * (s.tr.includes('rubber') ? .75 : 1)); }
-  apply(code, deep, msg, live) {
-    const s = this, b = s.hitter, pre = s.st.outs, r = advance(s.st, code, b, deep); s.score[s.bs] += r.runs; s.line[s.bs][s.inn - 1] += r.runs; s.idx[s.bs]++;
-    if (b.me) { pushHitter(s.R.bat, r.code, r.runs); s.R.log.push(REST[r.code] + (r.runs ? ` (${r.runs}타점)` : '')); } r.scored.forEach(x => { if (x.me) s.R.bat.r++; });
+  apply(code, deep, label, live, o) {
+    const s = this, b = s.hitter, pre = s.st.outs, r = advance(s.st, code, b, deep, o); s.score[s.bs] += r.runs; s.line[s.bs][s.inn - 1] += r.runs; s.idx[s.bs]++;
+    if (b.me) { pushHitter(s.R.bat, r.code, r.runs); if (['1B', '2B', '3B', 'HR', 'IP'].includes(r.code)) s.R.kinds[r.code === 'IP' ? 'HR' : r.code] = 1; s.R.log.push((label || REST[r.code]) + (o && o.batOut ? ' 후 주루사' : '') + (r.runs ? ` (${r.runs}타점)` : '')); } r.scored.forEach(x => { if (x.me) s.R.bat.r++; });
     if (s.pitcher.me) { pushPitcher(s.R.pit, code, r.runs, r.outs); s.pp[0]++; }
     if (!live) { const big = r.runs || b.me || s.pitcher.me; s.feed.push([`${b.name} ${REST[r.code]}${r.runs ? ` · ${r.runs}점` : ''}`, big ? 1 : 0, s.bs]); } s.last = r; HUD.bug(s);
     if (live && r.runs) Stage.boardMsg(`${s.score[0]} : ${s.score[1]}`, `${s.T(0).full} 대 ${s.T(1).full}`, `${s.inn}회${s.top ? '초' : '말'}`);
@@ -91,17 +91,17 @@ class Match {
       if (r) res = r; else if (s.strikes >= 3) { res = { code: 'K' }; Snd.no(); await HUD.call('삼진', r === null ? '' : '', 'bad'); } else if (s.balls >= 4) { res = { code: 'BB' }; Snd.cheer(.3); await HUD.call('볼넷', '걸어서 1루로', 'good'); }
     }
     cat.root.visible = ump.root.visible = true; HUD.mode(null);
-    if (!s.quit && ['1B', 'BB', 'E'].includes(res.code) && !s.st.bases[0] && s.st.outs < 3 && s.canSteal !== false) { s.stealAfter = 1; } if (s.stealAfter) { s.stealAfter = 0; const code = res.code; s.apply(code, res.deep, null, true); await s.steal(); return 'auto'; } return res;
+    if (!s.quit && ['1B', 'BB', 'E'].includes(res.code) && !s.st.bases[0] && s.st.outs < 3 && s.canSteal !== false) { s.stealAfter = 1; } if (s.stealAfter) { s.stealAfter = 0; s.apply(res.code, res.deep, res.label, true, res.o); if (!(res.o && res.o.batOut)) await s.steal(); return 'auto'; } return res;
   }
   async onePitch(b, p, late) {
-    const s = this, pt = Stage.people.d0, bt = Stage.people.b, bv = Stage.ball.position; let P = s.derby ? s.derbyPitch() : aiPitch({ ...p, ctl: p.ctl - (p.tired || 0) * 20, vel: Math.min(97, p.vel + D().cpu * .6), brk: Math.min(97, p.brk + D().cpu * .6) }, s.balls, s.strikes, D().slow * (1 - .12 * s.heat), s.heat);
+    const s = this, pt = Stage.people.d0, bt = Stage.people.b, bv = Stage.ball.position; s.isBunt = 0; let P = s.derby ? s.derbyPitch() : aiPitch({ ...p, ctl: p.ctl - (p.tired || 0) * 20, vel: Math.min(97, p.vel + D().cpu * .6), brk: Math.min(97, p.brk + D().cpu * .6) }, s.balls, s.strikes, D().slow * (1 - .12 * s.heat), s.heat);
     bt.idle = POSE.batter; bt.anim = null; let mul = D().r * (1 + s.form * .03) * (1 - .22 * s.heat), tw = D().tw * (1 - .2 * s.heat), ev = -18 * s.heat; const T = s.tr; if (s.risp && T.includes('clutch')) { mul *= 1.2; ev += 5; } if (!s.balls && !s.strikes && T.includes('first')) mul *= 1.25; if (s.strikes === 2 && T.includes('two')) mul *= 1.2; if (late) { mul *= 1.12; ev += 4; }
     const r = pciR(b.con) * mul; HUD.pci(true, s.pciP, r); HUD.zone(true); let t = -1.4 - rand(.5), sw = null, rel = false, done = false, ended = null, thrown = false; const goal = { x: P.x + gauss() * clamp(.135 - b.eye * .0008, .05, .1), y: P.y + gauss() * clamp(.135 - b.eye * .0008, .05, .1) }, see = clamp(.62 - b.eye * .0042, .18, .55); pt.idle = POSE.set;
     const showType = T.includes('read') || Opt.diff === 0;
     HUD.tip(Opt.easy ? (touch ? '공이 점선에 맞춰질 때 화면을 탭하세요' : '공이 원에 겹칠 때 클릭 또는 스페이스') : touch ? '화면을 끌어 조준하고 버튼으로 스윙' : '마우스로 조준 · 클릭 스윙 · 우클릭 파워 · A 컨택');
     const res = await new Promise(ok => {
       const finish = v => { if (done) return; done = true; Loop.fns.delete(f); Input.on = null; ok(v); }; s.abort = v => finish(v);
-      Input.tapMode = false; Input.on = k => { if (sw || t < 0 || t > P.T + .1) return; sw = { t, kind: k === 'tap' ? 'nor' : k }; const e = Stage.people.b; e.play(swingClip(P.y, 1), .55, { next: null }); e.anim.t = .55 * .42 - .14 > 0 ? .55 * .42 - .14 : 0; Snd.whiff(); };
+      Input.tapMode = false; Input.on = k => { if (sw || t < 0 || t > P.T + .1) return; if (k === 'bunt' && s.derby) return; sw = { t, kind: k === 'tap' ? 'nor' : k }; const e = Stage.people.b; if (k === 'bunt') { e.anim = null; e.idle = POSE.bunt; s.isBunt = 1; return; } e.play(swingClip(P.y, 1), .55, { next: null }); e.anim.t = .55 * .42 - .14 > 0 ? .55 * .42 - .14 : 0; Snd.whiff(); };
       const f = (dt) => {
         if (s.paused) return; t += dt; s.P = P; s.pt = t; if (!thrown && t > -.98) { thrown = true; pt.play(PITCHCLIP, 1.4, { next: POSE.ready }); }
         if (t >= 0) {
@@ -109,8 +109,8 @@ class Match {
           const u = t / P.T; pitchPos(P, Math.min(u, 1.12), bv); if (u > 1) { bv.z = (u - 1) * 14; bv.x = P.x; bv.y = P.y - (u - 1) * .4; } Stage.setBall(bv);
           if (Opt.easy && u > see * .7) { const k = 1 - Math.exp(-dt * 7.5); s.pciP.x += (goal.x - s.pciP.x) * k; s.pciP.y += (goal.y - s.pciP.y) * k; } HUD.ring(u > see * .55 && Opt.diff < 3 ? P : null, u, r);
         }
-        if (!sw) Input.aim(s.pciP, dt, Opt.easy); HUD.pci(true, s.pciP, r, sw && sw.kind);
-        const at = P.T; if (sw && !sw.ev && t >= Math.max(at, sw.t + .14)) { sw.ev = 1; const late = sw.t + .14 - at; const c = contact({ dx: P.x - s.pciP.x, dy: P.y - s.pciP.y, dt: late, r, tw: tw * (late > 0 && T.includes('oppo') ? 1.3 : 1), pow: Math.min(99, b.pow + ev), kind: sw.kind, bh: b.bh, px: P.x }); if (sw.kind === 'pow' && T.includes('upper')) { const c2 = contact({ dx: (P.x - s.pciP.x) * .85, dy: (P.y - s.pciP.y) * .85, dt: late, r, tw, pow: b.pow, kind: 'pow', bh: b.bh, px: P.x }); if (c.res === 'miss' && c2.res !== 'miss') Object.assign(c, c2); } c.late = late; if (c.res !== 'miss') return finish(c); }
+        if (!sw || s.isBunt) Input.aim(s.pciP, dt, Opt.easy); HUD.pci(true, s.pciP, r, sw && sw.kind);
+        const at = P.T; if (sw && !sw.ev && t >= Math.max(at, sw.t + .14)) { sw.ev = 1; const late = s.isBunt ? Math.max(0, sw.t + .14 - at) : sw.t + .14 - at; const c = contact({ dx: P.x - s.pciP.x, dy: P.y - s.pciP.y, dt: late, r, tw: tw * (late > 0 && T.includes('oppo') ? 1.3 : 1), pow: Math.min(99, b.pow + ev), kind: sw.kind, bh: b.bh, px: P.x }); if (sw.kind === 'pow' && T.includes('upper')) { const c2 = contact({ dx: (P.x - s.pciP.x) * .85, dy: (P.y - s.pciP.y) * .85, dt: late, r, tw, pow: b.pow, kind: 'pow', bh: b.bh, px: P.x }); if (c.res === 'miss' && c2.res !== 'miss') Object.assign(c, c2); } c.late = late; if (c.res !== 'miss') return finish(c); }
         if (t > at + .17) finish(sw ? { res: 'miss', late: sw.t + .14 - at } : { res: 'take' });
       }; Loop.fns.add(f);
     });
@@ -118,25 +118,26 @@ class Match {
     HUD.pinfo(P, res.late !== undefined ? res.late / tw : null); p.np = (p.np || 0) + 1; if (res.res === 'take' || res.res === 'miss') { Snd.mitt(); Stage.setBall(null); }
     if (res.res === 'take') { if (inZone(P.x, P.y)) { s.strikes++; if (s.strikes < 3) await HUD.call('스트라이크', '지켜본 공', 'bad', .55); } else { s.balls++; if (s.balls < 4) await HUD.call('볼', s.balls === 3 ? '좋은 눈이에요' : '', 'good', .5); } }
     else if (res.res === 'miss') { s.strikes++; if (s.strikes < 3) await HUD.call('헛스윙', Math.abs(res.late) > tw * .6 ? (res.late < 0 ? '너무 빨랐어요' : '너무 늦었어요') : '공과 배트가 어긋났어요', 'bad', .6); }
-    else if (res.res === 'foul') { Snd.foul(); if (s.strikes < 2) s.strikes++; await s.foulFly(P, res); await HUD.call('파울', '', '', .3); s.batCam(true); }
+    else if (res.res === 'foul') { Snd.foul(); if (s.strikes < 2 || s.isBunt) s.strikes++; await s.foulFly(P, res); await HUD.call('파울', '', '', .3); s.batCam(true); }
     else { HUD.pci(false); HUD.zone(false); return s.inPlay(res, P, true); } Stage.setBall(null); HUD.pci(false); return null;
   }
   async foulFly(P, r) { const v = V3(Math.sin((r.spray || 60) / 57) * 26, 14, r.tip ? 22 : -12), b = Stage.ball.position; let t = 0; Stage.startTrail('#fff', .3); await new Promise(ok => { const f = dt => { t += dt; v.y -= 9.8 * dt; b.addScaledVector(v, dt); if (t > .7) { Loop.fns.delete(f); ok(); } }; Loop.fns.add(f); }); Stage.trailOn = false; Stage.setBall(null); }
 
   /* ── 타구 ── */
   async inPlay(c, P, mine) {
-    const s = this, park = (s.home ? s.my : s.opp).park, spd = s.hitter.spd, ball = flyBall(c.ev, c.la, c.spray, park, clamp(P.y, .4, 1.3)), def = s.myBat ? 60 : 60 + (s.me.fld ? 0 : 0), R = judge(ball, park, s.st, spd, def); const hr = R.code === 'HR', good = 'HR1B2B3BE'.includes(R.code), nice = good === mine;
-    if (s.derby) R.code = hr ? 'HR' : 'FO'; HUD.mode('play', s); Snd.bat(c.q); if (c.perfect || hr) { Stage.shake = .14; Stage.slow = .18; const h = Stage.ball.position; Stage.pts.material.size = .16; Stage.burst(h.x, h.y, h.z, 22, ['#fff', '#ffe9a8', '#ffb84d'], 5, .5, -2); HUD.flash(); await wait(.32); Stage.slow = 1; }
+    const s = this, park = (s.home ? s.my : s.opp).park, spd = s.hitter.spd, ball = flyBall(c.ev, c.la, c.spray, park, clamp(P.y, .4, 1.3)), bunt = ball.bunt = !!(mine && s.isBunt), def = s.myBat ? 60 : 60 + (s.me.fld ? 0 : 0), R = judge(ball, park, s.st, spd, def); if (!mine && !s.derby && s.pitcher.me && Opt.fld && R.p && R.p.k === 0 && !R.p.air && R.p.t > .5) { Snd.bat(c.q); s.fresh = false; return s.fieldBall(ball, 0, R.p); } if (mine && !s.derby && !R.gr && R.p && R.p.k > 5 && '1B2B3B'.includes(R.code)) return s.runPlay(c, P, R, ball); const hr = R.code === 'HR'; let good = 'HR1B2B3BE'.includes(R.code), nice = good === mine;
+    if (!mine) Object.values(Stage.people).forEach(p => p.root.visible = true); if (s.derby) R.code = hr ? 'HR' : 'FO'; HUD.mode('play', s); Snd.bat(c.q); if (c.perfect || hr) { Stage.shake = .14; Stage.slow = .18; const h = Stage.ball.position; Stage.pts.material.size = .16; Stage.burst(h.x, h.y, h.z, 22, ['#fff', '#ffe9a8', '#ffb84d'], 5, .5, -2); HUD.flash(); await wait(.32); Stage.slow = 1; }
     const spec = ball.dist; HUD.stat(c, ball, mine); Stage.inset = 0; Stage.startTrail(c.perfect ? '#ffd257' : '#ffffff', .75); const bt = Stage.people.b; if (!mine) { bt.play(swingClip(P.y), .55); bt.anim.t = .26; } const near = hr && mine;
     // 카메라: 홈 뒤 높은 곳에서 타구를 따라간다
     const po = Stage.cam.aspect < .8; Stage.view([0, near ? 6 : 10, near ? 12 : 17], [0, 1, -20], po ? 62 : 46, true); const b = Stage.ball.position; let t = 0, k = 0; const pl = R.p, who = pl && Stage.people['d' + pl.k], end = hr ? ball.n * STEP : pl.t, total = hr ? Math.min(5.4, end) : end + (pl.air ? .35 : R.to || R.code === 'DP' ? 1.5 : 1.1);
     const start = who && { x: who.root.position.x, z: who.root.position.z }; if (who) { const need = Math.max(.3, pl.need); who.go = need; }
+    let taps = 0; const dash = mine && !s.derby && R.code === 'GO'; if (dash) { HUD.dash(() => { taps++; }); Input.on = () => { taps++; }; }
     if (hr) Snd.cheer(s.myBat ? 1 : s.home ? .3 : .8); else if (c.ev > 145 && c.la > 15) Snd.cheer(.55); if (hr && mine && !s.derby) HUD.flip(s);
     // 야수 백업 움직임
     const others = [2, 3, 4, 5].filter(i => !pl || pl.k !== i).map(i => ({ i, p: Stage.people['d' + i], to: i === 2 ? BASES[1] : i === 4 ? BASES[3] : (i === 3) === (c.spray < 0) ? BASES[2] : null })).filter(o => o.to && o.p);
     others.forEach(o => { o.f = [o.p.root.position.x, o.p.root.position.z]; o.p.play(RUNCLIP, .5, { loop: true }); o.p.root.rotation.y = Math.atan2(o.to[0] - o.f[0], o.to[1] - o.f[1]); });
     const rn = []; const run = (key, from, to, delay = 0) => { const p = Stage.people[key]; if (p) rn.push({ p, from, to, delay, key }); };
-    const sim = { outs: s.st.outs, bases: [...s.st.bases] }; const pre = [...s.st.bases], tmpS = { outs: s.st.outs, bases: sim.bases }; const nb = { '1B': 1, '2B': 2, '3B': 3, HR: 4, E: 1, GO: 1, DP: 1, FO: 1 }[R.code];
+    const sim = { outs: s.st.outs, bases: [...s.st.bases] }; const pre = [...s.st.bases], tmpS = { outs: s.st.outs, bases: sim.bases }; const nb = R.gr ? 2 : { '1B': 1, '2B': 2, '3B': 3, HR: 4, E: 1, GO: 1, DP: 1, FO: 1 }[R.code];
     if (!s.derby) { run('b', 0, nb, hr ? .9 : .45); pre.forEach((r, i) => { if (r) run('r' + i, i + 1, Math.min(4, i + 1 + (R.code === 'FO' ? 0 : nb)), .1); }); }
     const path = (from, d) => { const L = 27.43, i = Math.floor(d / L), f = d / L - i, A = BASES[(from + i) % 4], B = BASES[(from + i + 1) % 4]; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, Math.atan2(B[0] - A[0], B[1] - A[1])]; };
     let caught = false, thrown = 0, tb = null; await new Promise(ok => {
@@ -152,11 +153,11 @@ class Match {
         if (hr && a >= ball.land - 6 && !s.fw) { s.fw = 1; if (s.home === s.myBat || s.derby) Stage.fireworks([s.my.c1, s.my.c2], s.derby ? 2 : 7); Stage.boardMsg('홈런!', s.hitter.name, `${Math.round(ball.dist)}m`); }
         if (hr) HUD.dist(Math.min(ball.dist, far)); if (t >= total) { Loop.fns.delete(f); ok(); }
       }; Loop.fns.add(f);
-    }); s.fw = 0; Stage.trailOn = false; HUD.dist(null);
-    const name = R.code === 'FO' ? (c.la > 48 ? '높이 뜬 공' : ball.dist > 95 ? '담장 앞에서 잡혔어요' : c.la < 16 ? '직선타 아웃' : '뜬공 아웃') : REST[R.code]; const sub = hr ? `비거리 ${Math.round(ball.dist)}m` : pl && !good ? POSK[pl.k] + (R.code === 'DP' ? ' 병살 처리' : ' 처리') : c.perfect && good ? '완벽한 타격!' : '';
-    if (good) Snd.cheer(hr ? .9 : .5); if (hr && s.st.bases.every(Boolean) && !s.derby) { await HUD.call('만루 홈런!', sub, nice ? 'good' : 'bad', 1.7); } else await HUD.call(hr ? '홈런!' : name, sub, s.derby ? (hr ? 'good' : '') : nice ? 'good' : 'bad', hr ? (s.derby ? .7 : 1.6) : s.derby ? .3 : .95);
+    }); s.fw = 0; Stage.trailOn = false; HUD.dist(null); if (dash) { Input.on = null; HUD.dash(null); if (R.gap < Math.min(.5, taps * .035 + (spd - 55) * .004)) { R.code = '1B'; R.infield = true; good = nice = true; } } const names = hitName(s, R, c, ball);
+    const name = R.code === 'FO' ? (s.isBunt && mine ? '번트 뜬공' : c.la > 48 ? '높이 뜬 공' : ball.dist > 95 ? '담장 앞에서 잡혔어요' : c.la < 16 ? '직선타 아웃' : '뜬공 아웃') : bunt && R.code === 'GO' && s.st.outs < 2 && s.st.bases.some(Boolean) ? '희생번트' : names || REST[R.code]; const sub = dash && R.infield ? '전력질주로 만든 안타' : hr ? `비거리 ${Math.round(ball.dist)}m` : pl && !good ? POSK[pl.k] + (R.code === 'DP' ? ' 병살 처리' : ' 처리') : c.perfect && good ? '완벽한 타격!' : '';
+    if (good) Snd.cheer(hr ? .9 : .5); await HUD.call(hr && s.derby ? '홈런!' : hr ? names + '!' : name, sub, s.derby ? (hr ? 'good' : '') : nice ? 'good' : 'bad', hr ? (s.derby ? .7 : 1.6) : s.derby ? .3 : .95);
     HUD.endFlip(); Stage.setBall(null); Stage.batFly && (Stage.scene.remove(Stage.batFly.m), Stage.batFly = null); s.fresh = !!s.derby; if (!s.derby && mine === false) s.fresh = false; if (s.derby) { for (const i of [2, 3, 4, 5, 6, 7, 8]) { const p = Stage.people['d' + i]; if (p) { p.root.position.set(DEF[i][1], 0, DEF[i][2]); p.root.rotation.y = Math.atan2(-DEF[i][1], -DEF[i][2]); p.anim = null; p.idle = POSE.ready; p.done = 0; } } s.dressBatter(); }
-    return { code: R.code, deep: R.deep, c, ball };
+    if (mine && !s.derby && good) await s.cycle(R.code); return { code: R.code, deep: R.deep, c, ball, label: names, o: bunt && R.code === 'GO' && s.st.bases.some(Boolean) && s.st.outs < 2 ? { sac: true } : undefined };
   }
 
   /* ── 도루 ── */

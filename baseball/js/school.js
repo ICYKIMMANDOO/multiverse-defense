@@ -1,0 +1,35 @@
+// 풀카운트 — 고교 시절 화면과 신인 드래프트
+const HSN = S => HSCHED[S.lg][Math.min(5, S.hs.i)];
+function hsHead() { // 고교 홈: 스카우트 평가와 예상 지명
+  const H = S.hs, v = stock(S), k = projPick(S), fm = ['최악', '나쁨', '약간 나쁨', '보통', '좋음', '아주 좋음', '최고'][S.form + 3];
+  return `<div class="wk"><b>고교 3학년</b><span>${S.phase === 'draft' ? '졸업 시즌 종료' : `${H.i + 1}/6 ${HSN(S)}`}</span>${bar(H.i / 6 * 100)}</div><div class="proj"><small>스카우트 예상</small><b>${k ? pickText(S, k) + ' 지명' : '지명이 불투명해요'}</b>${bar(v, 'r')}<span>${v >= 80 ? '모든 구단이 탐내는 최대어' : v >= 55 ? '상위 라운드 후보로 꼽혀요' : v >= 30 ? '꾸준히 지켜보는 구단이 늘고 있어요' : '더 보여 줘야 해요'}</span></div><div class="cond c2"><div><small>체력 ${Math.round(S.en)}</small>${bar(S.en, S.en < 35 ? 'low' : 'g')}</div><div><small>컨디션</small><b class="fm f${S.form + 3}">${fm}</b></div></div>`;
+}
+function hsMain() {
+  if (S.phase === 'draft') return `<button class="play" id="hdraft">드래프트 현장으로</button><p class="note">${S.hs.w}승 ${S.hs.l}패로 고교 생활을 마쳤어요.</p>`; const o = teamById(hsOpp(S));
+  return `<div class="match" style="--c:${o.c1};--k:${ink(o.c1)}"><div class="mt"><small>${HSN(S)}${S.hs.i > 2 ? ' · 지면 탈락' : ''}</small><b>${o.full}</b><span>${o.d}</span></div><p>관중석에 스카우트들이 와 있어요. 활약할수록 지명 순번이 올라가요.</p></div><button class="play" id="hgo">경기장으로</button><div class="row"><button id="hsim">이 경기 자동</button><button id="hall">드래프트까지 자동</button></div>`;
+}
+function hsLeague() {
+  const L = HSCHED[S.lg], H = S.hs, rr = seeded('pros' + S.id), k = projPick(S), P = [{ n: S.rival.name, d: '투타 모두 완성형, 최대어', k: 1 }]; [[3, '최고 구속이 눈에 띄는 투수'], [6, '어깨 좋은 유격수'], [9, '힘 있는 1루수'], [14, '제구가 안정된 투수'], [22, '발 빠른 중견수']].forEach(([q, d]) => P.push({ n: pname(rr, S.lg), d, k: q })); if (k) P.push({ n: S.name, d: `${teamById(S.team).full}`, k, me: 1 }); P.sort((a, b) => a.k - b.k || (b.me ? 1 : -1));
+  return `<h2>고교 일정</h2><ol class="hsl">${L.map((n, i) => `<li class="${i === H.i && !H.out ? 'on' : i < H.i ? 'dn' : ''}"><b>${n}</b><span>${i < H.i ? '종료' : H.out ? '탈락' : i === H.i ? '다음 경기' : ''}</span></li>`).join('')}</ol><p class="note">${H.w}승 ${H.l}패. 4번째 경기부터는 지면 대회가 끝나요.</p><h2>드래프트 예상 순위</h2><div class="lead"><section><ol>${P.map(p => `<li class="${p.me ? 'me' : ''}"><i>${p.k}</i><span>${esc(p.n)}<small>${p.d}</small></span></li>`).join('')}</ol></section></div>`;
+}
+async function hsPlay() { const h = S.hs.i % 2 === 0, R = await play(matchCfg(hsOpp(S), h, { title: HSN(S), post: S.hs.i > 2 ? 1 : 0 })); if (!R) return hub(true); await hsDone(R); }
+function hsAuto() { const m = meAsPlayer(S), b = 42, R = { bat: newBat(), pit: newPit(), win: chance(.5 + clamp((ovr(S) - 44) * .012 + (team().str - teamById(hsOpp(S)).str) * .02, -.3, .3)) }; if (isBat(S)) R.bat = simMyBat(S, 1); if (S.role === 'cl') R.pit = simMyPit(S, 1); else if (isPit(S)) { for (let i = 0; i < 6; i++) { simInning(m, { con: b, pow: b, eye: b, spd: b }, R.pit); if (R.pit.er > 5) break; } } return R; }
+async function hsDone(R, quiet) {
+  const nm = HSN(S), oid = hsOpp(S), k0 = projPick(S), r = applyGame(S, R), sc = quiet ? r.sc * .6 : r.sc; if (quiet) { const c = Math.round(r.gp * .4); S.gp -= c; r.gp -= c; } const d = hsAfter(S, R, sc), k1 = projPick(S), champ = S.hs.i >= 6 && !S.hs.out; save(); if (quiet === 2) return; if (R.win) Snd.fanfare(); showcase(S, team(), 'day', R.win ? '승리!' : S.name); if (champ) Stage.fireworks([team().c1, team().c2], 8);
+  await HUD.sheet(`<p class="when">${nm} · ${teamById(oid).full}전</p><h2 class="res ${R.win ? 'w' : R.win === null ? '' : 'l'}">${champ ? '우승! ' : R.win ? '승리' : R.win === null ? '무승부' : '패배'}${R.score ? ` ${R.score[0]}:${R.score[1]}` : ''}</h2>${lineOf(R)}<div class="rew"><span>성장 포인트 <b>+${r.gp}</b></span><span>스카우트 평가 <b>${d >= 0 ? '+' : ''}${Math.round(d)}</b></span></div><p>예상 지명 <b>${k1 ? pickText(S, k1) : '불투명'}</b>${k0 && k1 && k1 < k0 ? ', 순번이 올랐어요!' : ''}</p><div class="row"><button data-r="0" class="pri">확인</button></div>`); tab = 'home'; hub(true);
+}
+async function hsRest() { while (S.phase !== 'draft') { if (S.phase === 'train') { const c = TRAIN.filter(t => t.k !== 'all' && (t.k === 'bat' ? isBat(S) : isPit(S))); await doTrain(S.en < 38 ? TRAIN.find(t => t.id === 'rest') : pick(c), true); } await hsDone(hsAuto(), 2); } hub(true); }
+
+/* ── 드래프트 ── */
+async function draftShow() {
+  if (busy) return; busy = true; const d = draftPick(S), ts = TEAMS[S.lg], n = ts.length, R = DRAFT[S.lg].rounds, rr = seeded('dr' + S.id); let fast = false, wake = null; const nap = s => fast ? wait(.02) : Promise.race([wait(s), new Promise(r => wake = r)]);
+  const t0 = team(); showcase(S, t0, 'night', '신인 드래프트'); ui().className = 'panel draft'; ui().innerHTML = `<div class="body"><p class="when">${S.year}년 ${S.lg === 'kbo' ? 'KBO 신인 드래프트' : 'MLB 드래프트'}</p><h1 id="dr">1라운드</h1><ol class="picks" id="dl"></ol></div><div class="foot"><button id="ds">빨리 넘기기</button></div>`; $('ds').onclick = () => { fast = true; wake && wake(); }; Snd.organ(); await nap(.8);
+  const row = (rd, no, id, name, me) => { const t = teamById(id), l = document.createElement('li'); l.style.cssText = `--c:${t.c1};--k:${ink(t.c1)}`; l.className = me ? 'me' : ''; l.innerHTML = `<i>${no}</i><b>${t.full}</b><span>${esc(name)}</span>`; $('dl').append(l); while ($('dl').children.length > 6) $('dl').firstChild.remove(); $('dr').textContent = `${rd}라운드 ${no}순위`; };
+  const last = d.k || n * R, from = Math.max(1, last - 3), nm = k => k === (d.k === 1 ? 2 : 1) ? S.rival.name : pname(rr, S.lg);
+  for (let k = 1; k <= Math.min(last - 1, 5); k++) { row(1, k, d.ord[k - 1], nm(k)); Snd.tap(); await nap(k === 1 ? 1.1 : .55); }
+  for (let r = 2; r <= Math.ceil(last / n); r++) { $('dl').innerHTML = ''; $('dr').textContent = `${r}라운드`; Snd.tap(); await nap(r < 6 ? .4 : .15); }
+  for (let k = Math.max(6, from); k < last; k++) { row(Math.ceil(k / n), (k - 1) % n + 1, d.ord[(k - 1) % n], nm(k)); Snd.tap(); await nap(.6); }
+  if (d.k) { $('dr').textContent = `${d.rd}라운드 ${d.no}순위`; Snd.drum(0); Snd.drum(.4); Snd.drum(.7); await nap(1.5); row(d.rd, d.no, d.team, S.name, true); }
+  const sch = t0.full; enterPro(S, d); save(); const t = team(); showcase(S, t, 'night', d.k ? `${d.rd}라운드 ${d.no}순위` : S.name); if (d.k) { Snd.fanfare(); Snd.cheer(1); Stage.fireworks([t.c1, t.c2, '#ffd257'], d.rd < 4 ? 12 : 5); } else Snd.ok();
+  ui().innerHTML = `<div class="body"><div class="pickc" style="--c:${t.c1};--k:${ink(t.c1)};--c2:${t.c2}"><small>${d.k ? t.full : S.lg === 'kbo' ? '육성선수 계약' : '자유계약'}</small><b>${d.k ? `${d.rd}라운드 ${d.no}순위 지명` : t.full + ' 입단'}</b><span>${sch} ${esc(S.name)}</span></div>${d.k ? `<div class="line pl">${stat('전체 순번', d.k + '번째')}${stat('계약금', money(d.bonus, S.lg))}${stat('등번호', S.num)}</div><p>${d.k === 1 ? '전체 1순위! 올해 가장 먼저 불린 이름이에요. 구단은 처음부터 큰 기회를 줄 거예요.' : d.rd === 1 ? '1라운드 지명 선수답게 감독의 기대를 안고 출발해요.' : d.rd < 4 ? '상위 라운드 지명이에요. 구단이 꼼꼼히 지켜볼 거예요.' : '순번은 낮아도 출발선은 같아요. 실력으로 뒤집을 차례예요.'}</p>` : `<p>마지막 순번까지 이름은 불리지 않았어요. 하지만 ${t.full}이(가) 테스트를 거쳐 기회를 줬어요. 맨 아래에서 시작하는 반란이에요.</p>`}<p>${LG(S).levels[0]}에서 프로 생활을 시작해요.</p></div><div class="foot"><button id="dgo" class="pri">프로 생활 시작하기</button></div>`; busy = false; on('#dgo', () => { tab = 'home'; hub(true); });
+}

@@ -57,7 +57,15 @@ const TEAMS = {
 for (const l in TEAMS) TEAMS[l].forEach(t => { t.full = t.full.trim(); t.lg = l; });
 const NATION = { kor: T('kor', '대한민국', '', 'KOR', '#0b2d6b', '#cd2e3a', [99, 122, 99, 3]), jpn: T('jpn', '일본', '', 'JPN', '#1a2a4f', '#bc002d', [99, 122, 99, 3]) };
 NATION.kor.full = '대한민국'; NATION.jpn.full = '일본';
-const teamById = id => NATION[id] || TEAMS.kbo.find(t => t.id === id) || TEAMS.mlb.find(t => t.id === id);
+// 고등학교: 전부 가상의 학교. str은 전력 보정
+const HP_ = [95, 118, 95, 2.4], H = (id, n, c1, c2, str, d) => Object.assign(T(id, n, '', n.replace('고등학교', '고').replace(' 고교', ''), c1, c2, HP_), { full: n, str, d });
+const SCHOOLS = {
+  kbo: [H('hk0', '한솔벌고등학교', '#1b4f9c', '#e8b22c', 5, '전국대회 단골 강호'), H('hk1', '푸른내고등학교', '#0f6b5c', '#ffffff', 3, '투수를 잘 키우는 학교'), H('hk2', '새별들고등학교', '#c8322b', '#1d1d20', 2, '장타력으로 이름난 팀'), H('hk3', '너른들고등학교', '#5b2a86', '#f0c94a', 0, '끈끈한 조직력'), H('hk4', '바람골고등학교', '#23262b', '#e4572e', -1, '발 빠른 야구'), H('hk5', '큰나루고등학교', '#0b7fab', '#f5f2e8', -4, '창단 3년 차 신생팀')],
+  mlb: [H('hm0', '레이크브룩 고교', '#17427d', '#e8b22c', 5, '주 대회 단골 우승 후보'), H('hm1', '선셋리지 고교', '#d1571e', '#1d1d20', 3, '따뜻한 남부의 야구 명문'), H('hm2', '파인할로 고교', '#14603f', '#f5f2e8', 2, '강속구 투수의 산실'), H('hm3', '이글포인트 고교', '#7a1523', '#c4ced4', 0, '끈끈한 조직력'), H('hm4', '실버크릭 고교', '#3b4248', '#8fbce6', -1, '발 빠른 야구'), H('hm5', '메이플타운 고교', '#5b2a86', '#f0c94a', -4, '시골 마을의 작은 팀')],
+};
+const HSCHED = { kbo: ['주말리그 1차전', '주말리그 2차전', '주말리그 3차전', '전국대회 8강', '전국대회 준결승', '전국대회 결승'], mlb: ['지역 리그 1차전', '지역 리그 2차전', '지역 리그 3차전', '주 대회 8강', '주 대회 준결승', '주 대회 결승'] };
+const DRAFT = { kbo: { rounds: 11, bonus: [35000, 20000, 12000, 9000, 7000, 5000, 4000, 3500, 3000] }, mlb: { rounds: 20, bonus: [450, 160, 80, 50, 35, 25, 18, 15, 12] } };
+const teamById = id => NATION[id] || SCHOOLS.kbo.find(t => t.id === id) || SCHOOLS.mlb.find(t => t.id === id) || TEAMS.kbo.find(t => t.id === id) || TEAMS.mlb.find(t => t.id === id);
 
 const NAMES = {
   sur: '김이박최정강조윤장임한오서신권황안송류홍전고문손배백허남심노하곽성차주우구민진나엄채원천방공현'.split(''),
