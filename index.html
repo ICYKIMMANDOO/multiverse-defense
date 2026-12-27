@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>프로젝트: 옴니버스 (PROJECT: OMNIVERSE)</title>
 <meta name="description" content="멀티버스 침입자들로부터 우리 세계를 지켜내세요! 캐릭터를 모아 배치하는 무료 타워 디펜스. 설치 없이 바로 플레이.">
 <meta name="theme-color" content="#0b1d23">
@@ -1210,7 +1211,7 @@ button:disabled{opacity:.5}
 body.battle{overflow:hidden;overscroll-behavior:none}
 body.battle #sky{display:none}
 #game{position:fixed;inset:0;max-width:none;margin:0;display:grid;gap:0;background:var(--bg);padding:0;grid-template-columns:minmax(0,1fr) clamp(330px,27vw,400px);--pw:clamp(330px,27vw,400px)}
-.stage{position:relative;overflow:hidden;align-self:center;justify-self:center;width:min(100%,calc(100vh * 1.6));width:min(100%,calc(100dvh * 1.6));aspect-ratio:16/10;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--hole)}
+.stage{position:relative;overflow:hidden;align-self:center;justify-self:center;width:min(100%,calc(100vh * 1.6));width:min(100%,calc(var(--vh,100dvh) * 1.6));aspect-ratio:16/10;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--hole)}
 #cv{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
 .ov{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--hole) 80%,transparent);display:flex;flex-direction:column;padding:max(14px,var(--st)) max(14px,var(--sr)) max(14px,var(--sb)) max(14px,var(--sl));overflow-y:auto}.ov>*{margin:auto;flex-shrink:0}
 .hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;pointer-events:none;z-index:2}
@@ -1308,9 +1309,9 @@ body.battle #sky{display:none}
  .bt-top button{min-height:36px;font-size:13px}.bt-top{gap:5px}
  .bt-tabs{padding:3px}.bt-tabs button{min-height:36px;font-size:16px}
  .bt-foot{gap:5px}.shop{gap:5px}
- .tw{min-height:0;height:calc((100vh - 226px)/2);height:clamp(66px,calc((100dvh - 212px)/2),110px);padding:5px 3px 4px;gap:1px;border-radius:10px;border-width:1.5px}.tw canvas{width:36px!important;height:36px!important}.tw b{font-size:13.5px}.tw small{font-size:13px}
+ .tw{min-height:0;height:calc((100vh - 226px)/2);height:clamp(66px,calc((var(--vh,100dvh) - 212px)/2),110px);padding:5px 3px 4px;gap:1px;border-radius:10px;border-width:1.5px}.tw canvas{width:36px!important;height:36px!important}.tw b{font-size:13.5px}.tw small{font-size:13px}
  .tw .tgb{left:3px;top:6px}.tw .tgb i{font-size:10px;line-height:13px;padding:0 3px}.tw .lim{right:4px;top:7px;font-size:11px}
- .panel.hasq .tw{height:clamp(58px,calc((100dvh - 262px)/2),100px)}.panel.hasq .tw canvas{width:28px!important;height:28px!important}
+ .panel.hasq .tw{height:clamp(58px,calc((var(--vh,100dvh) - 262px)/2),100px)}.panel.hasq .tw canvas{width:28px!important;height:28px!important}
  .nxd,.next .warn,.next br{display:none}.next{white-space:nowrap;overflow:hidden}.wsum{flex-wrap:nowrap}.wsum span{font-size:13px!important}.next.open{white-space:normal}.next.open .nxd,.next.open .warn{display:block}.next.open .wsum{flex-wrap:wrap}
  #air,#skp,#go{min-height:48px}#air,#skp{min-width:62px;padding:2px 6px}#skp b{font-size:15px}#go{font-size:18px!important}
  .qs{width:44px;height:44px}.qs img{width:36px;height:36px}
@@ -1361,7 +1362,7 @@ input,select,textarea{font-family:"Noto Sans KR",system-ui,sans-serif}
  #skp{min-width:46px!important;padding:2px 4px!important}#skp i{display:none}#go{font-size:16px!important;padding:0 4px!important}.bt-go{gap:5px!important}.bt-foot{grid-template-columns:minmax(0,1fr) auto}.bt-foot>.plh,.bt-foot>.bt-go{grid-column:1/-1}.panel:not(.hasq) .next{grid-column:1/-1}.panel.hasq .next{align-self:center;max-width:120px}.panel.hasq .wsum{display:grid;gap:0;text-align:right}
  .panel:not([data-v=deck]) .qsk,.panel:not([data-v=deck]) .next,.plh:not([hidden])~.qsk{display:none!important}
  .bt-foot:has(.plh:not([hidden])) .qsk{display:none}
- .tw,.panel.hasq .tw{height:clamp(62px,calc((100dvh - 214px)/2),104px)}.panel.hasq .tw canvas,.tw canvas{width:clamp(28px,calc((100dvh - 214px)/2 - 48px),42px)!important;height:clamp(28px,calc((100dvh - 214px)/2 - 48px),42px)!important}
+ .tw,.panel.hasq .tw{height:clamp(62px,calc((var(--vh,100dvh) - 214px)/2),104px)}.panel.hasq .tw canvas,.tw canvas{width:clamp(28px,calc((var(--vh,100dvh) - 214px)/2 - 48px),42px)!important;height:clamp(28px,calc((var(--vh,100dvh) - 214px)/2 - 48px),42px)!important}
  .tw:has(.k-air) canvas,.tw:has(.k-hid:not(.k-lv4)) canvas{transform:translateX(8px)}
  .next.open{position:relative}.panel.hasq .next.open{grid-column:1/-1;max-width:none}.panel.hasq .next.open .wsum{display:flex;text-align:left}
  .mapname{display:grid;gap:0}.plh{font-size:13.5px;padding-left:10px}
@@ -1451,7 +1452,7 @@ body.lgmain #maps>*:not(.mlogo),body.lgon .csc{opacity:0}
 
 /* ===== v8.0 ===== */
 .ovx{position:fixed;inset:0;z-index:9200;display:grid;place-items:center;padding:14px;background:rgba(3,10,14,.8);overflow:auto}
-.bdb{width:min(420px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:16px;display:grid;gap:10px;justify-items:center;text-align:center}.bdb h3{font:400 24px/1.2 var(--hf);margin:0}.bdb p{margin:0;line-height:1.5}
+.bdb{width:min(420px,100%);max-height:calc(var(--vh,100dvh) - 28px);overflow:auto;background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:16px;display:grid;gap:10px;justify-items:center;text-align:center}.bdb h3{font:400 24px/1.2 var(--hf);margin:0}.bdb p{margin:0;line-height:1.5}
 .bdl{width:100%;display:grid;gap:8px}.bdl p{max-width:86%;padding:8px 13px;border-radius:14px;text-align:left;font-size:15.5px;animation:nyin .25s}.bdl p b{display:block;font-size:12.5px;color:var(--ok);font-weight:700}.bdl .bd{justify-self:start;background:var(--s2)}.bdl .bm{justify-self:end;background:var(--ok);color:var(--ok-i)}.bdl .bm b{color:inherit;opacity:.75}.bdl .bn{justify-self:center;color:var(--ok)}.bdt{color:var(--muted)}#bdov{cursor:pointer}
 .bond{margin:2px 0 10px;padding:10px;border-radius:12px;background:var(--s2)}.bdh{display:flex;align-items:center;gap:8px}.bdh b{font:400 16px/1 var(--hf);white-space:nowrap}.bdh i{flex:1;height:8px;border-radius:4px;background:var(--hole);overflow:hidden}.bdh s{display:block;height:100%;background:#ffc24d;border-radius:4px}.bdh small{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .bond .bdq{margin:8px 0 0!important;font-size:14px;color:#ffe0a0}.bdn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}.bdn button{display:grid;gap:2px;justify-items:center;align-content:center;min-height:52px;padding:4px 2px;border-radius:9px;background:var(--s1);border:1px solid var(--ln);box-shadow:none;color:var(--ink)}.bdn button b{font-size:17px;line-height:1}.bdn small{font-size:10.5px;line-height:1.15}.bdn .new{border-color:#ffc24d;box-shadow:0 0 0 1px #ffc24d}.bdn button:disabled{opacity:.5}
@@ -1469,8 +1470,8 @@ body.lgmain #maps>*:not(.mlogo),body.lgon .csc{opacity:0}
 .dpq{width:min(560px,100%);justify-items:stretch}.dpq header{display:flex;justify-content:space-between;align-items:center}.dpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;max-height:62dvh;overflow:auto;padding:2px}.dpg .dps{width:auto;height:auto;padding:5px 2px;gap:2px}.dpg small{font-size:11.5px;line-height:1.15;color:var(--ink)}.dpg .on{background:var(--ok)}.dpg .on small{color:var(--ok-i)}
 .dpn{position:absolute;top:-5px;right:-4px;z-index:2;font:700 12px/18px "Noto Sans KR",sans-serif;min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:var(--pri-i);font-style:normal;text-align:center}.dpn[hidden]{display:none}#modes .mode{position:relative}
 /* 기록 카드 */
-.rcb img{width:auto;max-width:100%;max-height:calc(100dvh - 170px);border-radius:12px;display:block}.rcs{display:grid;gap:8px;width:100%}.rcs p{font-size:13px;color:var(--muted)}.rcs .row{margin:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-@media(max-height:480px){.rcb{width:min(640px,100%);grid-template-columns:auto 1fr;align-items:center}.rcb img{max-height:calc(100dvh - 66px)}.rfc{min-height:118px;padding:7px 5px}.rfc svg{width:26px;height:26px}.rfr{gap:5px}#bdov .bdb{grid-template-columns:120px 1fr;width:min(620px,100%)}#bdov .bdt{grid-column:1/-1}}
+.rcb img{width:auto;max-width:100%;max-height:calc(var(--vh,100dvh) - 170px);border-radius:12px;display:block}.rcs{display:grid;gap:8px;width:100%}.rcs p{font-size:13px;color:var(--muted)}.rcs .row{margin:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-height:480px){.rcb{width:min(640px,100%);grid-template-columns:auto 1fr;align-items:center}.rcb img{max-height:calc(var(--vh,100dvh) - 66px)}.rfc{min-height:118px;padding:7px 5px}.rfc svg{width:26px;height:26px}.rfr{gap:5px}#bdov .bdb{grid-template-columns:120px 1fr;width:min(620px,100%)}#bdov .bdt{grid-column:1/-1}}
 @media(max-width:700px){#modes.modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#modes .mode{padding:5px 2px}#modes .mode b{font-size:14.5px;word-break:keep-all}}
 @media(min-width:701px){#modes.modes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dpg{grid-auto-rows:max-content}.dpg .dps{min-height:74px;align-content:center;justify-items:center}.dpg .dps canvas{display:block}
@@ -1506,6 +1507,12 @@ body[data-thx="324"]{background-image:radial-gradient(1.4px 1.4px at 22px 34px,#
 
 .lutip{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 6px;border-radius:12px;background:var(--s1);border:1px solid #b9a4ff;font-size:14px;line-height:1.4;text-align:left}
 .lutip span{flex:1}.lutip b{color:#cbbcff}.lutip button{flex:none;min-height:34px;padding:0 12px;font-size:13px}
+
+html{color-scheme:dark}html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
+body.battle{position:fixed;left:0;top:0;width:100%;height:var(--vh,100%);touch-action:none}
+#game{right:auto;bottom:auto;width:var(--vw,100%);height:var(--vh,100%);overflow:hidden;overscroll-behavior:none;touch-action:none}#game[hidden]{display:none}
+html.appm #zfs{display:none!important}
+#cv{touch-action:none}.bt-body,.bt-body *,.ov,.ov *{touch-action:pan-y}
 </style></head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <script>
@@ -6685,7 +6692,7 @@ function draw(){
 const LIM=d=>d&&d.sp?1:6,nOf=id=>S?S.towers.filter(t=>(t.spb||t.id)===id).length:0,atLim=id=>{const L=LIM(TB[id]);return L&&nOf(id)>=L};
 const canBuild=(c,r,id)=>{id=id||(S&&S.place);if(id&&atLim(id)&&!(S&&S.frP&&S.frP.tw===id&&S.place===id))return false;if(!(c>=0&&r>=0&&c<COLS&&r<ROWS&&!M.path.has(c+','+r)&&!M.blocked.has(c+','+r)&&!S.towers.some(t=>t.c===c&&t.r===r)))return false;if(id&&!!TB[id].hill!==M.hill.has(c+','+r))return false;return true};
 const CAM={z:1,x:0,y:0},COARSE=matchMedia('(pointer:coarse)').matches;
-function camClamp(){CAM.z=Math.max(1,Math.min(2.6,CAM.z));CAM.x=Math.max(0,Math.min(W-W/CAM.z,CAM.x));CAM.y=Math.max(0,Math.min(H-H/CAM.z,CAM.y));cv.style.touchAction=CAM.z>1.001?'none':'manipulation';cv.classList.toggle('zoomed',CAM.z>1.001);cv.parentNode.classList.toggle('zm',CAM.z>1.001)}
+function camClamp(){CAM.z=Math.max(1,Math.min(2.6,CAM.z));CAM.x=Math.max(0,Math.min(W-W/CAM.z,CAM.x));CAM.y=Math.max(0,Math.min(H-H/CAM.z,CAM.y));cv.style.touchAction='none';cv.classList.toggle('zoomed',CAM.z>1.001);cv.parentNode.classList.toggle('zm',CAM.z>1.001)}
 function zoomAt(f,cx,cy){const wx=cx/CAM.z+CAM.x,wy=cy/CAM.z+CAM.y;CAM.z*=f;camClamp();CAM.x=wx-cx/CAM.z;CAM.y=wy-cy/CAM.z;camClamp()}
 const cpos=ev=>{const b=cv.getBoundingClientRect();return{x:(ev.clientX-b.left)/b.width*W,y:(ev.clientY-b.top)/b.height*H}};
 function tileAt(ev){const p=cpos(ev);return{c:Math.floor((p.x/CAM.z+CAM.x)/T),r:Math.floor((p.y/CAM.z+CAM.y)/T)}}
@@ -6699,10 +6706,21 @@ const endPt=e=>{pts.delete(e.pointerId);if(!pts.size)drag=null};['pointerup','po
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 /* 앱 안에 들어간 웹 보기(Acode 미리보기, 각종 앱 내 브라우저)는 자동 전체 화면을 하면 화면이 멈추거나 비는 경우가 있어서 자동으로는 하지 않는다 */
 const IN_WV=/; wv\)|Acode|KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(navigator.userAgent||'');
-function enterFS(){const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq||fsEl())return;try{const p=rq.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
-function exitFS(){if(!fsEl())return;const x=document.exitFullscreen||document.webkitExitFullscreen;try{const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+const APPM=!fsEl()&&(navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches);if(APPM)document.documentElement.classList.add('appm');
+const orLock=on=>{try{const o=screen.orientation;if(!o)return;if(on)o.lock&&o.lock('landscape').catch(()=>{});else o.unlock&&o.unlock()}catch(e){}};
+/* 휴대폰 상단 바를 내렸다 올리거나 화면이 확대·밀린 뒤에도 게임이 보이는 화면에 꼭 맞게 한다 */
+let vpW=0,vpH=0;function vpFix(){const v=window.visualViewport,z=v?v.scale:1,w=Math.round(v?v.width*z:innerWidth),h=Math.round(v?v.height*z:innerHeight),b=document.body,d=document.documentElement;if(w>0&&h>0&&(w!==vpW||h!==vpH)){vpW=w;vpH=h;d.style.setProperty('--vh',h+'px');d.style.setProperty('--vw',w+'px');updFS()}
+ if(b.classList.contains('battle')){if(scrollX||scrollY)scrollTo(0,0);if(b.scrollTop)b.scrollTop=0;if(d.scrollTop)d.scrollTop=0;const g=$('game');if(g.scrollTop)g.scrollTop=0;if(g.scrollLeft)g.scrollLeft=0}}
+const vpSoon=()=>{vpFix();for(const t of[60,250,600,1200])setTimeout(vpFix,t)};
+for(const k of['resize','orientationchange','pageshow','focus','scroll'])addEventListener(k,k==='scroll'?vpFix:vpSoon,{passive:true});for(const k of['fullscreenchange','webkitfullscreenchange','visibilitychange'])document.addEventListener(k,vpSoon);
+if(window.visualViewport)for(const k of['resize','scroll'])visualViewport.addEventListener(k,k==='scroll'?vpFix:vpSoon);setInterval(vpFix,1000);
+/* 페이지 확대는 막는다 (맵 확대는 게임 안에서 따로 처리) */
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&document.body.classList.contains('battle')&&e.cancelable)e.preventDefault()},{passive:false});for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
+function enterFS(){if(APPM){orLock(1);return}const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq||fsEl())return;try{const p=rq.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+function exitFS(){if(APPM)orLock(0);if(!fsEl())return;const x=document.exitFullscreen||document.webkitExitFullscreen;try{const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 for(const k of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(k,()=>document.body.classList.toggle('rfs',!!fsEl()));function updFS(){const b=document.body,land=innerWidth>innerHeight&&(innerHeight<=560||!!fsEl());b.classList.toggle('fs',b.classList.contains('battle')&&land)}
 addEventListener('resize',updFS);document.addEventListener('fullscreenchange',updFS);document.addEventListener('webkitfullscreenchange',updFS);
+setTimeout(vpSoon,0);
 function phoneZoom(){if(innerWidth>=700||innerWidth>innerHeight||!S)return;CAM.z=1.8;const cv0=M.caves[0];camClamp();CAM.x=cv0.x*T+T/2-W/CAM.z*.3;CAM.y=cv0.y*T+T/2-H/CAM.z*.5;camClamp()}
 function zoomBtn(f){if(!S)return;if(!f){CAM.z=1;CAM.x=CAM.y=0;camClamp();return}zoomAt(f,W/2,H/2)}
 cv.addEventListener('pointermove',e=>{if(S)S.hover=tileAt(e)});
@@ -6721,7 +6739,7 @@ cv.addEventListener('pointerup',e=>{if(!AIM||e.pointerId!==AIM.id)return;const A
  const q=aimTile(ev);if(!A.mv&&q.ok&&S.pend&&S.pend.c===q.c&&S.pend.r===q.r){cvTap(q.c,q.r,1);return}
  S.pend=q.ok?{c:q.c,r:q.r}:null;S.hover={c:q.c,r:q.r}});
 pcf.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b||!S)return;if(b.dataset.pf==='1'){if(S.pend)cvTap(S.pend.c,S.pend.r,1)}else{S.place=null;S.airArm=false}S.pend=null});
-function aimUi(){if(!S||!placing()){AIM=null}const on=!!(AIM&&(AIM.mv||performance.now()-AIM.t>130)),bb=cv.getBoundingClientRect(),st=cv.parentNode.getBoundingClientRect();if(S)cv.style.touchAction=CAM.z>1.001||placing()?'none':'manipulation';
+function aimUi(){if(!S||!placing()){AIM=null}const on=!!(AIM&&(AIM.mv||performance.now()-AIM.t>130)),bb=cv.getBoundingClientRect(),st=cv.parentNode.getBoundingClientRect();if(S)cv.style.touchAction='none';
  const px=(c,r)=>({x:((c+.5)*T-CAM.x)*CAM.z/W*bb.width+bb.left-st.left,y:((r+.5)*T-CAM.y)*CAM.z/H*bb.height+bb.top-st.top}),tl=T*CAM.z/W*bb.width;
  if(on){if(CAM.z>1.001){const m=34,v=520/60/CAM.z,lx=AIM.x-bb.left,ly=AIM.y-bb.top;if(AIM.mv){CAM.x+=lx<m?-v:lx>bb.width-m?v:0;CAM.y+=ly<m?-v:ly>bb.height-m?v:0;camClamp();cv.style.touchAction='none'}}
   const q=aimTile({clientX:AIM.x,clientY:AIM.y});S.hover={c:q.c,r:q.r};S.pend=null;const p=px(q.c,q.r),R=62,fx=AIM.x-st.left,fy=AIM.y-st.top;let lx=fx,ly=fy-104;if(ly<R+4){ly=Math.max(R+4,Math.min(st.height-R-4,fy));lx=fx+(fx>st.width/2?-1:1)*112}lx=Math.max(R+4,Math.min(st.width-R-4,lx));
@@ -8399,6 +8417,7 @@ function renderLobby(){{const t=SAVE.thm||{};thmApply(t.b,t.p)}$('coins').textCo
   <div><span><b>계정 관리 · 삭제</b><small>계정 전환, 이름·PIN 변경, 계정 삭제는 계정 화면에서 할 수 있어요</small></span><button data-go="acct">계정 화면 열기</button></div>
   <div><span><b>데이터 초기화</b><small>지금 계정 「${esc(curAcc().name)}」의 다이아, 캐릭터, 별, 기록이 모두 처음으로 돌아가요. 다른 계정은 그대로예요. 계정을 골라서 초기화하거나 설정을 남기려면 계정 화면의 「진행 초기화」를 쓰세요</small></span><button class="danger" data-s="reset">${resetArm?'정말 초기화할까요? 한 번 더 누르세요':'초기화'}</button></div>`}}
 const UPV=[
+ {v:'10.5',t:'앱 화면 고침',l:['📱 앱으로 깔아서 할 때 위에서 아래로 쓸면 화면이 밀리거나 잘리던 문제를 고쳤어요']},
  {v:'10.4',t:'장막 조정',l:['🌫️ 챕터 2의 「장막」이 이제 지상 적에게만 걸려요. 하늘 적은 장막 없이 나와요','💡 스페셜 캐릭터가 필요하면 「루시엔」 이야기를 깨 보세요. 아직 못 깬 분께는 챕터 2 화면에 바로 가기가 보여요']},
  {v:'10.3',t:'편한 배치와 별 보상',l:['🔍 폰에서 부대를 놓을 때 누른 채 움직이면 확대 창이 보여요. 떼고 ✓ 를 누르면 배치돼요','🧲 놓을 수 없는 칸을 짚으면 바로 옆 빈칸으로 붙어요. 두 손가락으로 맵을 옮길 수도 있어요','⭐ 챕터 2 별 보상: 별을 모아 칭호 넷과 특별 테마 「초대장」 「장막」 「별바다」를 받아요']},
  {v:'10.2',t:'더 넓은 전장',l:['🗺️ 모든 맵이 24×15칸에서 32×20칸으로 넓어졌어요. 길도 더 길어요','⚡ 새 맵 특성 일곱 가지: 벼락 · 간헐천 · 오로라 · 밀물 · 공명 수정 · 황금길 · 차원 틈','✨ 전장 위로 구름 그림자가 지나가고, 밤과 우주에는 별똥별이 떨어져요']},
