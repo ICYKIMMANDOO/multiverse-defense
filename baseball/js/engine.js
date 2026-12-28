@@ -72,15 +72,23 @@ function flyBall(ev, la, spray, park, y0 = .9) {
     if (y <= .05 && Math.hypot(vx, vz) < .4) break;
   }
   if (land < 0) { land = pts.length / 3 - 1; dist = Math.hypot(x, z); }
-  return { pts, n: pts.length / 3, land, hr, gr, wall, maxY, dist, ev, la, spray };
+  return { pts, air: wall >= 0 ? Math.min(land, wall) : land, n: pts.length / 3, land, hr, gr, wall, maxY, dist, ev, la, spray };
 }
+// 내 타구: 평범한 깊은 뜬공이 너무 많이 나오지 않게 가끔은 더 뻗고 나머지는 덜 뻗게 흩는다
+function myBall(c, park, y0) {
+  let b = flyBall(c.ev, c.la, c.spray, park, y0); if (b.hr || b.gr) return b; const p = fieldPlay(b, park); if (!p.air || Math.hypot(p.x, p.z) < 86 || chance(.25)) return b;
+if (chance(.07)) { c.ev *= 1.07; return flyBall(c.ev, c.la, c.spray, park, y0); }
+  for (let i = 0; i < 5; i++) { const ev = c.ev * rand(.76, .9), la = c.la + rand(4, 20), q = flyBall(ev, la, c.spray, park, y0), r = fieldPlay(q, park); if (r.air && Math.hypot(r.x, r.z) < 86) { c.ev = ev; c.la = la; return q; } } return b;
+}
+const toWall = (p, park) => fence(park, Math.atan2(p.x, -p.z) * 57.3) - Math.hypot(p.x, p.z);
 const DEF = [ // 포지션, x, z
   ['P', 0, -17], ['C', 0, 1.4], ['1B', 18.5, -26], ['2B', 9.5, -40], ['3B', -18.5, -26], ['SS', -9.5, -40], ['LF', -37, -76], ['CF', 0, -92], ['RF', 37, -76],
 ];
 function fieldPlay(b, park, def = 60) {
   const sp0 = 5.7 + (def - 60) * .022;
   for (let i = 8; i < b.n; i += 2) {
-    const x = b.pts[i * 3], y = b.pts[i * 3 + 1], z = b.pts[i * 3 + 2], t = i * STEP, air = i <= b.land;
+    const x = b.pts[i * 3], y = b.pts[i * 3 + 1], z = b.pts[i * 3 + 2], t = i * STEP, air = i <= b.air; // 담장에 맞은 공은 땅에 안 닿았어도 잡아서 아웃이 아니다
+   
     if (y > (air ? 2.5 : 1.5) || Math.hypot(x, z) > fence(park, Math.atan2(x, -z) * 57.3) - .3) continue;
     let best = null;
     for (let k = 0; k < 9; k++) {
