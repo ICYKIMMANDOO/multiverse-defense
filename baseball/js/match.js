@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), wait = s => new Promise(r => Loop.timers.push({ t: s, r }));
 const Loop = { timers: [], fns: new Set(), last: 0, run(now) { requestAnimationFrame(Loop.run); const raw = Math.min(.25, (now - Loop.last) / 1000 || 0), dt = Math.min(.05, raw); Loop.last = now; for (const f of [...Loop.fns]) f(dt * Stage.slow, dt); Stage.update(dt); for (let i = Loop.timers.length - 1; i >= 0; i--) if ((Loop.timers[i].t -= dt) <= 0) Loop.timers.splice(i, 1)[0].r(); Loop.perf(raw); }, n: 0, acc: 0, perf(dt) { if (document.hidden || dt > .2) return; this.acc += dt; if (++this.n >= 90) { const f = this.n / this.acc; if (Opt.auto && f < 34 && Stage.q > 0) Stage.setQ(Stage.q - 1); this.n = this.acc = 0; } } };
 const touch = matchMedia('(pointer:coarse)').matches;
-const Opt = Object.assign({ diff: 1, fld: true, easy: touch, full: false, vol: .7, auto: true, q: touch ? 1 : 2, sens: 1.1 }, store.get(KEY + '-opt') || {}), saveOpt = () => store.set(KEY + '-opt', Opt);
+const Opt = Object.assign({ diff: 1, fld: true, easy: touch, full: false, vol: .7, auto: true, q: touch ? 1 : 2, sens: 1.1, fast: false, cast: false }, store.get(KEY + '-opt') || {}), saveOpt = () => store.set(KEY + '-opt', Opt);
 // 난이도: slow 공 체감 시간, tw 타이밍 허용(초), r 타격 포인트, me 투구 게이지 속도, cpu 상대 보정
 const DIFF = [{ n: '루키', d: '공이 천천히 와요. 처음이라면 여기부터', slow: 2.05, tw: .135, r: 1.15, me: 1.05, cpu: -7 }, { n: '프로', d: '적당히 긴장되는 속도', slow: 1.65, tw: .094, r: .88, me: .88, cpu: 0 }, { n: '올스타', d: '노림수 없이는 어려워요', slow: 1.36, tw: .084, r: .82, me: .74, cpu: 4 }, { n: '레전드', d: '실제 투구에 가까운 속도', slow: 1.12, tw: .076, r: .77, me: .62, cpu: 9 }];
 const D = () => DIFF[Opt.diff];
@@ -40,10 +40,10 @@ class Match {
   T(side) { return side === this.mySide ? this.my : this.opp; }
   async run() {
     const s = this; Stage.clear(); Stage.setPark(s.home ? s.my : s.opp, s.home ? s.opp : s.my, s.tod); Snd.base = .05; Snd.crowd(.05); HUD.show(s); s.dressField(); HUD.bug(s);
-    Stage.view([-14, 9, 30], [0, 2, -40], 46, true); Stage.view([10, 6, 24], [0, 2, -40], 46); Stage.k = .8; Snd.organ(); await HUD.intro(s);
+    Stage.view([-14, 9, 30], [0, 2, -40], 46, true); Stage.view([10, 6, 24], [0, 2, -40], 46); Stage.k = .8; Snd.organ(); s.R.goals = mkGoals(s); await HUD.intro(s);
     for (; ;) { await s.half(); if (s.quit) return null; if (s.over()) break; if (s.top) s.top = false; else { s.top = true; s.inn++; if (s.inn > s.maxInn) break; } }
     const m = s.score[s.mySide], o = s.score[1 - s.mySide]; s.R.win = m === o ? null : m > o; s.R.score = [m, o]; if (s.pdone || s.pitching) { if (s.closer) { if (s.R.win && s.R.pit.outs) s.R.pit.sv = 1; else if (s.R.win === false && s.R.pit.er) s.R.pit.l = 1; } else if (s.R.pit.outs >= 15 && s.R.win && s.led) s.R.pit.w = 1; else if (s.R.win === false && s.R.pit.er > 2) s.R.pit.l = 1; }
-    Snd.crowd(.02, 2); Input.on = null; HUD.hide(); return s.R;
+    goalCheck(s); Snd.crowd(.02, 2); Input.on = null; HUD.hide(); return s.R;
   }
   over() { const [a, h] = this.score; if (this.inn < 9) return false; if (this.top) return h > a; return a !== h; }
   walkoff() { return !this.top && this.inn >= 9 && this.score[1] > this.score[0]; }
@@ -75,16 +75,16 @@ class Match {
   useArm(n) { const s = this; s.en = Math.max(0, s.en - n * (s.closer ? 1.9 : 1.22 - (s.me.sta - 50) * .0085) * (s.tr.includes('rubber') ? .75 : 1)); }
   apply(code, deep, label, live, o) {
     const s = this, b = s.hitter, pre = s.st.outs, r = advance(s.st, code, b, deep, o); s.score[s.bs] += r.runs; s.line[s.bs][s.inn - 1] += r.runs; s.idx[s.bs]++;
-    if (b.me) { pushHitter(s.R.bat, r.code, r.runs); if (['1B', '2B', '3B', 'HR', 'IP'].includes(r.code)) s.R.kinds[r.code === 'IP' ? 'HR' : r.code] = 1; s.R.log.push((label || REST[r.code]) + (o && o.batOut ? ' 후 주루사' : '') + (r.runs ? ` (${r.runs}타점)` : '')); } r.scored.forEach(x => { if (x.me) s.R.bat.r++; });
+    if (b.me) { if (live) hzRec(s, r.code); pushHitter(s.R.bat, r.code, r.runs); if (['1B', '2B', '3B', 'HR', 'IP'].includes(r.code)) s.R.kinds[r.code === 'IP' ? 'HR' : r.code] = 1; s.R.log.push((label || REST[r.code]) + (o && o.batOut ? ' 후 주루사' : '') + (r.runs ? ` (${r.runs}타점)` : '')); } r.scored.forEach(x => { if (x.me) s.R.bat.r++; });
     if (s.pitcher.me) { pushPitcher(s.R.pit, code, r.runs, r.outs); s.pp[0]++; }
-    if (!live) { const big = r.runs || b.me || s.pitcher.me; s.feed.push([`${b.name} ${REST[r.code]}${r.runs ? ` · ${r.runs}점` : ''}`, big ? 1 : 0, s.bs]); } s.last = r; HUD.bug(s);
+    if (!live) { const big = r.runs || b.me || s.pitcher.me; s.feed.push([`${b.name} ${REST[r.code]}${r.runs ? ` · ${r.runs}점` : ''}`, big ? 1 : 0, s.bs]); } s.last = r; HUD.bug(s); goalCheck(s);
     if (live && r.runs) Stage.boardMsg(`${s.score[0]} : ${s.score[1]}`, `${s.T(0).full} 대 ${s.T(1).full}`, `${s.inn}회${s.top ? '초' : '말'}`);
   }
 
   /* ── 타석 ── */
   batCam(snap) { const h = Stage.fitF(.98, 3.9, 36); Stage.inset = HUD.inset(); Stage.view([0, 1.5, 3.9], [0, 1.02, -8], h, snap); }
   async batPA() {
-    const s = this, b = s.me, p = s.pitcher, late = s.inn >= 7 && s.tr.includes('late'); HUD.mode('bat', s); s.batCam(true); const cat = Stage.people.d1, ump = Stage.people.ump; cat.root.visible = ump.root.visible = false; Snd.drum(.2); Snd.drum(1.5); HUD.matchup(s); await wait(.5);
+    const s = this, b = s.me, p = s.pitcher, late = s.inn >= 7 && s.tr.includes('late'); if (!s.wk) { s.wk = 1; await walkUp(s); if (s.quit || s.auto) return 'auto'; } s.guess = 0; HUD.o.hz = null; HUD.mode('bat', s); s.batCam(true); const cat = Stage.people.d1, ump = Stage.people.ump; cat.root.visible = ump.root.visible = false; Snd.drum(.2); Snd.drum(1.5); HUD.matchup(s); await wait(.5);
     s.pciP = { x: 0, y: .8 }; let res = null; if (s.revenge && chance(.35)) { s.revenge = false; await wait(.6); Snd.hit(200, .12, .8, 'lowpass'); Snd.no(); await HUD.call('몸에 맞는 공', '아까 그 배트 플립, 상대가 기억하고 있었어요', 'bad', 1.6); HUD.mode(null); Stage.people.d1.root.visible = Stage.people.ump.root.visible = true; return { code: 'HBP' }; }
     while (!res) {
       Stage.boardMsg(`${s.balls} - ${s.strikes}`, `${b.name} 타석`, `${s.R.bat.h}안타 ${s.R.bat.hr}홈런`); const r = await s.onePitch(b, p, late); if (s.quit || r === 'auto') { cat.root.visible = ump.root.visible = true; return r || {}; } HUD.bug(s);
@@ -96,7 +96,7 @@ class Match {
   async onePitch(b, p, late) {
     const s = this, pt = Stage.people.d0, bt = Stage.people.b, bv = Stage.ball.position; s.isBunt = 0; let P = s.derby ? s.derbyPitch() : aiPitch({ ...p, ctl: p.ctl - (p.tired || 0) * 20, vel: Math.min(97, p.vel + D().cpu * .6), brk: Math.min(97, p.brk + D().cpu * .6) }, s.balls, s.strikes, D().slow * (1 - .12 * s.heat), s.heat);
     bt.idle = bt.stn; bt.anim = null; bt.ld = 0; let mul = D().r * (1 + s.form * .03) * (1 - .22 * s.heat), tw = D().tw * (1 - .2 * s.heat), ev = -18 * s.heat; const T = s.tr; if (s.risp && T.includes('clutch')) { mul *= 1.2; ev += 5; } if (!s.balls && !s.strikes && T.includes('first')) mul *= 1.25; if (s.strikes === 2 && T.includes('two')) mul *= 1.2; if (late) { mul *= 1.12; ev += 4; }
-    const r = pciR(b.con) * mul; HUD.pci(true, s.pciP, r); HUD.zone(true); let t = -1.4 - rand(.5), sw = null, rel = false, done = false, ended = null, thrown = false; const goal = { x: P.x + gauss() * clamp(.135 - b.eye * .0008, .05, .1), y: P.y + gauss() * clamp(.135 - b.eye * .0008, .05, .1) }, see = clamp(.62 - b.eye * .0042, .18, .55); pt.idle = pt.stn;
+    let r = pciR(b.con) * mul, hitG = 0; HUD.pci(true, s.pciP, r); HUD.zone(true); let t = -(Opt.fast ? 1.05 : 1.4) - rand(Opt.fast ? .3 : .5), sw = null, rel = false, done = false, ended = null, thrown = false; const goal = { x: P.x + gauss() * clamp(.135 - b.eye * .0008, .05, .1), y: P.y + gauss() * clamp(.135 - b.eye * .0008, .05, .1) }, see = clamp(.62 - b.eye * .0042, .18, .55); pt.idle = pt.stn;
     const showType = T.includes('read') || Opt.diff === 0;
     HUD.tip(Opt.easy ? (touch ? '공이 점선에 맞춰질 때 화면을 탭하세요' : '공이 원에 겹칠 때 클릭 또는 스페이스') : touch ? '화면을 끌어 조준하고 버튼으로 스윙' : '마우스로 조준 · 클릭 스윙 · 우클릭 파워 · A 컨택');
     const res = await new Promise(ok => {
@@ -105,7 +105,7 @@ class Match {
       const f = (dt) => {
         if (s.paused) return; t += dt; s.P = P; s.pt = t; if (!s.isBunt) bt.ld = sw ? 0 : strideAt(t, P.T); if (!thrown && t > -.98) { thrown = true; pt.play(pitchClip(pt.fp), 1.4, { next: POSE.ready }); }
         if (t >= 0) {
-          if (!rel) { rel = true; Stage.startTrail('#ffffff', .35); if (showType) HUD.ptype(PITCH[P.type].n, PITCH[P.type].c); }
+          if (!rel) { rel = true; Stage.startTrail('#ffffff', .35); if (s.guess && !s.derby) { hitG = guessOk(s.guess, P) ? 1 : -1; r *= hitG > 0 ? 1.22 : .82; tw *= hitG > 0 ? 1.18 : .86; } HUD.guessLock(true); if (hitG > 0) HUD.ptype('노림수 적중! ' + PITCH[P.type].n, PITCH[P.type].c); else if (showType) HUD.ptype(PITCH[P.type].n, PITCH[P.type].c); }
           const u = t / P.T; pitchPos(P, Math.min(u, 1.12), bv); if (u > 1) { bv.z = (u - 1) * 14; bv.x = P.x; bv.y = P.y - (u - 1) * .4; } Stage.setBall(bv);
           if (Opt.easy && u > see * .7) { const k = 1 - Math.exp(-dt * 7.5); s.pciP.x += (goal.x - s.pciP.x) * k; s.pciP.y += (goal.y - s.pciP.y) * k; } HUD.ring(u > see * .55 && Opt.diff < 3 ? P : null, u, r);
         }
@@ -114,7 +114,7 @@ class Match {
         if (t > at + .17) finish(sw ? { res: 'miss', late: sw.t + .14 - at } : { res: 'take' });
       }; Loop.fns.add(f);
     });
-    s.res = res; HUD.ring(null); if (res === 'auto' || s.quit) { HUD.pci(false); HUD.zone(false); Stage.setBall(null); return 'auto'; } Stage.trailOn = false; HUD.mark(P, res.res === 'take' ? (inZone(P.x, P.y) ? 's' : 'b') : 'h');
+    s.res = res; HUD.guessLock(false); HUD.ring(null); if (res === 'auto' || s.quit) { HUD.pci(false); HUD.zone(false); Stage.setBall(null); return 'auto'; } Stage.trailOn = false; HUD.mark(P, res.res === 'take' ? (inZone(P.x, P.y) ? 's' : 'b') : 'h');
     HUD.pinfo(P, res.late !== undefined ? res.late / tw : null); p.np = (p.np || 0) + 1; if (res.res === 'take' || res.res === 'miss') { Snd.mitt(); Stage.setBall(null); }
     if (res.res === 'take') { if (inZone(P.x, P.y)) { s.strikes++; if (s.strikes < 3) await HUD.call('스트라이크', '지켜본 공', 'bad', .55); } else { s.balls++; if (s.balls < 4) await HUD.call('볼', s.balls === 3 ? '좋은 눈이에요' : '', 'good', .5); } }
     else if (res.res === 'miss') { s.strikes++; if (s.strikes < 3) await HUD.call('헛스윙', Math.abs(res.late) > tw * .6 ? (res.late < 0 ? '너무 빨랐어요' : '너무 늦었어요') : '공과 배트가 어긋났어요', 'bad', .6); }
@@ -125,7 +125,7 @@ class Match {
 
   /* ── 타구 ── */
   async inPlay(c, P, mine) {
-    const s = this, park = (s.home ? s.my : s.opp).park, spd = s.hitter.spd, ball = (mine && !s.isBunt ? myBall(c, park, clamp(P.y, .4, 1.3)) : flyBall(c.ev, c.la, c.spray, park, clamp(P.y, .4, 1.3))), bunt = ball.bunt = !!(mine && s.isBunt), def = s.myBat ? 60 : 60 + (s.me.fld ? 0 : 0), R = judge(ball, park, s.st, spd, def); if (!mine && !s.derby && s.pitcher.me && Opt.fld && R.p && R.p.k === 0 && !R.p.air && R.p.t > .5) { Snd.bat(c.q); s.fresh = false; return s.fieldBall(ball, 0, R.p); } if (mine && !s.derby && !R.gr && R.p && R.p.k > 5 && '1B2B3B'.includes(R.code)) return s.runPlay(c, P, R, ball); const hr = R.code === 'HR'; let good = 'HR1B2B3BE'.includes(R.code), nice = good === mine;
+    const s = this, park = (s.home ? s.my : s.opp).park, spd = s.hitter.spd, ball = (mine && !s.isBunt ? myBall(c, park, clamp(P.y, .4, 1.3)) : flyBall(c.ev, c.la, c.spray, park, clamp(P.y, .4, 1.3))), bunt = ball.bunt = !!(mine && s.isBunt), def = s.myBat ? 60 : 60 + (s.me.fld ? 0 : 0), R = judge(ball, park, s.st, spd, def); s.lastBall = mine ? ball : null; if (!mine && !s.derby && s.pitcher.me && Opt.fld && R.p && R.p.k === 0 && !R.p.air && R.p.t > .5) { Snd.bat(c.q); s.fresh = false; return s.fieldBall(ball, 0, R.p); } if (mine && !s.derby && !R.gr && R.p && R.p.k > 5 && '1B2B3B'.includes(R.code)) return s.runPlay(c, P, R, ball); const hr = R.code === 'HR'; let good = 'HR1B2B3BE'.includes(R.code), nice = good === mine;
     if (!mine) Object.values(Stage.people).forEach(p => p.root.visible = true); R.real = R.code; if (s.derby) R.code = hr ? 'HR' : 'FO'; HUD.mode('play', s); Snd.bat(c.q); if (c.perfect || hr) { Stage.shake = .14; Stage.slow = .18; const h = Stage.ball.position; Stage.pts.material.size = .16; Stage.burst(h.x, h.y, h.z, 22, ['#fff', '#ffe9a8', '#ffb84d'], 5, .5, -2); HUD.flash(); await wait(.32); Stage.slow = 1; }
     const spec = ball.dist; HUD.stat(c, ball, mine); Stage.inset = 0; Stage.startTrail(c.perfect ? '#ffd257' : '#ffffff', .75); const bt = Stage.people.b; if (!mine) { bt.play(swingClip(P.y, 0, bt.fb), .55); bt.anim.t = .26; } const near = hr && mine;
     // 카메라: 홈 뒤 높은 곳에서 타구를 따라간다
@@ -156,7 +156,7 @@ class Match {
     }); s.fw = 0; Stage.trailOn = false; HUD.dist(null); if (dash) { Input.on = null; HUD.dash(null); if (R.gap < Math.min(.5, taps * .035 + (spd - 55) * .004)) { R.code = '1B'; R.infield = true; good = nice = true; } } const names = hitName(s, R, c, ball);
     const name = R.code === 'FO' ? (s.isBunt && mine ? '번트 뜬공' : c.la > 48 ? '높이 뜬 공' : R.p && toWall(R.p, park) < 5 ? '담장 앞에서 잡혔어요' : ball.dist > 85 ? '깊은 외야 뜬공' : c.la < 16 ? '직선타 아웃' : '뜬공 아웃') : bunt && R.code === 'GO' && s.st.outs < 2 && s.st.bases.some(Boolean) ? '희생번트' : names || REST[R.code]; if (s.drill && !hr) { const h = '1B2B3B'.includes(R.real); await HUD.call(h ? '안타성 타구' : '잡히는 타구', `${Math.round(c.ev)}km, ${Math.round(ball.dist)}m`, h ? 'good' : '', .5); } const sub = dash && R.infield ? '전력질주로 만든 안타' : hr ? `비거리 ${Math.round(ball.dist)}m` : pl && !good ? POSK[pl.k] + (R.code === 'DP' ? ' 병살 처리' : ' 처리') : c.perfect && good ? '완벽한 타격!' : '';
     if (good) Snd.cheer(hr ? .9 : .5); if (!s.drill || hr) await HUD.call(hr && s.derby ? '홈런!' : hr ? names + '!' : name, sub, s.derby ? (hr ? 'good' : '') : nice ? 'good' : 'bad', hr ? (s.derby ? .7 : 1.6) : s.derby ? .3 : .95);
-    HUD.endFlip(); Stage.setBall(null); Stage.batFly && (Stage.scene.remove(Stage.batFly.m), Stage.batFly = null); s.fresh = !!s.derby; if (!s.derby && mine === false) s.fresh = false; if (s.derby) { for (const i of [2, 3, 4, 5, 6, 7, 8]) { const p = Stage.people['d' + i]; if (p) { p.root.position.set(DEF[i][1], 0, DEF[i][2]); p.root.rotation.y = Math.atan2(-DEF[i][1], -DEF[i][2]); p.anim = null; p.idle = POSE.ready; p.done = 0; } } s.dressBatter(); }
+    HUD.endFlip(); if (hr && mine && !s.derby) await replay(s, ball, P, s.hitter.bh); Stage.setBall(null); Stage.batFly && (Stage.scene.remove(Stage.batFly.m), Stage.batFly = null); s.fresh = !!s.derby; if (!s.derby && mine === false) s.fresh = false; if (s.derby) { for (const i of [2, 3, 4, 5, 6, 7, 8]) { const p = Stage.people['d' + i]; if (p) { p.root.position.set(DEF[i][1], 0, DEF[i][2]); p.root.rotation.y = Math.atan2(-DEF[i][1], -DEF[i][2]); p.anim = null; p.idle = POSE.ready; p.done = 0; } } s.dressBatter(); }
     if (mine && !s.derby && good) await s.cycle(R.code); return { code: R.code, real: R.real, deep: R.deep, c, ball, label: names, o: bunt && R.code === 'GO' && s.st.bases.some(Boolean) && s.st.outs < 2 ? { sac: true } : undefined };
   }
 
@@ -173,7 +173,7 @@ class Match {
   /* ── 투구 ── */
   pitCam(snap) { Stage.inset = HUD.inset(); Stage.view([-1.6, 7.4, -62], [0, .86, 0], Stage.fitF(1.25, 62, innerHeight < 480 ? 3.3 : 4.5), snap); }
   async pitPA() {
-    const s = this, b = s.hitter, me = s.me; HUD.mode('pit', s); s.pitCam(true); HUD.matchup(s); Stage.people.d1.root.visible = Stage.people.ump.root.visible = true; for (const i of [3, 5]) if (Stage.people['d' + i]) Stage.people['d' + i].root.visible = false; let res = null; s.last2 = null; s.same = 0; s.aimP = s.aimP || { x: 0, y: .6 }; await wait(.35);
+    const s = this, b = s.hitter, me = s.me; if (!s.wkp) { s.wkp = 1; await walkUp(s, true); if (s.quit || s.auto) return 'auto'; } HUD.o.hz = hotOf(b); HUD.mode('pit', s); s.pitCam(true); HUD.matchup(s); Stage.people.d1.root.visible = Stage.people.ump.root.visible = true; for (const i of [3, 5]) if (Stage.people['d' + i]) Stage.people['d' + i].root.visible = false; let res = null; s.last2 = null; s.same = 0; s.aimP = s.aimP || { x: 0, y: .6 }; await wait(.35);
     while (!res) { Stage.boardMsg(`${s.balls} - ${s.strikes}`, `투수 ${me.name}`, `${s.R.pit.k}탈삼진 · 투구 ${s.R.pit.np}`); const r = await s.throwOne(b, me); if (s.quit || r === 'auto') return r || {}; HUD.bug(s); if (r) res = r; else if (s.strikes >= 3) { res = { code: 'K' }; Snd.cheer(.7); Stage.boardMsg('삼진!', me.name, `오늘 ${s.R.pit.k + 1}개째`); await HUD.call('삼진!', s.lastLook ? '꼼짝 못 했어요' : '헛스윙 삼진', 'good', 1); } else if (s.balls >= 4) { res = { code: 'BB' }; await HUD.call('볼넷', '', 'bad', .8); } }
     HUD.mode(null); return res;
   }
@@ -189,7 +189,7 @@ class Match {
     }); HUD.locked(false); Input.tapMode = false; if (m === 'auto' || s.quit) { HUD.aim(null); HUD.zone(false); return 'auto'; }
     const type = me.ars[s.sel], hot = m.pw > .965 ? (m.pw - .965) * 1.6 : 0, ctl = ctlOf(), u = prOf(me, type), off = Math.max(0, Math.abs(m.acc) - P0.half) * 1.55 + hot, a = rand(6.283), ns = .035 + (70 - ctl) * .0007 + tired * .06 + ner, perf = Math.abs(m.acc) <= P0.half; const P = makePitch(type, clamp(s.aimP.x + Math.cos(a) * off + gauss() * ns * (perf ? .55 : 1), -.8, .8), clamp(s.aimP.y + Math.sin(a) * off * .9 + gauss() * ns * (perf ? .55 : 1), .06, 1.75), { vel: u.v - tired * 14 + s.form, brk: Math.min(99, u.m * (T.includes('ko') && s.strikes === 2 ? 1.25 : 1)), hand: me.hand, fp: pitForm(me) }, 1);
     P.kmh = P.kmh * (.93 + .07 * clamp(m.pw / .92, 0, 1.04)) + (type === 'ff' && T.includes('fire') ? 4 : 0) + (crisis ? 1.5 : 0); P.T = 16.9 / (P.kmh / 3.6) * 1.25; const cat = Stage.people.d1; s.useArm(1); s.R.pit.np++;
-    s.same = s.last2 && s.last2.type === type ? s.same + 1 : 1; const op = { ...b, con: b.con + D().cpu + tired * 10 - (perf ? 4 : 0) - (me.h9 - 60) * .4, eye: b.eye + D().cpu - (me.bb9 - 60) * .6, pow: b.pow + D().cpu * .5 - (me.hr9 - 60) * .4 }; s.perf = perf; const dec = s.drill ? null : aiSwing(op, P, { balls: s.balls, strikes: s.strikes, last: s.last2, same: s.same }, { decep: T.includes('decep'), ko: T.includes('ko'), gb: T.includes('gb'), k9: me.k9 }); s.last2 = P; HUD.aim(null);
+    s.same = s.last2 && s.last2.type === type ? s.same + 1 : 1; const op = { ...b, con: b.con + D().cpu + tired * 10 - (perf ? 4 : 0) - (me.h9 - 60) * .4, eye: b.eye + D().cpu - (me.bb9 - 60) * .6, pow: b.pow + D().cpu * .5 - (me.hr9 - 60) * .4 }; s.perf = perf; const hz = hotOf(b)[cellOf(P.x, P.y)] || 0; if (hz) { op.con += hz * 9; op.pow += hz * 9; } const dec = s.drill ? null : aiSwing(op, P, { balls: s.balls, strikes: s.strikes, last: s.last2, same: s.same }, { decep: T.includes('decep'), ko: T.includes('ko'), gb: T.includes('gb'), k9: me.k9 }); s.last2 = P; HUD.aim(null);
     let c = dec ? contact(dec) : null, t = 0, swung = false; const wn = Math.max(0, .98 - (pt.anim ? pt.anim.t : .98)); if (pt.anim) await wait(wn); Stage.startTrail(PITCH[type].c, .8);
     await new Promise(ok => { const f = dt => { if (s.paused) return; t += dt; bt.ld = swung ? 0 : strideAt(t, P.T); const u = t / P.T; pitchPos(P, Math.min(1, u), bv); if (u > 1) bv.z = Math.min(.5, (u - 1) * 14); Stage.setBall(bv); if (dec && !swung && t > P.T - .15 + clamp(dec.dt, -.1, .1)) { swung = true; bt.play(swingClip(P.y + (c.res === 'miss' ? dec.dy : 0), 0, bt.fb), .55, { blend: .07, back: .3 }); bt.anim.t = .09; } if (t >= P.T + (c && c.res !== 'miss' ? 0 : .07)) { Loop.fns.delete(f); ok(); } }; Loop.fns.add(f); });
     Stage.trailOn = false; HUD.mark(P, !dec ? (inZone(P.x, P.y) ? 's' : 'b') : 'h'); HUD.pinfo(P, null, perf ? '완벽한 제구' : hot ? '힘이 너무 들어갔어요' : off > .12 ? '제구가 흔들렸어요' : ''); s.lastLook = !dec;

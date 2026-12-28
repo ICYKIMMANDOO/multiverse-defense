@@ -2,26 +2,43 @@
 const BATF = {
   st: { n: '스탠스', o: {
     std: ['기본', '두루 무난한 자세'], open: ['오픈', '앞발을 빼고 투수를 바라봐요'], close: ['클로즈드', '앞발을 홈 쪽으로 넣어요'], low: ['웅크리기', '허리를 숙여 존을 좁혀요'], tall: ['꼿꼿이', '두 발을 모으고 우뚝 서요'],
-    wide: ['넓게', '다리를 벌려 낮게 버텨요'], high: ['높은 손', '배트를 머리 위로 치켜들어요'], flat: ['눕힌 배트', '배트를 어깨 뒤로 눕혀요'], drop: ['낮은 손', '손을 허리 쪽에 두고 기다려요'] } },
-  ld: { n: '앞발 동작', o: { tap: ['토탭', '발끝으로 살짝 찍어요'], kick: ['레그킥', '무릎을 높이 들어요'], slide: ['슬라이드', '앞으로 미끄러지듯 내디뎌요'], none: ['노스텝', '발을 거의 떼지 않아요'] } },
-  wg: { n: '배트 흔들기', o: { still: ['멈춤', '미동도 없이 기다려요'], std: ['가볍게', '살짝 리듬을 타요'], big: ['크게', '배트를 크게 돌려요'] } },
-  fn: { n: '피니시', o: { two: ['두 손', '끝까지 두 손으로 감아요'], one: ['한 손', '뒷손을 놓고 시원하게'], high: ['높은 피니시', '배트를 하늘로 뿌려요'] } },
+    wide: ['넓게', '다리를 벌려 낮게 버텨요'], high: ['높은 손', '배트를 머리 위로 치켜들어요'], flat: ['눕힌 배트', '배트를 어깨 뒤로 눕혀요'], drop: ['낮은 손', '손을 허리 쪽에 두고 기다려요'],
+    crane: ['외다리', '앞발을 든 채 한 발로 버텨요'], squat: ['기마 자세', '허리를 세우고 깊게 앉아요'], point: ['배트 겨누기', '배트 끝을 투수 쪽으로 뻗어요'], hug: ['세운 배트', '배트를 가슴 앞에 곧게 세워요'], back: ['뒷발 중심', '몸을 뒤로 눌러 힘을 모아요'], cross: ['앞으로 숙이기', '상체를 홈 위로 깊게 숙여요'] } },
+  ld: { n: '앞발 동작', o: { tap: ['토탭', '발끝으로 살짝 찍어요'], kick: ['레그킥', '무릎을 높이 들어요'], slide: ['슬라이드', '앞으로 미끄러지듯 내디뎌요'], none: ['노스텝', '발을 거의 떼지 않아요'], sky: ['하이 레그킥', '무릎을 가슴까지 끌어올려요'], pull: ['당겨 들기', '앞발을 뒤로 접었다 내디뎌요'], inn: ['모아 딛기', '두 발을 모았다가 내디뎌요'] } },
+  wg: { n: '배트 흔들기', o: { still: ['멈춤', '미동도 없이 기다려요'], std: ['가볍게', '살짝 리듬을 타요'], big: ['크게', '배트를 크게 돌려요'], circ: ['빙글빙글', '배트 끝으로 원을 그려요'], hop: ['통통', '무릎으로 박자를 타요'] } },
+  fn: { n: '피니시', o: { two: ['두 손', '끝까지 두 손으로 감아요'], one: ['한 손', '뒷손을 놓고 시원하게'], high: ['높은 피니시', '배트를 하늘로 뿌려요'], knee: ['무릎 피니시', '뒷무릎이 땅에 닿을 만큼 앉아요'], wrap: ['끝까지 감기', '몸을 돌려 배트를 등까지 감아요'] } },
 };
 const PITF = {
-  sl: { n: '팔 각도', o: { over: ['오버핸드', '공이 더 크게 떨어져요'], tq: ['스리쿼터', '균형 잡힌 궤적이에요'], side: ['사이드암', '공이 더 크게 옆으로 휘어요'], sub: ['언더핸드', '땅에서 솟아오르는 공이에요'] } },
-  wu: { n: '준비 자세', o: { set: ['가슴 앞', '글러브를 가슴에 모아요'], belt: ['벨트 앞', '손을 낮게 두고 멈춰요'], face: ['얼굴 앞', '글러브로 눈 밑을 가려요'], wind: ['와인드업', '두 손을 머리 위로 올려요'] } },
-  lg: { n: '다리 동작', o: { std: ['기본', '무릎을 가슴까지 들어요'], high: ['하이킥', '발을 머리 높이로 차올려요'], quick: ['슬라이드 스텝', '낮고 빠르게 내디뎌요'], twist: ['토네이도', '등을 보일 만큼 몸을 꼬아요'], hold: ['멈춤 동작', '다리를 든 채 한 박자 쉬어요'] } },
+  sl: { n: '팔 각도', o: { over: ['오버핸드', '공이 더 크게 떨어져요'], tq: ['스리쿼터', '균형 잡힌 궤적이에요'], side: ['사이드암', '공이 더 크게 옆으로 휘어요'], sub: ['언더핸드', '땅에서 솟아오르는 공이에요'], htq: ['하이 스리쿼터', '살짝 높은 팔, 조금 더 떨어져요'], ltq: ['로 스리쿼터', '살짝 낮은 팔, 조금 더 휘어요'] } },
+  wu: { n: '준비 자세', o: { set: ['가슴 앞', '글러브를 가슴에 모아요'], belt: ['벨트 앞', '손을 낮게 두고 멈춰요'], face: ['얼굴 앞', '글러브로 눈 밑을 가려요'], wind: ['와인드업', '두 손을 머리 위로 올려요'], deep: ['큰 와인드업', '두 손을 머리 뒤까지 넘겨요'], out: ['앞으로 내밀기', '글러브를 타자 쪽으로 뻗어요'], bow: ['숙이기', '허리를 숙이고 사인을 노려봐요'], ear: ['귀 옆', '두 손을 뒤쪽 어깨 위에 둬요'] } },
+  lg: { n: '다리 동작', o: { std: ['기본', '무릎을 가슴까지 들어요'], high: ['하이킥', '발을 머리 높이로 차올려요'], quick: ['슬라이드 스텝', '낮고 빠르게 내디뎌요'], twist: ['토네이도', '등을 보일 만큼 몸을 꼬아요'], hold: ['멈춤 동작', '다리를 든 채 한 박자 쉬어요'], dbl: ['두 번 들기', '다리를 내렸다가 다시 들어요'], sink: ['깊게 앉기', '뒷다리를 굽혀 낮게 밀고 나가요'], lean: ['뒤로 젖히기', '몸을 활처럼 젖혀 힘을 모아요'], kick: ['뻗어 차기', '앞발을 곧게 뻗어 차요'] } },
 };
+/* 외형: 언제든 바꿀 수 있다. c가 있으면 색 고르기 */
+const HAIRC = { blk: ['검정', '#1c1412'], brn: ['갈색', '#5a3420'], org: ['주황', '#b5541c'], gld: ['금발', '#d9ac4a'], slv: ['은발', '#c3c8cc'], red: ['빨강', '#b3202c'], blu: ['파랑', '#2a56b8'], pnk: ['분홍', '#e27aa6'] };
+const GEARC = { std: ['기본', ''], blk: ['검정', '#1b1c1f'], wht: ['하양', '#f2f1ec'], red: ['빨강', '#c8202c'], blu: ['파랑', '#1f55b5'], gld: ['금색', '#d8a92f'], grn: ['초록', '#1f8a55'], pnk: ['분홍', '#e56a9d'] };
+const LOOK = {
+  hr: { n: '머리 모양', o: { std: ['단정한 머리'], buzz: ['짧게 밀기'], long: ['장발'], tail: ['꽁지머리'], curl: ['곱슬머리'], mul: ['덥수룩한 뒷머리'] } }, hc: { n: '머리 색', c: 1, o: HAIRC },
+  fc: { n: '수염', o: { none: ['없음'], mus: ['콧수염'], goat: ['턱수염'], full: ['덥수룩하게'] } }, ey: { n: '얼굴 장식', o: { none: ['없음'], blk: ['아이블랙'], gls: ['안경'], sun: ['스포츠 고글'] } },
+  bd: { n: '체격', o: { std: ['보통'], slim: ['날렵하게'], buff: ['근육질'], big: ['거구'] } }, ht: { n: '키', o: { std: ['보통'], sm: ['작게'], tall: ['크게'] } },
+  pt: { n: '바지', o: { std: ['보통'], high: ['양말 올려 신기'], long: ['길게 내려 입기'] } }, sl: { n: '언더셔츠', o: { std: ['한쪽 팔'], none: ['맨팔'], both: ['양팔'], blk: ['검정 양팔'], wht: ['하양 양팔'] } },
+  nk: { n: '목걸이', o: { none: ['없음'], gld: ['금 목걸이'], slv: ['은 목걸이'], blk: ['검정 목걸이'] } },
+  bg: { n: '타격 장갑', c: 1, o: GEARC }, gl: { n: '글러브 색', c: 1, o: GEARC }, bt: { n: '배트 색', c: 1, o: GEARC }, sh: { n: '신발 색', c: 1, o: GEARC },
+};
+const LK0 = Object.fromEntries(Object.keys(LOOK).map(k => [k, Object.keys(LOOK[k].o)[0]])), lookMemo = {};
+function lookOf(p) { // 상대와 동료는 이름마다 다른 외형
+  if (!p || p.lk) return p && p.lk || LK0; if (p.me || !p.name) return LK0; return lookMemo[p.name] ||= (() => { const r = seeded('lk' + p.name), f = randForm(LOOK, r), rare = (k, q) => { if (r() > q) f[k] = LK0[k]; }; rare('hc', .16); rare('fc', .4); rare('ey', .4); rare('nk', .3); rare('hr', .6); rare('sh', .35); rare('bg', .6); rare('bt', .5); rare('gl', .5); f.bd = pick2(r, ['std', 'std', 'slim', 'buff', 'big']); return f; })();
+}
+const pick2 = (r, a) => a[r() * a.length | 0];
 const FB0 = { st: 'std', ld: 'tap', wg: 'std', fn: 'two' }, FP0 = { sl: 'tq', wu: 'set', lg: 'std' };
 const cleanForm = (f, T, D) => Object.fromEntries(Object.keys(T).map(k => [k, f && typeof f[k] === 'string' && Object.hasOwn(T[k].o, f[k]) ? f[k] : D[k]]));
 const randForm = (T, r = Math.random) => Object.fromEntries(Object.keys(T).map(k => { const a = Object.keys(T[k].o); return [k, a[r() * a.length | 0]]; }));
 const formMemo = {};
 function batForm(p) { if (!p || p.fb) return p && p.fb || FB0; if (p.me || !p.name) return FB0; return formMemo['b' + p.name] ||= randForm(BATF, seeded('b' + p.name)); }
 function pitForm(p) { // 상대 투수는 스리쿼터와 오버핸드가 흔하고 옆구리 투수는 가끔
-  if (!p || p.fp) return p && p.fp || FP0; if (p.me || !p.name) return FP0; const k = 'p' + p.name; if (formMemo[k]) return formMemo[k]; const r = seeded(k), f = randForm(PITF, r), v = r(); f.sl = v < .5 ? 'tq' : v < .8 ? 'over' : v < .93 ? 'side' : 'sub'; if (f.lg === 'twist' && r() < .7) f.lg = 'std'; return formMemo[k] = f;
+  if (!p || p.fp) return p && p.fp || FP0; if (p.me || !p.name) return FP0; const k = 'p' + p.name; if (formMemo[k]) return formMemo[k]; const r = seeded(k), f = randForm(PITF, r), v = r(); f.sl = v < .3 ? 'tq' : v < .46 ? 'htq' : v < .58 ? 'ltq' : v < .8 ? 'over' : v < .93 ? 'side' : 'sub'; if (f.lg === 'twist' && r() < .7) f.lg = 'std'; return formMemo[k] = f;
 }
 // 팔 각도에 따른 공의 출발점과 휘는 정도
-const SLOT = { over: { x: .2, y: 2.12, h: .82, v: 1.14 }, tq: { x: .42, y: 1.95, h: 1, v: 1 }, side: { x: .78, y: 1.42, h: 1.22, v: .8 }, sub: { x: .7, y: .84, h: 1.12, v: .74 } };
+const SLOT = { over: { x: .2, y: 2.12, h: .82, v: 1.14 }, tq: { x: .42, y: 1.95, h: 1, v: 1 }, side: { x: .78, y: 1.42, h: 1.22, v: .8 }, sub: { x: .7, y: .84, h: 1.12, v: .74 }, htq: { x: .32, y: 2.04, h: .92, v: 1.07 }, ltq: { x: .6, y: 1.72, h: 1.1, v: .9 } };
 const relOf = p => { const s = SLOT[pitForm(p).sl]; return [-s.x * p.hand, s.y, -16.9]; };
 function moveOf(type, p) { const c = PITCH[type], f = .72 + (prOf(p, type).m - 50) * .009, s = SLOT[pitForm(p).sl]; return [c.bx * f * p.hand * s.h, c.by * f * s.v + (s === SLOT.sub && c.sp > .94 ? .05 : 0)]; }
 /* 구종 능력치: 구종마다 v(구속) c(제구) m(움직임)을 0~99로 따로 키운다. 상대 투수는 모든 구종이 같은 값을 쓴다 */
