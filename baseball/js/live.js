@@ -52,9 +52,9 @@ Object.assign(Match.prototype, {
       // 카메라: 주자 뒤쪽 위에서 공까지 함께
       const k = clamp((t - .7) / 1, 0, 1), lx = lerp(b.x, lerp(x, b.x, .16), k), lz = lerp(b.z, lerp(z, b.z, .16) - 3, k); Stage.camT.p.set(lerp(0, x * .85, k), lerp(9, 6.5, k), lerp(17, z + 12.5, k)); HUD.o.mark2 = { p: [x, z], k: 0 }; Stage.camT.l.set(lx, 1, lz); Stage.camT.f = po ? 60 : 44; Stage.k = 4;
     });
-    Input.on = null; Input.moveMode = false; HUD.gk = ''; HUD.o.map = HUD.o.mark2 = null; $('tip').textContent = ''; $('ctl').innerHTML = ''; Stage.slow = 1; Stage.trailOn = false; const n = out.out ? out.n - 1 : out.n, code = ['', '1B', '2B', '3B', 'IP'][n]; const name = hitName(s, { ...R, code, gr: false, r2 }, c, ball);
+    Input.on = null; Input.moveMode = false; HUD.gk = ''; HUD.o.map = HUD.o.mark2 = null; $('tip').textContent = ''; $('ctl').innerHTML = ''; Stage.slow = 1; Stage.trailOn = false; const n = out.out ? out.n - 1 : out.n, code = ['GO', '1B', '2B', '3B', 'IP'][n]; const name = !n ? '짧은 안타성 타구' : hitName(s, { ...R, code, gr: false, r2 }, c, ball);
     if (out.out) { Snd.no(); await HUD.call('태그 아웃', `${name}, 하지만 ${['', '1루', '2루', '3루', '홈'][out.n]}에서 잡혔어요`, 'bad', 1.4); } else { if (out.close) { Snd.cheer(.8); await HUD.call('세이프!', '', 'good', .6); } if (n === 4) { Snd.cheer(1); Snd.fanfare(); Stage.fireworks([s.my.c1, s.my.c2], 6); s.R.iph = 1; } else Snd.cheer(.6); await HUD.call(name + (n > 2 ? '!' : ''), n === 4 ? '담장을 넘기지 않고 홈까지!' : c.perfect ? '완벽한 타격!' : '', 'good', n > 2 ? 1.6 : .9); await s.cycle(code); }
-    Stage.setBall(null); s.fresh = false; return { code, c, ball, label: name, o: { r1, r2, batOut: !!out.out } };
+    Stage.setBall(null); s.fresh = false; if (!n) return { code, c, ball, label: '1루에서 아웃' }; return { code, c, ball, label: name, o: { r1, r2, batOut: !!out.out } };
   },
 
   /* ── 직접 수비 ── */

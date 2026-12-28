@@ -72,7 +72,7 @@ function newCareer(o) {
   S.pk = S.ars.slice(); S.pr = cleanPr({}, S.pk, b0); S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
   S.rival = { name: pname(rr, o.lg), team: oth[rr() * oth.length | 0].id, base: 54 };
   startStand(S); news(S, `${teamById(S.team).full} 3학년 ${S.name}`, '올해 활약에 드래프트 순번이 달렸어요.');
-  news(S, `최대어로 꼽히는 ${S.rival.name}`, '스카우트들이 입을 모아 1순위 후보로 꼽아요.'); return S;
+  news(S, `최대어로 꼽히는 ${S.rival.name}`, '스카우트들이 입을 모아 1순위 후보로 꼽아요.'); return cleanX(S);
 }
 /* ── 고교 시절과 드래프트 ── */
 const hsOpp = S => { const a = SCHOOLS[S.lg].filter(t => t.id !== S.team).sort((x, y) => x.str - y.str), i = S.hs.i, r = seeded('op' + S.id + i); return a[Math.round([.28, .07, .5, .7, .85, 1][i] * (a.length - 1)) - (r() < .5 ? 1 : 0)].id; };
@@ -132,7 +132,7 @@ function applyGame(S, R, post) {
   if (R.bat.pa) { R.bat.g = 1; sc += scoreBat(R.bat); if (!post) addTo(bb, R.bat); }
   if (R.pit.outs || R.pit.h || R.pit.bb) { R.pit.g = 1; sc += scorePit(R.pit); if (!post) addTo(bp, R.pit); }
   if (R.fd) { sc += R.fd.good * 1.3 + R.fd.great * 1.5 - R.fd.err * 1.8; if (R.fd.good) out.fld = gain(S, 'fld', R.fd.good * 3 + R.fd.great * 4); }
-  out.gp = Math.max(1, Math.round(clamp(9 + sc * 2.2, 5, 48) * (post ? 1.6 : 1) / 10)) * 10; out.coin = Math.round(R.auto ? 12 + clamp(sc, 0, 10) : clamp(26 + sc * 2.4, 20, 65) + (R.win ? 10 : 0) + (post ? 20 : 0)); S.coin += out.coin; S.gp += out.gp;
+  out.gp = Math.max(1, Math.round(clamp(9 + sc * 2.2, 5, 48) * (post ? 1.6 : 1) / 10)) * 10; out.coin = Math.round(R.auto ? 12 + clamp(sc, 0, 10) : clamp(26 + sc * 2.4, 20, 65) + (R.win ? 10 : 0) + (post ? 20 : 0)); out.gp += goalPay(R) * 10; S.coin += out.coin; S.gp += out.gp; pgAdd(S, R.auto ? 12 : 55 + (R.goals || []).reduce((a, g, i) => a + (g.ok ? 15 + i * 10 : 0), 0));
   const star = S.traits.includes('star') ? 1.4 : 1, lvl = isTop(S) ? 3 : 1;
   out.fans = Math.round(Math.max(1, (4 + sc * 2.4 + (R.bat.hr || 0) * 8 + (R.flip || 0) * 14 + (R.win ? 3 : 0)) * lvl * star * (1 + S.fans / 9000))); S.fans += out.fans;
   out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); S.trust = clamp(S.trust + out.trust, 0, 100);
@@ -237,7 +237,7 @@ function upgrade(S) {
   if (!S) return S; const ok = c => c && Object.hasOwn(GEAR, c.s) && [0, 1, 2, 3].includes(c.r) && [0, 1, 2, 3].includes(c.b);
   if (!S.eq) { S.eq = {}; for (const k in S.gear || {}) if (GEAR[k] && S.gear[k] > 0) S.eq[k] = { s: k, r: Math.min(3, S.gear[k] | 0), b: 0 }; S.inv = []; S.coin = 200; }
   migratePit(S); S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); S.fl ??= Object.keys(FB0).some(k => S.fb[k] !== FB0[k]) || Object.keys(FP0).some(k => S.fp[k] !== FP0[k]) ? 1 : 0; const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]); const lo = S.r.v0 || { v: 40, c: 40, m: 40 }; delete S.r.v0; S.pr = cleanPr(S.pr, S.pk, lo);
-  S.inv = (Array.isArray(S.inv) ? S.inv : []).filter(ok); for (const k in S.eq) if (!ok(S.eq[k]) || S.eq[k].s !== k) delete S.eq[k]; if (!(S.coin >= 0) || !isFinite(S.coin)) S.coin = 0; return S;
+  S.inv = (Array.isArray(S.inv) ? S.inv : []).filter(ok); for (const k in S.eq) if (!ok(S.eq[k]) || S.eq[k].s !== k) delete S.eq[k]; if (!(S.coin >= 0) || !isFinite(S.coin)) S.coin = 0; return cleanX(S);
 }
 const slots = () => { const a = store.get(KEY) || []; return Array.from({ length: SLOTS }, (_, i) => upgrade(a[i] || null)); }, saveSlot = (i, S) => { const a = slots(); a[i] = S; return store.set(KEY, a); };
 const encode = S => btoa(unescape(encodeURIComponent(JSON.stringify(S))));

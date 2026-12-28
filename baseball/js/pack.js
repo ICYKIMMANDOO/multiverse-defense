@@ -15,8 +15,8 @@ function equip(i) { const c = S.inv.splice(i, 1)[0], o = S.eq[c.s]; if (o) S.inv
 function equipBest() { // 등급이 높은 것부터, 같은 등급이면 많이 모인 브랜드로
   const cnt = [0, 0, 0, 0]; [...S.inv, ...Object.values(S.eq)].forEach(c => cnt[c.b]++); mySlots(S).forEach(k => { let b = -1, v = S.eq[k] ? S.eq[k].r * 1000 + cnt[S.eq[k].b] : -1; S.inv.forEach((c, i) => { const q = c.r * 1000 + cnt[c.b]; if (c.s === k && q > v) { v = q; b = i; } }); if (b >= 0) equip(b); });
 }
-async function openPack(id) {
-  const P = PACKS[id]; if (S.coin < P.c || busy) return Snd.no(); if (S.inv.length > 180) return msg('보관함이 가득 찼어요', '<p>남는 카드를 먼저 팔아 주세요.</p>'); S.coin -= P.c; const cs = rollPack(S, id); S.inv.push(...cs); save(); const top = cs[cs.length - 1].r; Snd.drum(0); Snd.drum(.25); setTimeout(() => top > 1 ? Snd.fanfare() : Snd.up(), 500 + cs.length * 180);
+async function openPack(id, free) {
+  const P = PACKS[id]; if (!free && (S.coin < P.c || busy)) return Snd.no(); if (S.inv.length > 180) if (free) { S.coin += P.c; save(); return msg('보관함이 가득 찼어요', `<p>팩 대신 ${P.c} 코인을 받았어요.</p>`); } else return msg('보관함이 가득 찼어요', '<p>남는 카드를 먼저 팔아 주세요.</p>'); if (!free) S.coin -= P.c; const cs = rollPack(S, id); S.inv.push(...cs); save(); const top = cs[cs.length - 1].r; Snd.drum(0); Snd.drum(.25); setTimeout(() => top > 1 ? Snd.fanfare() : Snd.up(), 500 + cs.length * 180);
   const r = await HUD.sheet(`<p class="when">${P.n}</p><h2>${['새 장비를 얻었어요', '레어 장비가 나왔어요', '에픽 장비 획득!', '레전드 등장!'][top]}</h2><div class="cards open">${cs.map((c, i) => `<div style="animation-delay:${.25 + i * .22}s">${cardH(c)}</div>`).join('')}</div><div class="row"><button data-r="0" class="pri">확인</button><button data-r="1">좋은 장비로 장착</button></div>`); if (r === 1) { equipBest(); Snd.up(); } save(); hub();
 }
 function bindShop() {
