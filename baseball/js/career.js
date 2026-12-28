@@ -43,13 +43,13 @@ function roster(id, year, lv, lg) {
   };
   const ps = ['CF', '2B', 'RF', '1B', 'DH', '3B', 'LF', 'C', 'SS'], bonus = [2, 3, 6, 8, 5, 2, 0, -3, -4];
   ps.forEach((pos, i) => { const { p, g } = mk('b' + i, i === 3 && !hs); const o = base + tier + bonus[i] - 1; bats.push(Object.assign(p, { pos, bh: rng01(p) < .62 ? 1 : -1, con: o + g() - (i === 3 ? 3 : 0), pow: o + g() + (i > 1 && i < 5 ? 5 : -2), eye: o + g(), spd: base + g() + (i < 2 ? 10 : i === 3 || i === 7 ? -8 : 0), fld: base + g() })); });
-  for (let i = 0; i < 6; i++) { const { p, g } = mk('p' + i, i < 2 && !hs); const o = base + tier + (i === 0 ? 8 : i === 1 ? 5 : i === 5 ? 7 : 1 - i); const pool = ['si', 'fc', 'sl', 'sw', 'cu', 'ch', 'fs'], r = seeded(p.name + i); const ars = ['ff']; while (ars.length < (i === 5 ? 3 : 4)) { const t = pool[r() * 7 | 0]; if (!ars.includes(t)) ars.push(t); } pits.push(Object.assign(p, { vel: o + g() + (i === 5 ? 6 : 0), ctl: o + g(), brk: o + g(), sta: o + g(), men: o, ars, cl: i === 5 })); }
+  for (let i = 0; i < 6; i++) { const { p, g } = mk('p' + i, i < 2 && !hs); const o = base + tier + (i === 0 ? 8 : i === 1 ? 5 : i === 5 ? 7 : 1 - i); const pool = ['si', 'fc', 'sl', 'sw', 'cu', 'ch', 'fs', 'rs', 'sk', 'hs', 'sv', 'kc', 'tc', 'cc', 'sp', 'sl', 'ch', 'cu', 'cb', 'kn'], r = seeded(p.name + i); const ars = ['ff']; while (ars.length < (i === 5 ? 3 : 4)) { const t = pool[r() * pool.length | 0]; if (!ars.includes(t)) ars.push(t); } pits.push(Object.assign(p, { vel: o + g() + (i === 5 ? 6 : 0), ctl: o + g(), brk: o + g(), sta: o + g(), men: o, ars, cl: i === 5 })); }
   for (const p of [...bats, ...pits]) for (const a of [...HIT, ...PIT]) if (a in p) p[a] = clamp(Math.round(p[a]), 25, 97);
   return RC[key] = { bats, pits, str: base + tier, id };
 }
 const rng01 = p => seeded('h' + p.name + p.no)();
 function meAsPlayer(S) {
-  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, slot: 'me' };
+  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, fb: S.fb, fp: S.fp, slot: 'me' };
   for (const a of [...HIT, ...PIT]) o[a] = rate(S, a); if (!isBat(S)) Object.assign(o, { con: 30, pow: 30, eye: 30 }); return o;
 }
 /* ── 생성 ── */
@@ -62,11 +62,11 @@ function newCareer(o) {
   const r = o.r ? { ...o.r } : startRatings(o);
   const S = {
     v: 1, id: Date.now().toString(36), lg: o.lg, name: o.name, num: o.num, bat: o.bat, thr: o.thr, skin: o.skin, role: o.role, pos: o.role === 'sp' || o.role === 'cl' ? 'P' : o.pos, arch: o.archB || o.archP,
-    team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
+    team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], fb: cleanForm(o.fb, BATF, FB0), fp: cleanForm(o.fp, PITF, FP0), gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
     cash: 0, pay: 0, yrs: 0, svc: 0, en: 100, trust: 40, fans: 10, form: 0, gauge: 0, phase: 'train',
     sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, cb: newBat(), cp: newPit(), hist: [], awards: [], news: [], stand: {}, best: 0, flags: {}, mil: o.lg === 'kbo' ? 0 : 2, topSeason: 0, topWk: 0, hs: { i: 0, pt: 0, w: 0, l: 0, b: newBat(), p: newPit(), out: false },
   };
-  S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
+  S.pk = S.ars.slice(); S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
   S.rival = { name: pname(rr, o.lg), team: oth[rr() * oth.length | 0].id, base: 54 };
   startStand(S); news(S, `${teamById(S.team).full} 3학년 ${S.name}`, '올해 활약에 드래프트 순번이 달렸어요.');
   news(S, `최대어로 꼽히는 ${S.rival.name}`, '스카우트들이 입을 모아 1순위 후보로 꼽아요.'); return S;
@@ -229,6 +229,7 @@ const KEY = 'fullcount-v1', store = { get(k) { try { return JSON.parse(localStor
 function upgrade(S) {
   if (!S) return S; const ok = c => c && Object.hasOwn(GEAR, c.s) && [0, 1, 2, 3].includes(c.r) && [0, 1, 2, 3].includes(c.b);
   if (!S.eq) { S.eq = {}; for (const k in S.gear || {}) if (GEAR[k] && S.gear[k] > 0) S.eq[k] = { s: k, r: Math.min(3, S.gear[k] | 0), b: 0 }; S.inv = []; S.coin = 200; }
+  S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]);
   S.inv = (Array.isArray(S.inv) ? S.inv : []).filter(ok); for (const k in S.eq) if (!ok(S.eq[k]) || S.eq[k].s !== k) delete S.eq[k]; if (!(S.coin >= 0) || !isFinite(S.coin)) S.coin = 0; return S;
 }
 const slots = () => (store.get(KEY) || [null, null, null]).map(upgrade), saveSlot = (i, S) => { const a = slots(); a[i] = S; return store.set(KEY, a); };

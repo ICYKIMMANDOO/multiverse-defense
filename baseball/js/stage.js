@@ -57,11 +57,12 @@ class Player {
     const kp = P.kp || .25; for (const [k, s, foot] of [['l', 1, P.fl], ['r', -1, P.fr]]) this.ik(this.leg[k], s * .095, -.04, 0, V3(...foot).applyMatrix4(iH), dirH(fwd.clone().add(V3(s * kp, 0, 0).applyEuler(h.rotation))), .42, .43);
     this.sh.position.set(P.h[0] * (this.mirror ? -1 : 1), .02, P.h[2]);
   }
-  play(clip, dur, o = {}) { this.anim = { clip, dur, t: 0, ...o }; return this; }
+  play(clip, dur, o = {}) { if (o.blend && this.pose) this.bl = { p: this.pose, t: 0, d: o.blend }; this.anim = { clip, dur, t: 0, ...o }; return this; }
   update(dt) {
     this.t += dt; const A = this.anim; let P;
-    if (A) { A.t += dt; const u = A.loop ? (A.t / A.dur) % 1 : Math.min(1, A.t / A.dur); P = sample(A.clip, u); if (A.t >= A.dur && !A.loop) { this.anim = null; if (A.next) this.idle = A.next; if (A.done) A.done(); } }
+    if (A) { A.t += dt; const u = A.loop ? (A.t / A.dur) % 1 : Math.min(1, A.t / A.dur); P = sample(A.clip, u); if (A.t >= A.dur && !A.loop) { this.anim = null; if (A.back) this.bl = { p: P, t: 0, d: A.back }; if (A.next) this.idle = A.next; if (A.done) A.done(); } }
     else P = typeof this.idle === 'function' ? this.idle(this.t) : this.idle || POSE.stand(this.t);
+    if (this.bl) { const b = this.bl; b.t += dt; if (b.t >= b.d) this.bl = null; else P = mixP(b.p, P, ease(b.t / b.d)); }
     if (this.over) P = this.over(P); this.apply(P);
   }
 }
@@ -85,18 +86,13 @@ const POSE = {
   set: t => base({ hr: [0, -HP, 0], fl: [0, .075, .15], fr: [0, .075, -.15], t: [.05, 0, 0], hd: [.02, 1.25], hl: [-.24, 1.16, .03], hr2: [-.22, 1.16, -.05], h: [0, .91 + Math.sin(t * 2) * .004, 0] }),
 };
 const SW0 = POSE.batter(0);
-const swingClip = (y, k) => { const lo = clamp(y, .35, 1.35); return [ // 0→.42 타격, 이후 팔로스루
-  [0, SW0], [.16, { ...SW0, h: [-.08, .81, 0], hr: [.05, -.05, 0], g: [-.33, 1.27, .1], d: [-.4, .85, -.3], fl: [.42, .13, .02] }],
+const swingClip = (y, k, f = FB0) => { const lo = clamp(y, .35, 1.35); return finishSwing([ // 0→.42 타격, 이후 팔로스루
+  [0, stancePose(f, 0)], [.16, { ...SW0, h: [-.08, .81, 0], hr: [.05, -.05, 0], g: [-.33, 1.27, .1], d: [-.4, .85, -.3], fl: [.42, .13, .02] }],
   [.3, { ...SW0, h: [.02, .8, 0], hr: [.03, .75, 0], t: [.14, .1, 0], hd: [.12, .3], g: [-.12, lerp(1.12, lo, .5), .3], d: [-.95, .3, .35], fl: [.46, .075, 0] }],
   [.42, { ...SW0, h: [.05, .79, .02], hr: [.02, 1.2, 0], t: [.16, .15, 0], hd: [.25, -.25], g: [.1, lerp(.96, lo, .7), .44], d: [.12, (lo - .96) * .5 - .12, 1], fl: [.48, .075, 0], fr: [-.24, .12, .02] }],
   [.54, { ...SW0, h: [.07, .8, .02], hr: [0, 1.45, 0], t: [.08, .35, 0], hd: [.1, -.5], g: [.4, 1.16, .3], d: [.95, .12, .12], fl: [.48, .075, 0], fr: [-.2, .14, .04] }],
   [.7, { ...SW0, h: [.07, .83, .01], hr: [0, 1.55, 0], t: [0, .7, 0], hd: [-.1, -.7], g: [.34, 1.4, .02], d: [.2, .5, -.95], fl: [.48, .075, 0], fr: [-.18, .15, .05] }],
-  [1, { ...SW0, h: [.06, .85, 0], hr: [0, 1.5, 0], t: [-.02, .75, 0], hd: [-.12, -.65], g: [.26, 1.42, -.05], d: [-.5, .4, -.85], fl: [.46, .075, 0], fr: [-.18, .13, .04] }]]; };
-const PITCHCLIP = chain([ // .7에서 공을 놓는다
-  [0, POSE.set(0)], [.2, { h: [0, .93, -.02], fl: [-.12, .5, .2], hl: [-.24, 1.22, .03], hr2: [-.22, 1.22, -.05] }], [.36, { h: [0, .94, -.03], fl: [-.3, .74, .12], t: [.02, -.15, 0], hl: [-.22, 1.2, .02], hr2: [-.2, 1.2, -.06] }],
-  [.5, { h: [0, .84, .3], fl: [-.12, .32, .85], hl: [-.02, 1.22, .92], hr2: [-.08, .92, -.42], hd: [0, 1.3] }], [.6, { h: [0, .75, .62], hr: [.05, -.85, 0], fl: [.05, .075, 1.3], fr: [0, .09, -.1], t: [-.08, -.25, 0], hd: [0, 1], hl: [.22, 1.2, 1.2], hr2: [-.34, 1.5, .22] }],
-  [.7, { h: [.02, .74, .86], hr: [.3, -.05, 0], t: [.3, .2, .12], hd: [-.35, 0], hl: [.26, 1.05, 1.02], hr2: [-.38, 1.72, 1.35], fr: [-.08, .16, .0] }], [.8, { h: [.04, .74, .95], hr: [.55, .3, 0], t: [.5, .35, 0], hd: [-.6, -.2], hl: [.3, .95, .8], hr2: [.05, .75, 1.72], fr: [-.25, .4, .25] }],
-  [1, { h: [0, .78, 1.12], hr: [.2, .1, 0], t: [.45, .1, 0], hd: [-.45, 0], hl: [.26, .8, 1.5], hr2: [-.2, .7, 1.55], fl: [.16, .075, 1.35], fr: [-.28, .075, 1.12] }]]);
+  [1, { ...SW0, h: [.06, .85, 0], hr: [0, 1.5, 0], t: [-.02, .75, 0], hd: [-.12, -.65], g: [.26, 1.42, -.05], d: [-.5, .4, -.85], fl: [.46, .075, 0], fr: [-.18, .13, .04] }]], f); };
 const THROWCLIP = chain([[0, { t: [.3, 0, 0], h: [0, .8, 0] }], [.4, { hr: [0, -1, 0], hl: [.1, 1.3, .5], hr2: [-.4, 1.5, -.25], fl: [.1, .075, .4], h: [0, .85, 0], t: [0, 0, 0] }], [.65, { hr: [.15, .1, 0], hr2: [-.25, 1.55, .5], hl: [.3, 1, 0], h: [0, .82, .2] }], [1, { hr: [.3, .3, 0], hr2: [.15, .8, .6], h: [0, .82, .25] }]]);
 const RUNCLIP = Array.from({ length: 9 }, (_, i) => { const a = i / 8 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), f = p => [0, .1 + Math.max(0, -Math.cos(p)) * .34 + (Math.sin(p) < 0 ? .08 : 0), Math.sin(p) * .46]; const l = f(a), r = f(a + Math.PI); return [i / 8, base({ lin: true, h: [0, .88 + Math.abs(c) * .04, 0], hr: [.1, s * .16, 0], t: [.2, -s * .3, 0], hd: [-.2, 0], fl: [.09, l[1], l[2]], fr: [-.09, r[1], r[2]], hl: [.25, 1.05 - s * .12, -s * .34 + .1], hr2: [-.25, 1.05 + s * .12, s * .34 + .1], ep: [0, -.5, -.9] })]; });
 const CATCHCLIP = chain([[0, {}], [1, { h: [0, .9, 0], t: [-.15, 0, 0], hd: [-.5, 0], hl: [.14, 1.85, .22], hr2: [-.1, 1.6, .22] }]]), SCOOPCLIP = chain([[0, { h: [0, .75, 0], t: [.4, 0, 0] }], [.5, { h: [0, .5, -.05], t: [.75, 0, 0], hl: [.1, .12, .5], hr2: [-.1, .25, .42], fl: [.32, .075, .1], fr: [-.32, .075, -.1] }], [1, { h: [0, .85, 0], t: [.1, 0, 0], hl: [.1, 1.1, .3], hr2: [-.05, 1.1, .3], fl: [.2, .075, .1], fr: [-.2, .075, 0] }]]);

@@ -16,14 +16,14 @@ const BASES = [[0, 0], [19.4, -19.4], [0, -38.8], [-19.4, -19.4]]; // 홈, 1, 2,
 /* ── 투구 ── */
 const topSpeed = vel => 124 + vel * .345; // 50→141, 70→148, 90→155
 function makePitch(type, x, y, st, slow) { // st: {vel, brk, hand(1=우투)}
-  const p = PITCH[type], kmh = topSpeed(st.vel) * p.sp + gauss() * 1.1, f = .72 + (st.brk - 50) * .009;
+  const p = PITCH[type], kmh = topSpeed(st.vel) * p.sp + gauss() * 1.1, [bx, by] = moveOf(type, st);
   // 우투수: 공은 타자(포수) 시점 왼쪽(-x)에서 나온다
-  return { type, x, y, kmh, bx: p.bx * f * st.hand, by: p.by * f, rel: [-.42 * st.hand, 1.86, -16.9], T: 16.9 / (kmh / 3.6) * slow };
+  return { type, x, y, kmh, bx, by, wb: p.wb || 0, arc: p.arc || 0, ph: rand(6.28), rel: relOf(st), T: 16.9 / (kmh / 3.6) * slow };
 }
 function pitchPos(P, u, o) {
   const r = P.rel, g = .62 * (P.T * 1) * u * (1 - u);
-  o.x = r[0] + (P.x - P.bx - r[0]) * u + P.bx * u * u;
-  o.y = r[1] + (P.y - P.by - r[1]) * u + P.by * u * u + g * .5;
+  o.x = r[0] + (P.x - P.bx - r[0]) * u + P.bx * u * u + (P.wb ? Math.sin(u * 9 + P.ph) * P.wb * Math.sin(u * Math.PI) : 0);
+  o.y = r[1] + (P.y - P.by - r[1]) * u + P.by * u * u + g * .5 + (P.arc ? P.arc * 4 * u * (1 - u) : 0) + (P.wb ? Math.sin(u * 7 + P.ph * 2) * P.wb * .7 * Math.sin(u * Math.PI) : 0);
   o.z = r[2] * (1 - u); return o;
 }
 /* ── 타격 판정 ── */
@@ -172,7 +172,7 @@ function aiPitch(p, balls, strikes, slow, heat = 0) { // heat: 강타자 집중 
 }
 /* ── AI 타자의 스윙 결정 ── c:{balls,strikes,last(직전 투구),same(같은 구종 연속)} */
 function aiSwing(b, P, c, tr = {}) {
-  const o = outBy(P.x, P.y), brk = Math.hypot(P.bx, P.by), edge = clamp(Math.abs(P.x) / ZONE.w, 0, 1.2);
+  const o = outBy(P.x, P.y), brk = Math.hypot(P.bx, P.by) + (P.wb || 0) * 1.6, edge = clamp(Math.abs(P.x) / ZONE.w, 0, 1.2);
   let p = o === 0 ? .64 + c.strikes * .11 - (edge > .8 ? .1 : 0) : (.4 + brk * .3 + c.strikes * .1) * Math.exp(-o / .11) * (1 - (b.eye - 60) * .009);
   if (c.balls === 3 && c.strikes < 2) p *= .72; if (c.balls + c.strikes === 0) p *= .72;
   if (!chance(clamp(p, 0, .97))) return null;

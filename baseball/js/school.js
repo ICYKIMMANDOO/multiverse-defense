@@ -6,7 +6,7 @@ function hsHead() { // 고교 홈: 스카우트 평가와 예상 지명
 }
 function hsMain() {
   if (S.phase === 'draft') return `<button class="play" id="hdraft">드래프트 현장으로</button><p class="note">${S.hs.w}승 ${S.hs.l}패로 고교 생활을 마쳤어요.</p>`; const o = teamById(hsOpp(S));
-  return `<div class="match" style="--c:${o.c1};--k:${ink(o.c1)}"><div class="mt"><small>${HSN(S)}${S.hs.i > 2 ? ' · 지면 탈락' : ''}</small><b>${o.full}</b><span>${o.d}</span></div><p>관중석에 스카우트들이 와 있어요. 활약할수록 지명 순번이 올라가요.</p></div><button class="play" id="hgo">경기장으로</button><div class="row"><button id="hsim">이 경기 자동</button><button id="hall">드래프트까지 자동</button></div>`;
+  return `<div class="match" style="--c:${o.c1};--k:${ink(o.c1)}">${vsH(o, HSN(S), S.hs.i > 2 ? '지면 탈락' : '상대')}<p><b>${o.full}</b> ${o.d}</p><p>관중석에 스카우트들이 와 있어요. 활약할수록 지명 순번이 올라가요.</p></div><button class="play" id="hgo">경기장으로</button><div class="row"><button id="hsim">이 경기 자동</button><button id="hall">드래프트까지 자동</button></div>`;
 }
 function hsLeague() {
   const L = HSCHED[S.lg], H = S.hs, rr = seeded('pros' + S.id), k = projPick(S), P = [{ n: S.rival.name, d: '투타 모두 완성형, 최대어', k: 1 }]; [[3, '최고 구속이 눈에 띄는 투수'], [6, '어깨 좋은 유격수'], [9, '힘 있는 1루수'], [14, '제구가 안정된 투수'], [22, '발 빠른 중견수']].forEach(([q, d]) => P.push({ n: pname(rr, S.lg), d, k: q })); if (k) P.push({ n: S.name, d: `${teamById(S.team).full}`, k, me: 1 }); P.sort((a, b) => a.k - b.k || (b.me ? 1 : -1));

@@ -6,7 +6,7 @@ const DRILL = { // k: 조작 종류, n: 기회 수, g: 별 1·2·3개 기준
   field: { k: 'field', n: 5, g: [2, 3, 5], m: '타구를 아웃으로 만들어라', d: '타구 5개. 잡고 알맞은 루로 던지면 성공이에요.', u: '아웃' },
   long: { k: 'pit', n: 8, g: [3, 5, 7], m: '힘을 완벽하게 실어라', d: '공 8개. 표시를 초록 구간에 맞추면 성공이에요.', u: '완벽' },
   pen: { k: 'pit', n: 8, g: [2, 4, 6], m: '포수 미트를 맞혀라', d: '공 8개. 노란 미트 표시 안에 꽂으면 성공이에요.', u: '명중' },
-  spin: { k: 'pit', n: 8, g: [2, 4, 6], m: '변화구를 낮게 떨어뜨려라', d: '공 8개. 직구가 아닌 공으로 노란 표시를 맞혀야 성공이에요.', u: '명중' },
+  spin: { k: 'pit', n: 8, g: [2, 4, 6], m: '변화구를 낮게 떨어뜨려라', d: '공 8개. 빠른 공 계열이 아닌 공으로 노란 표시를 맞혀야 성공이에요.', u: '명중' },
   run: { k: 'pit', n: 10, g: [5, 7, 9], m: '지친 몸으로 스트라이크를 던져라', d: '공 10개. 체력이 떨어진 상태라 공이 흔들려요.', u: '스트라이크' },
 };
 const STAR_TOK = [1, 2, 3, 5];
@@ -17,14 +17,14 @@ class Drill extends Match {
     if (s.id === 'film') { const out = chance(.5); do { x = gauss() * .3; y = .8 + gauss() * .36; } while (out ? outBy(x, y) < .07 || outBy(x, y) > .4 : !inZone(x, y)); } return makePitch(t, x, y, a, slow);
   }
   async run() {
-    const s = this, M = DRILL[s.id], pit = M.k === 'pit'; s.derby = s.drill = true; s.top = M.k !== 'bat'; s.pitching = pit; s.hit = 0; s.n = M.n; s.pciP = { x: 0, y: .8 }; s.sel = s.id === 'spin' ? Math.max(0, s.me.ars.findIndex(a => a !== 'ff')) : 0;
-    Stage.clear(); Stage.setPark(s.my, null, 'day'); HUD.show(s); s.dressField(); s.dressBatter(); Snd.base = .015; Snd.crowd(.015); HUD.drill(s, M); await HUD.toast('훈련 시작', M.m, 1.3);
+    const s = this, M = DRILL[s.id], pit = M.k === 'pit'; s.derby = s.drill = true; s.top = M.k !== 'bat'; s.pitching = pit; s.hit = 0; s.n = M.n; s.pciP = { x: 0, y: .8 }; if (s.id === 'spin' && !s.me.ars.some(a => PITCH[a].g !== 'f')) s.me = { ...s.me, ars: [...s.me.ars.slice(0, ARS_MAX - 1), S.pk.find(a => PITCH[a].g !== 'f') || 'cu'] }; s.sel = s.id === 'spin' ? Math.max(0, s.me.ars.findIndex(a => PITCH[a].g !== 'f')) : 0;
+    Stage.clear(); Stage.setPark(s.my, null, 'day'); HUD.show(s); s.dressField(); s.idx[s.mySide] = s.slot; s.dressBatter(); Snd.base = .015; Snd.crowd(.015); HUD.drill(s, M); await HUD.toast('훈련 시작', M.m, 1.3);
     while (s.n > 0 && !s.quit) {
       let ok = false; s.balls = s.strikes = 0; HUD.drill(s, M);
       if (M.k === 'bat') { HUD.mode('bat', s); s.batCam(true); Stage.people.d1.root.visible = Stage.people.ump.root.visible = false; const r = await s.onePitch(s.me, s.ps[0], false); if (s.quit) return null; if (s.id === 'film') { ok = inZone(s.P.x, s.P.y) === (s.res.res !== 'take'); } else if (r && r.ball) ok = s.id === 'cage' ? r.real !== 'FO' && r.real !== 'GO' && r.real !== 'DP' && r.real !== 'E' : r.c.ev >= 150 || r.ball.dist >= 100; }
       else if (pit) {
         HUD.mode('pit', s); s.pitCam(true); for (const i of [3, 5]) if (Stage.people['d' + i]) Stage.people['d' + i].root.visible = false; s.en = s.id === 'run' ? 26 : 100; s.aimP = s.aimP || { x: 0, y: .75 }; const T = s.id === 'pen' ? { x: pick([-1, 1]) * rand(.08, .2), y: pick([.52, 1.02]) + rand(-.05, .05) } : s.id === 'spin' ? { x: rand(-.2, .2), y: rand(.42, .55) } : null; HUD.o.tgt = T && { ...T, r: .15 };
-        const r = await s.throwOne(s.hitter, s.me); HUD.o.tgt = null; if (s.quit || r === 'auto') return null; const P = s.last2; ok = s.id === 'run' ? inZone(P.x, P.y) : s.id === 'long' ? s.perf : Math.hypot(P.x - T.x, P.y - T.y) <= T0R && (s.id === 'pen' || P.type !== 'ff');
+        const r = await s.throwOne(s.hitter, s.me); HUD.o.tgt = null; if (s.quit || r === 'auto') return null; const P = s.last2; ok = s.id === 'run' ? inZone(P.x, P.y) : s.id === 'long' ? s.perf : Math.hypot(P.x - T.x, P.y - T.y) <= T0R && (s.id === 'pen' || PITCH[P.type].g !== 'f');
       } else { s.st = { outs: rand(2) | 0, bases: [chance(.5) ? s.opR.bats[1] : null, null, null] }; s.idx[0]++; const g = s.R.fd.good; let r = null; for (let i = 0; i < 4 && !r; i++) r = await s.fieldPA(); if (s.quit) return null; ok = s.R.fd.good > g; }
       s.n--; if (ok) s.hit++; HUD.drill(s, M); HUD.pop(ok ? '성공!' : '아쉬워요', `${s.hit} / ${M.n - s.n}`); ok ? Snd.ok() : Snd.no(); await wait(.45);
     }
