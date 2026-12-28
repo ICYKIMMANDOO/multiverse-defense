@@ -82,3 +82,8 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px;font-va
 @media(prefers-reduced-motion:reduce){.picks li,.pickc{animation:none}}
 .line.pl{display:flex}.line.pl div{flex:1 1 auto;padding-inline:8px;white-space:nowrap}.line.pl b{font-size:22px}
 @media(orientation:landscape) and (min-height:481px){#ctl:has(.catch){justify-content:flex-end;padding-right:16px}}
+
+/* 시작 토큰 */
+.tkh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:20px;background:var(--board);color:#fff;border-radius:10px;padding:10px 14px;margin-top:12px}.tkh b{display:block;font:400 32px/1 var(--disp);min-width:44px}.tkh div:first-child b{color:#ffe14d}.tkh small{font-size:13px;color:#c9dcd2}.tkh button{min-height:44px;padding:0 12px;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-weight:700}.tkh #trec{margin-left:auto}
+.tok>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.tok p{font-size:14px;color:var(--dim);line-height:1.35;margin-bottom:5px}.tok .ct{font-size:13px;color:var(--dim)}.pm{display:flex;align-items:center}.pm em{font:400 26px/1 var(--disp);width:42px;text-align:center}.pm button{width:46px;height:48px;border-radius:8px;background:var(--board);color:#fff;font:900 24px/1 "Noto Sans KR",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}.pm button:disabled{opacity:.3}
+@media(max-width:420px){.tkh{gap:12px}.tkh button{padding:0 9px;font-size:14px}.tok>div{gap:9px}}

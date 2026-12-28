@@ -51,13 +51,16 @@ function meAsPlayer(S) {
   for (const a of [...HIT, ...PIT]) o[a] = rate(S, a); if (!isBat(S)) Object.assign(o, { con: 30, pow: 30, eye: 30 }); return o;
 }
 /* ── 생성 ── */
-function newCareer(o) {
+function startRatings(o) { // 유형에서 나온 고3 시작 능력치
   const r = {}; for (const a of HIT) r[a] = 42; for (const a of PIT) r[a] = 42;
   if (o.role !== 'pit') Object.assign(r, o.archB && ARCH.bat.find(a => a.id === o.archB).r); if (o.archP) Object.assign(r, ARCH.pit.find(a => a.id === o.archP).r);
-  if (o.role === 'two') for (const a in r) r[a] -= 3; for (const a in r) r[a] -= 5;
+  if (o.role === 'two') for (const a in r) r[a] -= 3; for (const a in r) r[a] -= 5; return r;
+}
+function newCareer(o) {
+  const r = o.r ? { ...o.r } : startRatings(o);
   const S = {
     v: 1, id: Date.now().toString(36), lg: o.lg, name: o.name, num: o.num, bat: o.bat, thr: o.thr, skin: o.skin, role: o.role, pos: o.role === 'sp' || o.role === 'cl' ? 'P' : o.pos, arch: o.archB || o.archP,
-    team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], gp: 12, tp: 1, traits: [], gear: {},
+    team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], gp: 12 + (o.left || 0), tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
     cash: 0, pay: 0, yrs: 0, svc: 0, en: 100, trust: 40, fans: 10, form: 0, gauge: 0, phase: 'train',
     sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, cb: newBat(), cp: newPit(), hist: [], awards: [], news: [], stand: {}, best: 0, flags: {}, mil: o.lg === 'kbo' ? 0 : 2, topSeason: 0, topWk: 0, hs: { i: 0, pt: 0, w: 0, l: 0, b: newBat(), p: newPit(), out: false },
   };
@@ -67,8 +70,8 @@ function newCareer(o) {
   news(S, `최대어로 꼽히는 ${S.rival.name}`, '스카우트들이 입을 모아 1순위 후보로 꼽아요.'); return S;
 }
 /* ── 고교 시절과 드래프트 ── */
-const hsOpp = S => { const a = SCHOOLS[S.lg].filter(t => t.id !== S.team).sort((x, y) => x.str - y.str), i = S.hs.i; return a[[1, 0, 2, 2, 3, 4][i]].id; };
-const stock = S => clamp(16 + S.hs.pt + (ovr(S) - 45) * 2.4, 0, 100);
+const hsOpp = S => { const a = SCHOOLS[S.lg].filter(t => t.id !== S.team).sort((x, y) => x.str - y.str), i = S.hs.i, r = seeded('op' + S.id + i); return a[Math.round([.28, .07, .5, .7, .85, 1][i] * (a.length - 1)) - (r() < .5 ? 1 : 0)].id; };
+const stock = S => clamp(16 + S.hs.pt + (ovr(S) - (S.tok ? (S.role === 'two' ? 46 : 49) : 45)) * 2.4, 0, 100);
 function projPick(S, v = stock(S)) { // 스카우트 평가 → 전체 순번. 0이면 미지명
   const n = TEAMS[S.lg].length, R = DRAFT[S.lg].rounds; if (v < 9) return 0; return clamp(Math.ceil(Math.pow(clamp(1 - v / 88, 0, 1), 1.55) * n * R), 1, n * R);
 }
