@@ -52,7 +52,7 @@ function roster(id, year, lv, lg) {
 }
 const rng01 = p => seeded('h' + p.name + p.no)();
 function meAsPlayer(S) {
-  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, pr: prEff(S), fb: S.fb, fp: S.fp, slot: 'me' };
+  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, pr: prEff(S), fb: S.fb, fp: S.fp, lk: S.lk, slot: 'me' };
   const q = prAvg(S); o.vel = q.v; o.ctl = q.c; o.brk = q.m; for (const a of [...HIT, ...PIT]) o[a] = rate(S, a); if (!isBat(S)) Object.assign(o, { con: 30, pow: 30, eye: 30 }); return o;
 }
 /* ── 생성 ── */
@@ -65,7 +65,7 @@ function newCareer(o) {
   const r = { ...startRatings(o), ...o.r }, b0 = { v: r.v, c: r.c, m: r.m }; for (const a of PRA) delete r[a];
   const S = {
     v: 1, id: Date.now().toString(36), lg: o.lg, name: o.name, num: o.num, bat: o.bat, thr: o.thr, skin: o.skin, role: o.role, pos: o.role === 'sp' || o.role === 'cl' ? 'P' : o.pos, arch: o.archB || o.archP,
-    team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], fb: cleanForm(o.fb, BATF, FB0), fp: cleanForm(o.fp, PITF, FP0), fl: 1, gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
+    team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], fb: cleanForm(o.fb, BATF, FB0), fp: cleanForm(o.fp, PITF, FP0), lk: cleanForm(o.lk, LOOK, LK0), fl: 1, gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
     cash: 0, pay: 0, yrs: 0, svc: 0, en: 100, trust: 40, fans: 10, form: 0, gauge: 0, phase: 'train',
     sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, cb: newBat(), cp: newPit(), hist: [], awards: [], news: [], stand: {}, best: 0, flags: {}, mil: o.lg === 'kbo' ? 0 : 2, topSeason: 0, topWk: 0, hs: { i: 0, pt: 0, w: 0, l: 0, b: newBat(), p: newPit(), out: false },
   };
@@ -236,7 +236,7 @@ function migratePit(S) { // 예전 구속·제구·변화 → 구종마다의 �
 function upgrade(S) {
   if (!S) return S; const ok = c => c && Object.hasOwn(GEAR, c.s) && [0, 1, 2, 3].includes(c.r) && [0, 1, 2, 3].includes(c.b);
   if (!S.eq) { S.eq = {}; for (const k in S.gear || {}) if (GEAR[k] && S.gear[k] > 0) S.eq[k] = { s: k, r: Math.min(3, S.gear[k] | 0), b: 0 }; S.inv = []; S.coin = 200; }
-  migratePit(S); S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); S.fl ??= Object.keys(FB0).some(k => S.fb[k] !== FB0[k]) || Object.keys(FP0).some(k => S.fp[k] !== FP0[k]) ? 1 : 0; const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]); const lo = S.r.v0 || { v: 40, c: 40, m: 40 }; delete S.r.v0; S.pr = cleanPr(S.pr, S.pk, lo);
+  migratePit(S); S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); S.lk = cleanForm(S.lk, LOOK, LK0); S.fl ??= Object.keys(FB0).some(k => S.fb[k] !== FB0[k]) || Object.keys(FP0).some(k => S.fp[k] !== FP0[k]) ? 1 : 0; const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]); const lo = S.r.v0 || { v: 40, c: 40, m: 40 }; delete S.r.v0; S.pr = cleanPr(S.pr, S.pk, lo);
   S.inv = (Array.isArray(S.inv) ? S.inv : []).filter(ok); for (const k in S.eq) if (!ok(S.eq[k]) || S.eq[k].s !== k) delete S.eq[k]; if (!(S.coin >= 0) || !isFinite(S.coin)) S.coin = 0; return cleanX(S);
 }
 const slots = () => { const a = store.get(KEY) || []; return Array.from({ length: SLOTS }, (_, i) => upgrade(a[i] || null)); }, saveSlot = (i, S) => { const a = slots(); a[i] = S; return store.set(KEY, a); };
