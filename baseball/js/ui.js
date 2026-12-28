@@ -1,6 +1,6 @@
 // 풀카운트 — 메뉴와 커리어 화면
 let S = null, slot = 0, tab = 'home', busy = false;
-const ui = () => $('ui'), team = () => teamById(S.team), wide = () => innerWidth >= 900 || (innerWidth > innerHeight && innerHeight <= 480);
+const ui = () => $('ui'), team = () => teamById(S.team), wide = () => innerWidth >= 900 || innerWidth >= innerHeight;
 const save = () => S && saveSlot(slot, S);
 const IC = { home: 'M3 11 12 4l9 7v9h-6v-6H9v6H3z', grow: 'M4 20V13h4v7zm6 0V8h4v12zm6 0V3h4v17z', league: 'M6 3h12v3h3c0 5-2 7-5 7-1 2-2 2-3 3v3h4v2H7v-2h4v-3c-1-1-2-1-3-3-3 0-5-2-5-7h3zM6 8H5c0 2 1 3 2 3zm12 0-1 3c1 0 2-1 2-3z', career: 'M5 3h11l3 3v15H5zm3 6h8V7H8zm0 4h8v-2H8zm0 4h5v-2H8z', shop: 'M4 8h16l-1 13H5zm4 0a4 4 0 0 1 8 0h-2a2 2 0 0 0-4 0z', form: 'M13 2a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM4 4l2-1 5 6 4 1 3 5-2 1-3-3-1 3 3 3v4h-2v-3l-4-3-2 5H4l3-9z' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
@@ -16,7 +16,7 @@ function showcase(o, t, tod, title) { // 홈플레이트에 선 내 선수
   theme(t); Stage.clear(); Stage.setPark(t, null, tod); const pit = o.role === 'sp' || o.role === 'cl'; const p = Stage.put('me', Stage.kit(t, true, { name: o.name || '', no: o.num ?? 7, skin: o.skin || .1 }, { helmet: !pit, bat: !pit, glove: pit, numC: t.c1 }), 0, pit ? -17.6 : 0, 0); p.root.position.y = pit ? .25 : 0; p.idle = pit ? (t => ({ ...POSE.proud(t), hl: [.1, 1.12, .3], hr2: [-.05, 1.12, .28], g: null })) : POSE.proud; if (o.back) p.root.rotation.y = 0;
   Stage.trailOn = false; Stage.boardMsg(title || o.name || '풀카운트', t.full); bg(pit, true); Snd.base = .025; Snd.crowd(.025);
 }
-function bg(pit, snap) { const z = pit ? -17.6 : 0, w = wide(), po = !w; const big = ui().dataset.big; Stage.insetX = w ? (big ? -innerWidth * .42 : Math.min(620, innerWidth * .46)) : 0; Stage.inset = po ? innerHeight * (big ? .22 : .56) : 0; bgPos(z, snap); }
+function bg(pit, snap) { const z = pit ? -17.6 : 0, w = wide(), po = !w; const big = ui().dataset.big; Stage.insetX = w ? (big ? -innerWidth * .42 : Math.min(620, innerWidth * .46)) : 0; const P = po && !big && $('ui').className.startsWith('panel') && $('ui').getBoundingClientRect().top; Stage.inset = po ? P ? innerHeight - P - Math.max(20, innerHeight * .37 - P) : innerHeight * (big ? .22 : .56) : 0; bgPos(z, snap); }
 function bgPos(z, snap) { const a = .32 + Math.sin(bgSpin * .5) * .16, po = !wide(), d = po ? 6.8 : 4.4; Stage.view([Math.sin(a) * d, 1.05, z + Math.cos(a) * d], [0, po ? 1.05 : 1.12, z], po ? 46 : 32, snap); Stage.k = 1.2; }
 Loop.fns.add((_, dt) => { if (HUD.m || !Stage.people.me) return; bgSpin += dt * .4; bgPos(Stage.people.me.root.position.z, false); });
 
@@ -93,7 +93,7 @@ const bind = {
   },
   grow() {
     on('[data-up]', b => { const a = b.dataset.up, c = tokCost(S, a); if (S.gp < c * 10 || S.r[a] >= 99) return Snd.no(); S.gp -= c * 10; gain(S, a, Math.max(0, xpNeed(S, a) - (S.xp[a] || 0)) + .001); Snd.up(); save(); hub(); });
-    on('[data-tt]', async b => { const k = b.dataset.tt, t = TRAITS[k]; if (S.traits.includes(k)) return; if (S.tp < t.c) { Snd.no(); return msg(t.n, `<p>${t.d}</p><p>특성 포인트 ${t.c}점이 필요해요. 지금 ${S.tp}점이 있어요. 종합 능력치가 3 오를 때마다 1점을 얻어요.</p>`); } if (await HUD.ask(t.n, `${t.d}. 특성 포인트 ${t.c}점을 써요.`, ['배우기', '나중에']) === 0) { S.tp -= t.c; S.traits.push(k); Snd.fanfare(); save(); hub(); } });
+    on('[data-gt]', b => { gtab = b.dataset.gt; Snd.tap(); hub(); document.querySelector('.body').scrollTop = 0; }); on('[data-tt]', async b => { const k = b.dataset.tt, t = TRAITS[k]; if (S.traits.includes(k)) return; if (S.tp < t.c) { Snd.no(); return msg(t.n, `<p>${t.d}</p><p>특성 포인트 ${t.c}점이 필요해요. 지금 ${S.tp}점이 있어요. 종합 능력치가 3 오를 때마다 1점을 얻어요.</p>`); } if (await HUD.ask(t.n, `${t.d}. 특성 포인트 ${t.c}점을 써요.`, ['배우기', '나중에']) === 0) { S.tp -= t.c; S.traits.push(k); Snd.fanfare(); save(); hub(); } });
     if (isPit(S)) bindPitch();
   },
   league() { on('[data-lt]', b => { ltab = b.dataset.lt; Snd.tap(); hub(); }); },
@@ -101,10 +101,13 @@ const bind = {
 };
 const tokN = () => Math.floor(S.gp / 10);
 const pitchCost = () => Math.min(120, 30 + (S.pk.length - 1) * 10);
-function growTab() {
+let gtab = '';
+function growTab() { // 성장: 한 화면에 한 가지씩
   const at = l => `<div class="attrs">${l.map(a => { const need = xpNeed(S, a), x = S.xp[a] || 0, g = gearBonus(S, a), v = rate(S, a), left = tokCost(S, a); return `<div><span class="gr g${grade(v)}">${grade(v)}</span><div><b>${ATTR[a][0]} <em>${v}</em>${g ? `<small>장비 +${g}</small>` : ''}</b><p>${ATTR[a][1]}</p>${bar(x / need * 100, 'r')}</div><button data-up="${a}" ${S.gp < left * 10 || S.r[a] >= 99 ? 'disabled' : ''}>${S.r[a] >= 99 ? '최대' : '+1'}<small>${S.r[a] >= 99 ? '' : `토큰 ${left}개`}</small></button></div>`; }).join('')}</div>`;
+  const T = [...(isBat(S) ? [['bat', '타격']] : []), ...(isPit(S) ? [['pit', '투구'], ['ptc', '구종']] : []), ['tr', '특성']]; if (!T.some(t => t[0] === gtab)) gtab = T[0][0];
   const tr = Object.entries(TRAITS).filter(([, t]) => t.k === 'all' || (t.k === 'bat' ? isBat(S) : isPit(S)));
-  return `<div class="pts"><div><b>${tokN()}</b><small>토큰</small></div><div><b>${S.tp}</b><small>특성 포인트</small></div></div>${isBat(S) ? '<h2>타격과 수비</h2>' + radar(S, HIT) + at(HIT) : ''}${isPit(S) ? '<h2>투구</h2>' + radar(S, PIT) + at(PIT) + pitchTab() : ''}<h2>특성</h2><div class="traits">${tr.map(([k, t]) => `<button data-tt="${k}" class="${S.traits.includes(k) ? 'on' : S.tp >= t.c ? 'can' : ''}"><b>${t.n}</b><span>${t.d}</span><small>${S.traits.includes(k) ? '보유' : t.c + '점'}</small></button>`).join('')}</div>`;
+  const page = { bat: () => at(HIT) + radar(S, HIT), pit: () => at(PIT) + radar(S, PIT), ptc: () => pitchTab(), tr: () => `<p class="note">종합이 오르면 특성 포인트를 받아요. 지금 <b>${S.tp}점</b> 있어요.</p><div class="traits">${tr.map(([k, t]) => `<button data-tt="${k}" class="${S.traits.includes(k) ? 'on' : S.tp >= t.c ? 'can' : ''}"><b>${t.n}</b><span>${t.d}</span><small>${S.traits.includes(k) ? '보유' : t.c + '점'}</small></button>`).join('')}</div>` };
+  return `<div class="seg stick">${T.map(([k, n]) => `<button data-gt="${k}" class="${gtab === k ? 'on' : ''}">${n}${k === 'tr' && S.tp ? ` ${S.tp}` : ''}</button>`).join('')}</div>${page[gtab]()}`;
 }
 let ltab = 'rank';
 function leagueTab() {

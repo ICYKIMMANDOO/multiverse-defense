@@ -144,4 +144,49 @@ nav{grid-template-columns:repeat(6,1fr);background:var(--board);border-top:1px s
 /* 저장 칸 5개 */
 .slot small{word-break:keep-all}
 @media(max-width:899px) and (orientation:portrait){.slots{grid-template-columns:1fr 1fr;gap:8px}.slot:not(.new){grid-column:1/-1}.slot.new{min-height:62px;padding:8px 14px;flex-direction:column;align-items:flex-start;justify-content:center}}
-@media(max-width:899px) and (orientation:landscape){.title h1{font-size:34px}.title header p{display:none}.slots{gap:8px}.slot{min-height:60px}.slot .open small:last-child{display:none}.title p.note{display:none}}
+@media(max-height:480px) and (orientation:landscape){.title h1{font-size:34px}.title header p{display:none}.slots{gap:8px}.slot{min-height:60px}.slot .open small:last-child{display:none}.title p.note{display:none}}
+
+/* ── 화면 크기별 배치 ── */
+.seg.stick{position:sticky;top:0;z-index:3;margin-bottom:8px;box-shadow:0 0 0 6px var(--paper)}.attrs+.radar{margin-top:18px}
+#tip{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw;background:rgba(8,21,16,.82);border-radius:18px;padding:5px 15px;text-shadow:none}#tip:empty{display:none}
+#hud:is([data-m=play],[data-m=field],[data-m=run],[data-m=steal]) #b-auto{display:none}
+#call{padding:0 12px;word-break:keep-all}#call.big b{font-size:clamp(50px,min(15vw,25vh),170px)}
+/* 세로 화면 */
+@media(orientation:portrait){
+#bug{left:8px;right:8px;top:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+#bug .tm{grid-column:auto;grid-row:1;min-width:0;padding:1px 9px;gap:6px;height:40px}#bug .tm b{font-size:15px;white-space:nowrap;overflow:hidden}#bug .tm.on{box-shadow:inset 0 4px #ffd257}#bug .tm strong{font-size:27px}
+#bug .inn{grid-column:3;grid-row:1;padding:0 9px;white-space:nowrap;font-size:14px;line-height:1.25}#bug .inn:has(svg){flex-direction:row;gap:5px}#bug svg{width:40px}.cnt{grid-column:1/4;justify-content:center;gap:26px;padding:2px 12px}
+#hudbtns{top:82px;right:8px;gap:6px}#hudbtns button{padding:0 13px}
+#info{left:8px;right:auto;top:82px;width:calc(100% - 154px)}.mu{margin:0;text-align:left;font-size:13px;padding:6px 11px;line-height:1.4}.mu b{font-size:16px}.pi{margin-top:6px;padding:6px 11px;width:fit-content;min-width:164px}.pi strong{font-size:26px}#info:has(.pi.on) .mu{display:none}.pi.on{margin-top:0}
+#call{top:max(26%,186px)}#stat{bottom:120px;left:8px;right:8px}#hud:has(#stat.on) #tip{bottom:204px}
+.pt{gap:5px}.ars{grid-template-columns:repeat(6,1fr)}.ars button{grid-column:span 2;min-height:48px}.n2 button,.n4 button,.n5 button:nth-child(n+4){grid-column:span 3}.en{height:16px}.en em{line-height:16px}
+#ctl{bottom:max(10px,env(safe-area-inset-bottom))}
+}
+/* 세로 휴대폰, 세로 태블릿의 메뉴 */
+@media(max-width:899px) and (orientation:portrait){
+.panel{top:27vh;top:27dvh}.panel:has(.fms){top:34vh;top:34dvh}.plate{padding:8px 6px 10px 16px}.plate .no{font-size:38px}.who b{font-size:20px;line-height:1.15}.who span{line-height:1.3;display:block}.ov{padding:5px 11px 3px}.ov b{font-size:23px}nav button{min-height:56px}
+.radar{width:min(270px,100%)}.body h2{margin:22px 0 10px}
+}
+@media(max-width:899px) and (max-height:720px) and (orientation:portrait){.panel{top:104px}.panel:has(.fms),.make:has(.fms){top:30vh;top:30dvh}.body{padding-top:12px}.body h1{font-size:28px;margin:2px 0 5px}.prog{margin-bottom:9px}.proj{padding:11px 14px;gap:3px;margin-top:10px}.match{margin-top:12px}.vsm div{padding:11px 8px 9px}.match p{padding:9px 14px}.play{min-height:62px}.trains button{min-height:112px;padding:11px 12px}.foot{padding:8px 16px 10px}}
+/* 태블릿 세로: 글자와 버튼을 키운다 */
+@media(min-width:600px) and (max-width:899px) and (orientation:portrait){.body{padding-inline:28px}nav button{font-size:15px;min-height:66px}nav svg{width:27px;height:27px}.trains span,.trains small,.attrs p,.tok p,.fms span,.traits span{font-size:16px}.trains b,.attrs b{font-size:19px}.who span{font-size:16px}.sheet{width:560px}#bug .tm b{font-size:18px}.mu{font-size:15px}.mu b{font-size:19px}#tip{font-size:18px;border-radius:22px}.ars b{font-size:17px}.ars small{font-size:15px}.ars button{min-height:60px}.sw b{font-size:28px}.sw small{font-size:15px}}
+@media(orientation:portrait) and (max-width:899px){#hud:has(.pt) #tip,#hud:has(.n4,.n5,.n6) #tip{bottom:204px}}
+@media(min-width:600px) and (orientation:portrait){#hud:has(.pt) #tip,#hud:has(.n4,.n5,.n6) #tip{bottom:236px}}
+/* 가로 휴대폰: 메뉴를 옆으로 세워 내용을 길게 보인다 */
+@media(max-height:480px) and (orientation:landscape){
+.panel{top:0;left:auto;border-radius:0;width:66vw}.panel.hub{display:grid;grid-template:"n p" auto "n b" minmax(0,1fr)/66px minmax(0,1fr)}.hub .plate{grid-area:p}.hub .body{grid-area:b}
+.hub nav{grid-area:n;display:flex;flex-direction:column;border:0;border-right:1px solid var(--line)}nav button{flex:1;min-height:44px;font-size:13px;line-height:1.2}nav svg{width:20px;height:20px}nav .on{box-shadow:inset 3px 0 var(--gold)}nav i{top:5px}
+.plate{padding:4px 4px 7px 14px;gap:12px}.plate .no{font-size:32px}.who{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}.who b{font-size:20px}.ov{display:flex;align-items:center;gap:6px;padding:3px 10px}.ov b{font-size:21px}
+.body{padding:12px 16px 20px}.body h1{font-size:25px;margin:0 0 4px}.body h2{margin:18px 0 9px}.prog{margin-bottom:8px}.foot{padding:7px 14px 8px}.foot button{min-height:44px}.proj{padding:10px 14px;margin-top:10px;gap:3px}.vsm div{padding:9px 8px 7px}.match{margin-top:10px}.match p{padding:7px 14px}.play{min-height:54px;font-size:25px}.trains button{min-height:104px;padding:11px 12px}.radar{width:240px}
+.sheet{padding:16px 20px;width:min(560px,100%)}.sheet h2{font-size:25px;margin:2px 0 5px}.row{margin-top:10px}.row button,.col button{min-height:46px}.vs{margin:-16px -20px 10px}.vs div{padding:12px 10px 9px}.tut{padding:7px 14px;margin-top:8px}.tut li{padding-block:1px}.sheet .col:not(.of){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.bigs{margin:8px 0}.bigs b{font-size:36px}
+.sheet:has(.pus){width:min(740px,100%)}.pus{grid-template-columns:repeat(3,1fr);margin-top:10px}.pus>div{grid-template-columns:1fr;gap:8px;padding:9px 11px 10px}.pus button{min-height:46px}.pus button small{display:inline;margin-left:6px}.sheet .note{margin:7px 0}.sheet:has(.pus) .pv.big{width:84px;height:84px}
+#bug .tm{padding:0 11px}#bug .tm strong{font-size:23px}#bug{left:10px;top:8px}.cnt{padding:2px 12px}#hudbtns{top:8px}#info{top:58px}.mu{font-size:13px;padding:6px 11px;line-height:1.4}#hud:has(.lock) .mu{visibility:hidden}
+#tip{top:8px;bottom:auto!important;padding:4px 14px;max-width:46vw}#stat{bottom:14px;padding:7px 15px}#stat b{font-size:26px}
+.sw{padding:0 12px}.sw .s-con{order:1}.sw .s-bunt{order:2}.sw .s-tap{order:3;margin-left:auto}.sw .s-pow{order:4}.sw button{width:92px}
+}
+/* 작은 휴대폰 */
+@media(max-width:374px){.mu{font-size:13px}#hudbtns button{padding:0 11px;font-size:14px}#info{width:calc(100% - 136px)}.body{padding-inline:13px}nav button{font-size:13px;letter-spacing:-.04em}}
+/* 중요한 버튼은 스크롤해도 늘 아래에 보인다 */
+@media(max-width:899px),(max-height:480px){.play{position:sticky;bottom:0;z-index:2}.body:has(.play){padding-bottom:14px}.sheet>.row:last-child{position:sticky;bottom:-20px;z-index:2;background:var(--paper);padding:10px 0 20px;margin-bottom:-20px}}
+@media(max-height:480px) and (orientation:landscape){.sheet>.row:last-child{bottom:-16px;padding:8px 0 14px;margin:2px 0 -16px}.sheet .lrn p:not(.when){display:inline-block;margin:0 14px 0 0}.sheet:has(.pus) .lrn h2{margin:0}.sheet:has(.pus) .pv.big{width:70px;height:70px}.sheet .note{margin:5px 0 0}}
+@media(max-height:480px) and (orientation:landscape){.sheet>.col:last-child:not(.of){position:sticky;bottom:-16px;z-index:2;background:var(--paper);padding:8px 0 14px;margin:2px 0 -16px;gap:8px}.sheet .mis{margin:6px 0}.sheet .mis>div{padding:5px 2px}}

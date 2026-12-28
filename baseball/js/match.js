@@ -171,7 +171,7 @@ class Match {
   }
 
   /* ── 투구 ── */
-  pitCam(snap) { Stage.inset = HUD.inset(); Stage.view([-1.6, 7.4, -62], [0, .86, 0], Stage.fitF(1.25, 62, innerHeight < 480 ? 3.7 : 4.5), snap); }
+  pitCam(snap) { Stage.inset = HUD.inset(); Stage.view([-1.6, 7.4, -62], [0, .86, 0], Stage.fitF(1.25, 62, innerHeight < 480 ? 3.3 : 4.5), snap); }
   async pitPA() {
     const s = this, b = s.hitter, me = s.me; HUD.mode('pit', s); s.pitCam(true); HUD.matchup(s); Stage.people.d1.root.visible = Stage.people.ump.root.visible = true; for (const i of [3, 5]) if (Stage.people['d' + i]) Stage.people['d' + i].root.visible = false; let res = null; s.last2 = null; s.same = 0; s.aimP = s.aimP || { x: 0, y: .6 }; await wait(.35);
     while (!res) { Stage.boardMsg(`${s.balls} - ${s.strikes}`, `투수 ${me.name}`, `${s.R.pit.k}탈삼진 · 투구 ${s.R.pit.np}`); const r = await s.throwOne(b, me); if (s.quit || r === 'auto') return r || {}; HUD.bug(s); if (r) res = r; else if (s.strikes >= 3) { res = { code: 'K' }; Snd.cheer(.7); Stage.boardMsg('삼진!', me.name, `오늘 ${s.R.pit.k + 1}개째`); await HUD.call('삼진!', s.lastLook ? '꼼짝 못 했어요' : '헛스윙 삼진', 'good', 1); } else if (s.balls >= 4) { res = { code: 'BB' }; await HUD.call('볼넷', '', 'bad', .8); } }

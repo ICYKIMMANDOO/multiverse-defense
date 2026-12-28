@@ -70,7 +70,7 @@ Object.assign(Match.prototype, {
     const pt = Stage.people.d0, bt = Stage.people.b; if (pt) pt.play(pitchClip(pt.fp), 1.4, { next: POSE.ready }); await wait(.98); let t = 0; await s.loop(dt => { t += dt; const u = Math.min(1, t / .5); Stage.setBall(V3(-.4 * (1 - u), lerp(1.95, .9, u), -16.9 * (1 - u))); if (t > .36 && !bt.sw) { bt.sw = 1; bt.play(swingClip(.9, 0, bt.fb), .55, { blend: .07 }); bt.anim.t = .09; } if (u >= 1) return 1; }); Snd.bat(.6); return s.fieldBall(m.b, k, m.p);
   },
   safeSpot(x, y, w, h) { // 점수판, 작은 지도, 버튼에 가리지 않는 화면 자리인지
-    const m = Math.min(150, w * .36), po = w / h < .8; if (x < w * .06 || x > w * .94 || y < 104 || y > h - (po ? 150 : 34)) return false; if (x > w - m - 26 && y < 80 + m * .92) return false; return po || !(x > w - 250 && y > h - 124);
+    const po = h > w, m = Math.min(150, w * (po ? .34 : .36)); if (x < w * .06 || x > w * .94 || y < 104 || y > h - (po ? 150 : 34)) return false; if (po ? x < m + 24 && y < 98 + m * .92 : x > w - m - 26 && y < 80 + m * .92) return false; return po || !(x > w - 250 && y > h - 124);
   },
   fieldCam(k, snap, land) { // 내 야수와 낙구 지점이 둘 다 보일 때까지 물러나고 올라간다
     const s = this, p = Stage.people['d' + k].root.position, off = k === 1 ? 18 : 0, po = Stage.cam.aspect < .8, b = Stage.ball.position, q = land || p, park = (s.home ? s.my : s.opp).park, rp = Math.hypot(p.x, p.z + off), rq = Math.hypot(q.x, q.z + off), far = rq > rp ? q : p, mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, tz = k === 1 ? -18 : 0, w = land ? .1 : .5, vis = !land && Stage.ball.visible, ax = land ? mx : p.x, az = land ? lerp(mz, far.z, .6) : p.z, l = Math.max(1, Math.hypot(ax, az + off)), C = this.tc = this.tc || new THREE.PerspectiveCamera(); let P, L, f = po ? 66 : 52;
