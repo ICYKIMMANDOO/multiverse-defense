@@ -43,6 +43,17 @@ function formH(o) {
   const K = formKinds(o.role); if (!K.includes(fkind)) fkind = K[0]; const T = fkind === 'bat' ? BATF : PITF, f = fkind === 'bat' ? o.fb : o.fp;
   return `${K.length > 1 ? `<div class="seg">${[['bat', '타격폼'], ['pit', '투구폼']].map(([k, n]) => `<button data-fkd="${k}" class="${fkind === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}<div class="row fr"><button data-frd="1">무작위로 섞기</button><button data-frd="0">기본으로</button></div>${Object.entries(T).map(([k, g]) => `<h3>${g.n}</h3><div class="fms">${Object.entries(g.o).map(([v, [n, d]]) => `<button data-fk="${k}" data-fv="${v}" class="${f[k] === v ? 'on' : ''}" aria-pressed="${f[k] === v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>`).join('')}<p class="note">${fkind === 'bat' ? '타격폼은 보이는 모습만 바꿔요. 성적에는 영향이 없으니 마음에 드는 폼을 고르세요.' : '팔 각도에 따라 공이 나오는 곳과 휘는 정도가 조금 달라져요. 나머지는 모습만 바꿔요.'}</p>`;
 }
+// 폼은 한 번 정하면 끝. 고른 적 없는 옛 기록은 fdraft에서 고르다가 확정할 때 한 번만 S에 옮긴다
+let fdraft = null; const formSrc = () => S.fl ? S : (fdraft && fdraft.of === S ? fdraft : fdraft = { of: S, role: S.role, bat: S.bat, thr: S.thr, name: S.name, num: S.num, skin: S.skin, fb: { ...S.fb }, fp: { ...S.fp } });
+function formTab() {
+  if (!S.fl) return `<h2 class="t0">나만의 폼</h2><p>딱 한 번만 정할 수 있어요. 충분히 살펴보고 확정하세요.</p>${formH(formSrc())}<button class="play" id="flock">이 폼으로 확정하기</button>`;
+  const K = formKinds(S.role); if (!K.includes(fkind)) fkind = K[0]; const T = fkind === 'bat' ? BATF : PITF, f = fkind === 'bat' ? S.fb : S.fp;
+  return `<h2 class="t0">나만의 폼</h2>${K.length > 1 ? `<div class="seg">${[['bat', '타격폼'], ['pit', '투구폼']].map(([k, n]) => `<button data-fkd="${k}" class="${fkind === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}<p>선수 생활 내내 함께하는 폼이에요. 한 번 정한 폼은 바꿀 수 없어요.</p><div class="fms fix">${Object.entries(T).map(([k, g]) => `<div><i>${g.n}</i><b>${g.o[f[k]][0]}</b><span>${g.o[f[k]][1]}</span></div>`).join('')}</div>`;
+}
+const formAsk = o => HUD.ask('이 폼으로 정할까요?', `${formKinds(o.role).map(k => k === 'bat' ? '타격폼' : '투구폼').join('과 ')}은 한 번 정하면 은퇴할 때까지 바꿀 수 없어요.`, ['이 폼으로 정하기', '더 살펴보기']).then(r => r === 0);
+function bindFormTab() {
+  bindForm(formSrc(), team, () => hub()); on('#flock', async () => { const d = formSrc(); if (!await formAsk(d) || S.fl) return; S.fb = { ...d.fb }; S.fp = { ...d.fp }; S.fl = 1; fdraft = null; save(); Snd.ok(); hub(); });
+}
 function bindForm(o, t, redraw) {
   const T = () => fkind === 'bat' ? BATF : PITF, key = () => fkind === 'bat' ? 'fb' : 'fp', done = () => { Snd.tap(); redraw(); formPreview(o, t(), fkind); };
   on('[data-fk]', b => { o[key()] = { ...o[key()], [b.dataset.fk]: b.dataset.fv }; done(); }); on('[data-fkd]', b => { fkind = b.dataset.fkd; done(); formCam(); });

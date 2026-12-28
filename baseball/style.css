@@ -193,3 +193,5 @@ nav{grid-template-columns:repeat(6,1fr);background:var(--board);border-top:1px s
 /* 폼 화면 시점 버튼 */
 .cams{position:fixed;left:0;z-index:2;display:grid;justify-items:center;gap:4px;pointer-events:none}.cams span{font-size:13px;font-weight:700;color:#fff;background:rgba(8,21,16,.6);border-radius:12px;padding:1px 10px}.cams div{display:flex;gap:5px;pointer-events:auto}.cams button{min-width:46px;height:44px;padding:0 6px;border-radius:12px;background:rgba(8,21,16,.86);color:#fff;font-weight:900;font-size:16px}.cams button:active{background:var(--gold);color:#231a00}.cams [data-cz]{color:var(--gold)}
 @media(max-height:480px) and (orientation:landscape){.cams div{gap:2px;width:100%;max-width:330px;padding:0 2px}.cams button{min-width:0;flex:1;padding:0}}
+.fms.fix>div{background:var(--card);border-radius:12px;padding:11px 13px}.fms.fix i{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--gold)}
+.seg+p{margin:12px 0}
