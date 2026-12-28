@@ -17,13 +17,37 @@ const purse = () => `<div class="purse"><button data-go="grow" aria-label="토�
 /* 폼 고르기: 선수 만들기와 허브가 함께 쓴다 */
 let fkind = 'bat';
 const formKinds = role => role === 'bat' ? ['bat'] : role === 'two' ? ['bat', 'pit'] : ['pit'];
+/* 폼 화면 시점: 전신이 다 들어오는 거리가 1배. 밀어서 돌리고, 두 손가락이나 버튼으로 확대한다 */
+const VC = { y: 0, p: .08, z: 1, ty: 0, tp: .08, tz: 1, r: null, kind: '' };
+const vcFront = () => fkind === 'bat' ? .3 : Stage.people.me ? Stage.people.me.root.rotation.y : .75;
+const vcSet = (y, p, z) => { VC.ty = y; VC.tp = clamp(p, -.04, 1.35); VC.tz = clamp(z, 1, 3); };
+const formOn = () => !HUD.m && Stage.people.me && Stage.people.me.prev && document.querySelector('.cams');
+const camsH = () => `<div class="cams"><span>밀어서 돌리기</span><div>${[['f', '앞'], ['s', '옆'], ['b', '뒤'], ['u', '위']].map(([k, n]) => `<button data-cv="${k}">${n}</button>`).join('')}<button data-cz="-1" aria-label="축소">－</button><button data-cz="1" aria-label="확대">＋</button></div></div>`;
+function formCam() { // 패널에 가리지 않는 자리를 재서 그 가운데에 선수를 세운다
+  const c = document.querySelector('.cams'), b = $('ui').getBoundingClientRect(), w = innerWidth, h = innerHeight, side = b.left > 60; if (!c) return; const x1 = side ? b.left : w, y1 = side ? h : b.top, bh = c.offsetHeight + 10; c.style.width = x1 + 'px'; c.style.top = y1 - bh + 'px';
+  const y0 = side && document.querySelector('.purse') ? 60 : 10; VC.r = { w: x1, h: y1 - bh - y0 }; Stage.insetX = w - x1; Stage.inset = h - (y0 + y1 - bh);
+  if (VC.kind !== fkind) { VC.kind = fkind; vcSet(vcFront(), .08, 1); VC.y = VC.ty; VC.p = VC.tp; VC.z = VC.tz; }
+}
+function formView(dt) {
+  const e = 1 - Math.exp(-dt * 11), P = Stage.people.me.root, pit = fkind === 'pit', q = pit ? .55 : 0, R = { x: P.position.x + Math.sin(P.rotation.y) * q, y: P.position.y, z: P.position.z + Math.cos(P.rotation.y) * q }; VC.y += (VC.ty - VC.y) * e; VC.p += (VC.tp - VC.p) * e; VC.z += (VC.tz - VC.z) * e;
+  const m = Math.min(VC.r.h / (pit ? 2.75 : 2.6), VC.r.w / (pit ? 2.6 : 2.3)), d = innerHeight / (.728 * m) / VC.z, y = R.y + (pit ? .92 : 1.12); Stage.view([R.x + Math.sin(VC.y) * Math.cos(VC.p) * d, Math.max(.3, y + Math.sin(VC.p) * d), R.z + Math.cos(VC.y) * Math.cos(VC.p) * d], [R.x, y, R.z], 40, true);
+}
+function initFormCam(cv) {
+  const P = new Map(), gap = () => { const [a, b] = [...P.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  cv.addEventListener('pointerdown', e => { if (formOn()) P.set(e.pointerId, [e.clientX, e.clientY]); });
+  addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q) return; if (!formOn()) return P.clear(); const g = P.size === 2 ? gap() : 0, dx = e.clientX - q[0], dy = e.clientY - q[1]; q[0] = e.clientX; q[1] = e.clientY; if (P.size === 2) vcSet(VC.ty, VC.tp, VC.tz * gap() / Math.max(20, g)); else if (P.size === 1) vcSet(VC.ty - dx * .011, VC.tp + dy * .008, VC.tz); });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => P.delete(e.pointerId));
+  cv.addEventListener('wheel', e => { if (!formOn()) return; e.preventDefault(); vcSet(VC.ty, VC.tp, VC.tz * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+}
 function formH(o) {
   const K = formKinds(o.role); if (!K.includes(fkind)) fkind = K[0]; const T = fkind === 'bat' ? BATF : PITF, f = fkind === 'bat' ? o.fb : o.fp;
   return `${K.length > 1 ? `<div class="seg">${[['bat', '타격폼'], ['pit', '투구폼']].map(([k, n]) => `<button data-fkd="${k}" class="${fkind === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}<div class="row fr"><button data-frd="1">무작위로 섞기</button><button data-frd="0">기본으로</button></div>${Object.entries(T).map(([k, g]) => `<h3>${g.n}</h3><div class="fms">${Object.entries(g.o).map(([v, [n, d]]) => `<button data-fk="${k}" data-fv="${v}" class="${f[k] === v ? 'on' : ''}" aria-pressed="${f[k] === v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>`).join('')}<p class="note">${fkind === 'bat' ? '타격폼은 보이는 모습만 바꿔요. 성적에는 영향이 없으니 마음에 드는 폼을 고르세요.' : '팔 각도에 따라 공이 나오는 곳과 휘는 정도가 조금 달라져요. 나머지는 모습만 바꿔요.'}</p>`;
 }
 function bindForm(o, t, redraw) {
   const T = () => fkind === 'bat' ? BATF : PITF, key = () => fkind === 'bat' ? 'fb' : 'fp', done = () => { Snd.tap(); redraw(); formPreview(o, t(), fkind); };
-  on('[data-fk]', b => { o[key()] = { ...o[key()], [b.dataset.fk]: b.dataset.fv }; done(); }); on('[data-fkd]', b => { fkind = b.dataset.fkd; done(); bgPos(fkind === 'bat' ? 0 : -17.6, true); }); on('[data-frd]', b => { o[key()] = b.dataset.frd === '1' ? randForm(T()) : { ...(fkind === 'bat' ? FB0 : FP0) }; done(); });
+  on('[data-fk]', b => { o[key()] = { ...o[key()], [b.dataset.fk]: b.dataset.fv }; done(); }); on('[data-fkd]', b => { fkind = b.dataset.fkd; done(); formCam(); });
+  on('[data-cv]', b => { const f = vcFront(), k = b.dataset.cv, y = f + { f: 0, s: 1.571, b: 3.142, u: 0 }[k]; VC.y = y + Math.atan2(Math.sin(VC.y - y), Math.cos(VC.y - y)); Snd.tap(); vcSet(y, k === 'u' ? 1.1 : .08, VC.tz); }); on('[data-cz]', b => { Snd.tap(); vcSet(VC.ty, VC.tp, VC.tz * (b.dataset.cz > 0 ? 1.3 : 1 / 1.3)); }); formCam();
+  on('[data-frd]', b => { o[key()] = b.dataset.frd === '1' ? randForm(T()) : { ...(fkind === 'bat' ? FB0 : FP0) }; done(); });
 }
 /* 구종: 배운 공은 계속 갖고 있고, 경기에는 5개까지 장착한다 */
 const prBase = () => { const a = prAvg(S); return Object.fromEntries(PRA.map(k => [k, clamp(Math.round(a[k] - 10), 38, 65)])); }; // 새로 배운 구종의 시작 능력치
