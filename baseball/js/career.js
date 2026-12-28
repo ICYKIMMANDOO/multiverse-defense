@@ -17,19 +17,22 @@ function money(v, lg) {
 const setUp = S => { const n = [0, 0, 0, 0]; for (const k in S.eq) n[S.eq[k].b]++; const m = Math.max(...n); return m >= 5 ? 3 : m >= 3 ? 1 : 0; };
 function gearBonus(S, a) { let b = setUp(S); for (const k in S.eq) { const g = GEAR[k]; if (g.a === a || g.b === a) b += GEAR_UP[S.eq[k].r]; } return b; }
 const rate = (S, a) => Math.min(99, S.r[a] + gearBonus(S, a));
-function ovrOf(r, role) {
-  const b = r.con * .3 + r.pow * .28 + r.eye * .16 + r.spd * .13 + r.fld * .13, p = r.vel * .27 + r.ctl * .27 + r.brk * .24 + r.sta * (role === 'cl' ? .06 : .13) + r.men * (role === 'cl' ? .16 : .09);
+function ovrOf(r, role, pq = r.v === undefined ? 40 : prMix(r)) { // pq: 들고 나가는 구종의 평균
+ 
+  const b = r.con * .3 + r.pow * .28 + r.eye * .16 + r.spd * .13 + r.fld * .13, p = pq * .46 + r.k9 * .13 + r.h9 * .12 + r.bb9 * .09 + r.hr9 * .09 + r.sta * (role === 'cl' ? .03 : .07) + r.men * (role === 'cl' ? .08 : .04);
   return Math.round(role === 'bat' ? b : role === 'two' ? Math.max(b, p) * .6 + Math.min(b, p) * .4 : p);
 }
-const ovr = S => ovrOf(Object.fromEntries([...HIT, ...PIT].map(a => [a, rate(S, a)])), S.role);
+const prEff = S => { const g = setUp(S); return Object.fromEntries(S.pk.map(k => [k, Object.fromEntries(PRA.map(a => [a, Math.min(99, S.pr[k][a] + g)]))])); }; // 세트 효과까지 더한 구종 능력치
+const prAvg = S => { const e = prEff(S), r = {}; for (const a of PRA) r[a] = S.ars.reduce((t, k) => t + e[k][a], 0) / S.ars.length; return r; };
+const ovr = S => ovrOf(Object.fromEntries([...HIT, ...PIT].map(a => [a, rate(S, a)])), S.role, prMix(prAvg(S)));
 const tokCost = (S, a) => Math.max(1, Math.round((xpNeed(S, a) - (S.xp[a] || 0)) / 10)); // 토큰 1개 = S.gp 10
-const xpNeed = (S, a) => Math.round((9 + Math.max(0, S.r[a] - 48) * .85 + Math.max(0, S.r[a] - 72) * 1.7) * (S.role === 'two' ? .72 : 1) * (S.age > 32 ? 1.4 : 1));
+const xpNeed = (S, a) => Math.round((9 + Math.max(0, S.r[a] - 48) * .85 + Math.max(0, S.r[a] - 72) * 1.7) * (S.role === 'two' ? .72 : 1) * (PIT.includes(a) ? .55 : 1) * (S.age > 32 ? 1.4 : 1));
 function gain(S, a, xp) { // 경험치 → 능력치. 오른 수를 돌려준다
   if (S.r[a] >= 99) return 0; let up = 0; S.xp[a] = (S.xp[a] || 0) + xp;
   while (S.r[a] < 99 && S.xp[a] >= xpNeed(S, a)) { S.xp[a] -= xpNeed(S, a); S.r[a]++; up++; }
-  if (up) { const o = ovr(S); while (o >= S.best + 3) { S.best += 3; S.tp++; } }
-  return up;
+  if (up) milestone(S); return up;
 }
+function milestone(S) { const o = ovr(S); while (o >= S.best + 3) { S.best += 3; S.tp++; } }
 const attrsOf = S => [...(isBat(S) ? HIT : []), ...(isPit(S) ? PIT : [])];
 /* ── 선수단 (시드로 생성, 저장하지 않음) ── */
 const pname = (rng, lg, foreign) => { const p = a => a[rng() * a.length | 0]; return lg === 'mlb' ? (rng() < .06 ? p(NAMES.sur) + p(NAMES.g1) + p(NAMES.g2) : p(NAMES.ef) + ' ' + p(NAMES.el)) : foreign ? p(NAMES.el) : p(NAMES.sur) + p(NAMES.g1) + p(NAMES.g2); };
@@ -44,29 +47,29 @@ function roster(id, year, lv, lg) {
   const ps = ['CF', '2B', 'RF', '1B', 'DH', '3B', 'LF', 'C', 'SS'], bonus = [2, 3, 6, 8, 5, 2, 0, -3, -4];
   ps.forEach((pos, i) => { const { p, g } = mk('b' + i, i === 3 && !hs); const o = base + tier + bonus[i] - 1; bats.push(Object.assign(p, { pos, bh: rng01(p) < .62 ? 1 : -1, con: o + g() - (i === 3 ? 3 : 0), pow: o + g() + (i > 1 && i < 5 ? 5 : -2), eye: o + g(), spd: base + g() + (i < 2 ? 10 : i === 3 || i === 7 ? -8 : 0), fld: base + g() })); });
   for (let i = 0; i < 6; i++) { const { p, g } = mk('p' + i, i < 2 && !hs); const o = base + tier + (i === 0 ? 8 : i === 1 ? 5 : i === 5 ? 7 : 1 - i); const pool = ['si', 'fc', 'sl', 'sw', 'cu', 'ch', 'fs', 'rs', 'sk', 'hs', 'sv', 'kc', 'tc', 'cc', 'sp', 'sl', 'ch', 'cu', 'cb', 'kn'], r = seeded(p.name + i); const ars = ['ff']; while (ars.length < (i === 5 ? 3 : 4)) { const t = pool[r() * pool.length | 0]; if (!ars.includes(t)) ars.push(t); } pits.push(Object.assign(p, { vel: o + g() + (i === 5 ? 6 : 0), ctl: o + g(), brk: o + g(), sta: o + g(), men: o, ars, cl: i === 5 })); }
-  for (const p of [...bats, ...pits]) for (const a of [...HIT, ...PIT]) if (a in p) p[a] = clamp(Math.round(p[a]), 25, 97);
+  for (const p of [...bats, ...pits]) for (const a of [...HIT, 'vel', 'ctl', 'brk', 'sta', 'men']) if (a in p) p[a] = clamp(Math.round(p[a]), 25, 97);
   return RC[key] = { bats, pits, str: base + tier, id };
 }
 const rng01 = p => seeded('h' + p.name + p.no)();
 function meAsPlayer(S) {
-  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, fb: S.fb, fp: S.fp, slot: 'me' };
-  for (const a of [...HIT, ...PIT]) o[a] = rate(S, a); if (!isBat(S)) Object.assign(o, { con: 30, pow: 30, eye: 30 }); return o;
+  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, pr: prEff(S), fb: S.fb, fp: S.fp, slot: 'me' };
+  const q = prAvg(S); o.vel = q.v; o.ctl = q.c; o.brk = q.m; for (const a of [...HIT, ...PIT]) o[a] = rate(S, a); if (!isBat(S)) Object.assign(o, { con: 30, pow: 30, eye: 30 }); return o;
 }
 /* ── 생성 ── */
 function startRatings(o) { // 유형에서 나온 고3 시작 능력치
-  const r = {}; for (const a of HIT) r[a] = 42; for (const a of PIT) r[a] = 42;
+  const r = {}; for (const a of HIT) r[a] = 42; for (const a of [...PIT, ...PRA]) r[a] = 42;
   if (o.role !== 'pit') Object.assign(r, o.archB && ARCH.bat.find(a => a.id === o.archB).r); if (o.archP) Object.assign(r, ARCH.pit.find(a => a.id === o.archP).r);
   if (o.role === 'two') for (const a in r) r[a] -= 3; for (const a in r) r[a] -= 5; return r;
 }
 function newCareer(o) {
-  const r = o.r ? { ...o.r } : startRatings(o);
+  const r = { ...startRatings(o), ...o.r }, b0 = { v: r.v, c: r.c, m: r.m }; for (const a of PRA) delete r[a];
   const S = {
     v: 1, id: Date.now().toString(36), lg: o.lg, name: o.name, num: o.num, bat: o.bat, thr: o.thr, skin: o.skin, role: o.role, pos: o.role === 'sp' || o.role === 'cl' ? 'P' : o.pos, arch: o.archB || o.archP,
     team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], fb: cleanForm(o.fb, BATF, FB0), fp: cleanForm(o.fp, PITF, FP0), gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
     cash: 0, pay: 0, yrs: 0, svc: 0, en: 100, trust: 40, fans: 10, form: 0, gauge: 0, phase: 'train',
     sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, cb: newBat(), cp: newPit(), hist: [], awards: [], news: [], stand: {}, best: 0, flags: {}, mil: o.lg === 'kbo' ? 0 : 2, topSeason: 0, topWk: 0, hs: { i: 0, pt: 0, w: 0, l: 0, b: newBat(), p: newPit(), out: false },
   };
-  S.pk = S.ars.slice(); S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
+  S.pk = S.ars.slice(); S.pr = cleanPr({}, S.pk, b0); S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
   S.rival = { name: pname(rr, o.lg), team: oth[rr() * oth.length | 0].id, base: 54 };
   startStand(S); news(S, `${teamById(S.team).full} 3학년 ${S.name}`, '올해 활약에 드래프트 순번이 달렸어요.');
   news(S, `최대어로 꼽히는 ${S.rival.name}`, '스카우트들이 입을 모아 1순위 후보로 꼽아요.'); return S;
@@ -214,7 +217,8 @@ function nextSeason(S, of) {
   const moved = of.team !== S.team, cross = of.lg !== S.lg; if (cross) { S.cash = of.lg === 'mlb' ? S.cash / 1400 : S.cash * 1400; S.lg = of.lg; S.lv = LG(S).levels.length - 1; }
   Object.assign(S, { team: of.team, pay: of.pay, yrs: of.yrs, age: S.age + 1, year: S.year + 1, sn: S.sn + 1, wk: 1, phase: 'train', sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, en: 100, form: 0, topWk: 0, post: null });
   S.flags.aw = null; S.flags.star = 0; S.trust = moved ? 45 : clamp(S.trust, 30, 80); startStand(S); const drop = [];
-  if (S.age >= 33) for (const a of attrsOf(S)) { const d = Math.max(0, Math.round((S.age - 32) * .4 + rand(-1, 1.2) + ('spd vel sta'.includes(a) ? 1 : 0))); if (d) { S.r[a] = Math.max(30, S.r[a] - d); drop.push(a); } }
+  if (S.age >= 33) for (const a of attrsOf(S)) { const d = Math.max(0, Math.round((S.age - 32) * .4 + rand(-1, 1.2) + (['spd', 'k9', 'sta'].includes(a) ? 1 : 0))); if (d) { S.r[a] = Math.max(30, S.r[a] - d); drop.push(a); } }
+  if (S.age >= 33 && isPit(S)) { drop.push('v'); for (const k of S.pk) S.pr[k].v = Math.max(30, S.pr[k].v - Math.round((S.age - 32) * .4 + rand(.6, 1.5))); }
   if (cross) S.rival.team = pick(TEAMS[S.lg].filter(t => t.id !== S.team)).id;
   news(S, moved ? `${S.name}, ${teamById(S.team).full} 입단` : `${S.year} 시즌 개막`, `연봉 ${money(S.pay, S.lg)}, ${S.yrs}년 계약.`, moved); return drop;
 }
@@ -224,20 +228,23 @@ function legacy(S) { // 은퇴 점수
 }
 const legacyRank = v => v >= 95 ? ['전설', '영구결번과 명예의 전당 만장일치 입성'] : v >= 65 ? ['명예의 전당', '첫 투표에서 명예의 전당에 올랐어요'] : v >= 38 ? ['프랜차이즈 스타', '구단이 은퇴 경기를 열어 줬어요'] : v >= 16 ? ['믿음직한 주전', '팬들이 오래 기억할 이름이에요'] : ['꿈을 이룬 선수', '프로 유니폼을 입은 것만으로 대단한 일이에요'];
 /* ── 저장 ── */
-const KEY = 'fullcount-v1', store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+const SLOTS = 5, KEY = 'fullcount-v1', store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
 // 예전 기록 옮기기: 단계별 장비 → 카드, 코인 지급. 잘못된 카드는 버린다
+function migratePit(S) { // 예전 구속·제구·변화 → 구종마다의 능력치와 새 투수 능력치
+  const r = S.r; if (!Number.isFinite(r.vel) || Number.isFinite(r.k9)) return; const { vel: v, ctl: c, brk: m } = r, h = (a, b) => Math.round((a + b) / 2); Object.assign(r, { k9: h(v, m), h9: h(c, m), bb9: c, hr9: h(v, c), v0: { v, c, m } }); for (const a of ['vel', 'ctl', 'brk']) { delete r[a]; if (S.xp) delete S.xp[a]; }
+}
 function upgrade(S) {
   if (!S) return S; const ok = c => c && Object.hasOwn(GEAR, c.s) && [0, 1, 2, 3].includes(c.r) && [0, 1, 2, 3].includes(c.b);
   if (!S.eq) { S.eq = {}; for (const k in S.gear || {}) if (GEAR[k] && S.gear[k] > 0) S.eq[k] = { s: k, r: Math.min(3, S.gear[k] | 0), b: 0 }; S.inv = []; S.coin = 200; }
-  S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]);
+  migratePit(S); S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]); const lo = S.r.v0 || { v: 40, c: 40, m: 40 }; delete S.r.v0; S.pr = cleanPr(S.pr, S.pk, lo);
   S.inv = (Array.isArray(S.inv) ? S.inv : []).filter(ok); for (const k in S.eq) if (!ok(S.eq[k]) || S.eq[k].s !== k) delete S.eq[k]; if (!(S.coin >= 0) || !isFinite(S.coin)) S.coin = 0; return S;
 }
-const slots = () => (store.get(KEY) || [null, null, null]).map(upgrade), saveSlot = (i, S) => { const a = slots(); a[i] = S; return store.set(KEY, a); };
+const slots = () => { const a = store.get(KEY) || []; return Array.from({ length: SLOTS }, (_, i) => upgrade(a[i] || null)); }, saveSlot = (i, S) => { const a = slots(); a[i] = S; return store.set(KEY, a); };
 const encode = S => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 // 붙여넣은 코드는 외부 입력이다. 모양을 확인하고 이름은 길이를 줄인다.
 function decode(c) {
   try {
-    const S = JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s/g, ''))))), num = v => typeof v === 'number' && isFinite(v);
+    const S = JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s/g, ''))))), num = v => typeof v === 'number' && isFinite(v); if (S && S.r) migratePit(S);
     const text = /[<>&"']/; const scan = o => { for (const k in o) { if (text.test(k)) return false; const v = o[k]; if (typeof v === 'string' ? (k === 'name' || k === 'id' || k === 'team') && text.test(v) : v && typeof v === 'object' && !scan(v)) return false; } return true; };
     if (S.v !== 1 || !LEAGUES[S.lg] || !ROLES[S.role] || !teamById(S.team) || !['num', 'year', 'wk', 'lv', 'cash', 'pay', 'fans', 'age', 'gp', 'tp'].every(k => num(S[k])) || ![...HIT, ...PIT].every(a => num(S.r[a])) || !scan(S)) return null; S.name = String(S.name).slice(0, 10); return upgrade(S);
   } catch { return null; }

@@ -16,7 +16,7 @@ const BASES = [[0, 0], [19.4, -19.4], [0, -38.8], [-19.4, -19.4]]; // 홈, 1, 2,
 /* ── 투구 ── */
 const topSpeed = vel => 124 + vel * .345; // 50→141, 70→148, 90→155
 function makePitch(type, x, y, st, slow) { // st: {vel, brk, hand(1=우투)}
-  const p = PITCH[type], kmh = topSpeed(st.vel) * p.sp + gauss() * 1.1, [bx, by] = moveOf(type, st);
+  const p = PITCH[type], kmh = kmhOf(st, type) + gauss() * 1.1, [bx, by] = moveOf(type, st);
   // 우투수: 공은 타자(포수) 시점 왼쪽(-x)에서 나온다
   return { type, x, y, kmh, bx, by, wb: p.wb || 0, arc: p.arc || 0, ph: rand(6.28), rel: relOf(st), T: 16.9 / (kmh / 3.6) * slow };
 }
@@ -152,12 +152,12 @@ function advance(st, code, who, deep, o = {}) {
 }
 /* ── 확률 시뮬 타석 ── */
 function simPA(b, p, st) {
-  const d = v => v - 60, P = (p.vel + p.brk) / 2, tired = p.tired || 0;
-  const k = clamp(.19 - d(b.con) * .0031 - d(b.eye) * .0012 + d(P) * .0042 - tired * .05, .05, .42);
-  const bb = clamp(.084 + d(b.eye) * .002 - d(p.ctl) * .0022 + tired * .04, .02, .2);
-  const hr = clamp(.027 + d(b.pow) * .0014 - d(P) * .0007 + tired * .015, .003, .1);
+  const d = v => v - 60, P = (p.vel + p.brk) / 2, k9 = p.k9 ?? P, h9 = p.h9 ?? P, hr9 = p.hr9 ?? P, bb9 = p.bb9 ?? p.ctl, tired = p.tired || 0;
+  const k = clamp(.19 - d(b.con) * .0031 - d(b.eye) * .0012 + d(P) * .0026 + d(k9) * .0016 - tired * .05, .05, .42);
+  const bb = clamp(.084 + d(b.eye) * .002 - d(p.ctl) * .0014 - d(bb9) * .0008 + tired * .04, .02, .2);
+  const hr = clamp(.027 + d(b.pow) * .0014 - d(P) * .0004 - d(hr9) * .0003 + tired * .015, .003, .1);
   let r = Math.random(); if ((r -= k) < 0) return 'K'; if ((r -= bb) < 0) return 'BB'; if ((r -= hr) < 0) return 'HR';
-  const babip = clamp(.305 + d(b.con) * .0016 + d(b.spd) * .0007 - d(P) * .0012 + tired * .03, .2, .42);
+  const babip = clamp(.305 + d(b.con) * .0016 + d(b.spd) * .0007 - d(P) * .0007 - d(h9) * .0005 + tired * .03, .2, .42);
   if (chance(babip)) { const x = Math.random(); return x < clamp(.02 + d(b.spd) * .0008, .003, .06) ? '3B' : x < .22 + d(b.pow) * .002 ? '2B' : '1B'; }
   if (chance(.47)) return st.bases[0] && st.outs < 2 && chance(.38) ? 'DP' : 'GO';
   return 'FO';
@@ -177,8 +177,8 @@ function aiSwing(b, P, c, tr = {}) {
   if (c.balls === 3 && c.strikes < 2) p *= .72; if (c.balls + c.strikes === 0) p *= .72;
   if (!chance(clamp(p, 0, .97))) return null;
   const dv = c.last ? P.kmh - c.last.kmh : 0, hot = Math.max(0, P.kmh - 141) * .0009;
-  const sT = (.05 + hot * 2 + (tr.decep ? .009 : 0)) * (c.same > 1 ? .8 : 1) * (1 - (b.con - 60) * .004);
-  const sL = (.09 + brk * .1 + o * .28 + (tr.ko && c.strikes === 2 ? .03 : 0)) * (1 - (b.con - 60) * .006) * (c.same > 1 ? .85 : 1);
+  const kx = 1 + ((tr.k9 ?? 60) - 60) * (c.strikes === 2 ? .0035 : .0015); const sT = kx * (.05 + hot * 2 + (tr.decep ? .009 : 0)) * (c.same > 1 ? .8 : 1) * (1 - (b.con - 60) * .004);
+  const sL = kx * (.09 + brk * .1 + o * .28 + (tr.ko && c.strikes === 2 ? .03 : 0)) * (1 - (b.con - 60) * .006) * (c.same > 1 ? .85 : 1);
   return { dt: gauss() * sT + clamp(dv, -22, 22) * .0011, dx: gauss() * sL, dy: gauss() * sL + (P.by < -.2 ? -.02 : .01),
     r: .154, tw: .1, pow: b.pow, kind: c.strikes < 2 && b.pow > 66 && chance(.3) ? 'pow' : 'nor', bh: b.bh, px: P.x, gb: tr.gb };
 }

@@ -23,4 +23,11 @@ function pitForm(p) { // 상대 투수는 스리쿼터와 오버핸드가 흔하
 // 팔 각도에 따른 공의 출발점과 휘는 정도
 const SLOT = { over: { x: .2, y: 2.12, h: .82, v: 1.14 }, tq: { x: .42, y: 1.95, h: 1, v: 1 }, side: { x: .78, y: 1.42, h: 1.22, v: .8 }, sub: { x: .7, y: .84, h: 1.12, v: .74 } };
 const relOf = p => { const s = SLOT[pitForm(p).sl]; return [-s.x * p.hand, s.y, -16.9]; };
-function moveOf(type, p) { const c = PITCH[type], f = .72 + (p.brk - 50) * .009, s = SLOT[pitForm(p).sl]; return [c.bx * f * p.hand * s.h, c.by * f * s.v + (s === SLOT.sub && c.sp > .94 ? .05 : 0)]; }
+function moveOf(type, p) { const c = PITCH[type], f = .72 + (prOf(p, type).m - 50) * .009, s = SLOT[pitForm(p).sl]; return [c.bx * f * p.hand * s.h, c.by * f * s.v + (s === SLOT.sub && c.sp > .94 ? .05 : 0)]; }
+/* 구종 능력치: 구종마다 v(구속) c(제구) m(움직임)을 0~99로 따로 키운다. 상대 투수는 모든 구종이 같은 값을 쓴다 */
+const PUP = { v: ['구속', '공이 더 빨라져요'], c: ['제구', '노린 곳에 더 정확히 꽂혀요'], m: ['움직임', '더 크게 휘고 떨어져요'] };
+const PU_STEP = 3, puCost = v => v < 75 ? 1 : v < 90 ? 2 : 3;
+const prOf = (p, k) => p.pr && p.pr[k] || { v: p.vel, c: p.ctl, m: p.brk };
+const kmhOf = (p, k) => topSpeed(prOf(p, k).v) * PITCH[k].sp;
+const prMix = r => r.v * .33 + r.c * .35 + r.m * .32;
+const cleanPr = (o, keys, d) => Object.fromEntries(keys.map(k => { const u = o && typeof o === 'object' && Object.hasOwn(o, k) && o[k] || {}; return [k, Object.fromEntries(Object.keys(PUP).map(a => [a, Number.isFinite(u[a]) ? clamp(Math.round(u[a]), 20, 99) : d[a]]))]; }));
