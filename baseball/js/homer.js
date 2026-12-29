@@ -20,7 +20,7 @@ async function flipScene(s, ball, P, bh, I, put) { // 1 타자의 눈으로 치�
   const k = (s.me.lk || LK0).bf || 'std', F = flipOf(k), long = F.d > 1.3, po = Stage.cam.aspect < .8, H = V3(), v = V3(), hv = V3(), look = V3(0, 1.3, -18); let bt = Stage.people.b, t = -P.T - .55, sw = 0, bang = 0, fl = 0, sk = skipper(); bt.head.visible = false; [...bt.tor.children, ...bt.hips.children].forEach(x => { if (x.isMesh) x.visible = false; }); const near = Stage.cam.near; Stage.cam.near = .04; Stage.cam.updateProjectionMatrix(); const cat = ['d1', 'ump'].map(q => Stage.people[q]).filter(Boolean), pt = Stage.people.d0; cat.forEach(p => p.root.visible = false); bt.idle = bt.stn; 
   if (pt) { pt.play(pitchClip(pt.fp), 1.4, { next: POSE.ready }); pt.anim.t = .43; } band('<b>타자 시점</b><span>화면을 누르면 넘어가요</span>', 'rp'); Stage.slow = .8; Stage.setBall(null);
   await run2(s, sk, dt => {
-    t += dt; if (!sw && t > -.231) { sw = 1; bt.play(swingClip(P.y, 1, bt.fb), .55, { back: .3 }); } bt.ld = sw ? 0 : strideAt(t + P.T, P.T);
+    t += dt; if (!sw && t > -.231) { sw = 1; bt.play(swingClip(P.y, 1, bt.fb), .55, { back: .3 }); } bt.ld = sw ? 0 : strideAt(t + P.T, P.T, bt.fb);
     if (t < 0) { if (t > -P.T) { pitchPos(P, 1 + t / P.T, v); Stage.setBall(v); look.lerp(v, .3); } } else { if (!bang) { bang = 1; Stage.slow = .4; Snd.bat(1); Stage.shake = .05; HUD.flash(); Stage.burst(P.x, P.y, 0, 16, ['#fff', '#ffe9a8'], 4, .5, -2); Stage.startTrail('#ffd257', .8); } put(t); }
     if (!fl && t > .42) { fl = 1; Stage.slow = long ? .75 : .5; playFlip(bt, k, () => { fl = 2; Snd.cheer(1); }); band(`<b>빠던!</b><span>${LOOK.bf.o[k][0]}</span>`, 'rp nm'); }
     bt.head.getWorldPosition(H); H.y += .1; H.z += .06;
