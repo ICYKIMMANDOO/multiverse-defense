@@ -65,7 +65,7 @@ class Player {
   }
   play(clip, dur, o = {}) { if (o.blend && this.pose) this.bl = { p: this.pose, t: 0, d: o.blend }; this.anim = { clip, dur, t: 0, ...o }; return this; }
   update(dt) {
-    this.t += dt; const A = this.anim; let P;
+    this.t += dt; if (this.fq && (this.fq.t += dt) >= this.fq.at) { const q = this.fq; this.fq = null; q.fn(); } const A = this.anim; let P;
     if (A) { A.t += dt; const u = A.loop ? (A.t / A.dur) % 1 : Math.min(1, A.t / A.dur); P = sample(A.clip, u); if (A.t >= A.dur && !A.loop) { this.anim = null; if (A.back) this.bl = { p: P, t: 0, d: A.back }; if (A.next) this.idle = A.next; if (A.done) A.done(); } }
     else P = typeof this.idle === 'function' ? this.idle(this.t) : this.idle || POSE.stand(this.t);
     if (this.bl) { const b = this.bl; b.t += dt; if (b.t >= b.d) this.bl = null; else P = mixP(b.p, P, ease(b.t / b.d)); }
@@ -103,7 +103,6 @@ const THROWCLIP = chain([[0, { t: [.3, 0, 0], h: [0, .8, 0] }], [.4, { hr: [0, -
 const RUNCLIP = Array.from({ length: 9 }, (_, i) => { const a = i / 8 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), f = p => [0, .1 + Math.max(0, -Math.cos(p)) * .34 + (Math.sin(p) < 0 ? .08 : 0), Math.sin(p) * .46]; const l = f(a), r = f(a + Math.PI); return [i / 8, base({ lin: true, h: [0, .88 + Math.abs(c) * .04, 0], hr: [.1, s * .16, 0], t: [.2, -s * .3, 0], hd: [-.2, 0], fl: [.09, l[1], l[2]], fr: [-.09, r[1], r[2]], hl: [.25, 1.05 - s * .12, -s * .34 + .1], hr2: [-.25, 1.05 + s * .12, s * .34 + .1], ep: [0, -.5, -.9] })]; });
 const CATCHCLIP = chain([[0, {}], [1, { h: [0, .9, 0], t: [-.15, 0, 0], hd: [-.5, 0], hl: [.14, 1.85, .22], hr2: [-.1, 1.6, .22] }]]), SCOOPCLIP = chain([[0, { h: [0, .75, 0], t: [.4, 0, 0] }], [.5, { h: [0, .5, -.05], t: [.75, 0, 0], hl: [.1, .12, .5], hr2: [-.1, .25, .42], fl: [.32, .075, .1], fr: [-.32, .075, -.1] }], [1, { h: [0, .85, 0], t: [.1, 0, 0], hl: [.1, 1.1, .3], hr2: [-.05, 1.1, .3], fl: [.2, .075, .1], fr: [-.2, .075, 0] }]]);
 const CHEERPOSE = t => base({ h: [0, .92 + Math.abs(Math.sin(t * 6)) * .14, 0], hl: [.32, 1.92 + Math.sin(t * 9) * .06, .1], hr2: [-.32, 1.9, .1], hd: [-.35, 0], fl: [.16, .075 + Math.abs(Math.sin(t * 6)) * .14, 0], fr: [-.16, .075 + Math.abs(Math.sin(t * 6)) * .14, 0] });
-const FLIPCLIP = chain([[0, SW0], [.12, { ...base({}), g: [.3, 1.2, .3], d: [.4, .9, .1], hr: [0, 1.2, 0], hd: [-.3, 0] }], [.4, { g: [.5, 1.75, .35], d: [.3, 1, 0], hl: [.5, 1.75, .3], hr2: [-.3, .85, .1], free: true }], [1, { hr: [0, 1.45, 0], hl: [.7, 1.45, .2], hd: [-.35, 0] }]]);
 
 /* ── 무대 ── */
 const Stage = {
@@ -182,7 +181,7 @@ const Stage = {
   kit(team, home, p, o = {}) { const lt = hex(team.c1).getHSL({}).l; return { jersey: home ? '#fbfaf6' : hex(team.c1).lerp(hex('#fff'), .06).getStyle(), pants: home ? '#fbfaf6' : '#d3d7da', cap: team.c1, sock: team.c1, sleeve: home ? team.c1 : null, numC: home ? team.c1 : '#fff', no: p.no, text: team.ab, name: p.name.split(' ').pop(), skin: p.skin, lk: lookOf(p), eq: p.eq, me: !!p.me, ...o }; },
   put(id, o, x, z, ry = 0) { let p = this.people[id]; if (p) this.scene.remove(p.root); p = this.people[id] = new Player(o); p.root.position.set(x, 0, z); p.root.rotation.y = ry; this.scene.add(p.root); return p; },
   drop(id) { const p = this.people[id]; if (p) { this.scene.remove(p.root); delete this.people[id]; } },
-  clear() { Object.keys(this.people).forEach(k => this.drop(k)); this.ball.visible = this.bsh.visible = false; this.trailOn = false; this.trH.length = 0; },
+  clear() { dropBat(); Object.keys(this.people).forEach(k => this.drop(k)); this.ball.visible = this.bsh.visible = false; this.trailOn = false; this.trH.length = 0; },
   view(p, l, f, snap) { this.camT.p.set(...p); this.camT.l.set(...l); this.camT.f = f; this.k = 4; if (snap) { this.cam.position.set(...p); this.look.set(...l); this.cam.fov = f; } },
   fitF(half, dist, min) { return Math.max(min, 2 * Math.atan(half / dist / this.cam.aspect) * 57.2958); },
   burst(x, y, z, n, c, sp = 9, life = 1.4, g = -7) { for (let i = 0; i < n; i++) { const a = rand(6.283), b = Math.acos(rand(-1, 1)), v = sp * rand(.5, 1); this.parts.push({ x, y, z, vx: Math.sin(b) * Math.cos(a) * v, vy: Math.cos(b) * v, vz: Math.sin(b) * Math.sin(a) * v, l: life * rand(.6, 1.1), m: life, g, c: hex(pick(c)) }); } if (this.parts.length > this.PN) this.parts.splice(0, this.parts.length - this.PN); },
@@ -200,7 +199,7 @@ const Stage = {
     if (this.ball.visible) { const b = this.ball.position; this.ball.rotation.x -= dt * 24; this.ball.rotation.y += dt * 7; this.bsh.position.set(b.x, .025, b.z); this.bsh.scale.setScalar(clamp(.3 + b.y * .03, .3, 1.6)); const d = this.cam.position.distanceTo(b); this.ball.scale.setScalar(clamp(d * this.cam.fov / 760, 1, 16) * (this.ballK || 1)); }
     if (this.trailOn && this.ball.visible) { this.trH.unshift(this.ball.position.clone()); if (this.trH.length > this.TN) this.trH.length = this.TN; } else if (this.trH.length) this.trH.pop();
     const H = this.trH; for (let i = 0; i < this.TN; i++) { const p = H[Math.min(i, H.length - 1)]; if (!p) { this.trP.fill(0); break; } const w = .042 * this.ball.scale.x * (1 - i / this.TN); tmp.a.copy(H[Math.max(0, i - 1)] || p).sub(H[Math.min(i + 1, H.length - 1)] || p); tmp.b.copy(this.cam.position).sub(p); tmp.c.crossVectors(tmp.a, tmp.b); const l = tmp.c.length() || 1; tmp.c.multiplyScalar(w / l); this.trP.set([p.x + tmp.c.x, p.y + tmp.c.y, p.z + tmp.c.z, p.x - tmp.c.x, p.y - tmp.c.y, p.z - tmp.c.z], i * 6); } this.trail.geometry.attributes.position.needsUpdate = true; this.trail.visible = H.length > 1;
-    if (this.batFly) { const f = this.batFly; f.t += dt; f.v.y -= 9.8 * dt; f.m.position.addScaledVector(f.v, dt); f.m.rotation.z += dt * (f.t && f.v.y !== 0 ? f.w || 11 : 0); f.m.rotation.x += dt * (f.v.y !== 0 ? 3 : 0); if (f.m.position.y < .05) { f.m.position.y = .05; f.v.set(0, 0, 0); if (f.t > 4) { this.scene.remove(f.m); this.batFly = null; } } }
+    if (this.batFly) flyBat(dt);
     this.parts = this.parts.filter(p => (p.l -= dt) > 0); for (let i = 0; i < this.PN; i++) { const p = this.parts[i]; if (p) { p.vy += p.g * dt; const f = Math.exp(-dt * 1.1); p.vx *= f; p.vz *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; this.pp[i * 3] = p.x; this.pp[i * 3 + 1] = p.y; this.pp[i * 3 + 2] = p.z; const a = Math.min(1, p.l / p.m * 1.6); this.pc[i * 3] = p.c.r * a; this.pc[i * 3 + 1] = p.c.g * a; this.pc[i * 3 + 2] = p.c.b * a; } else this.pp[i * 3 + 1] = -99; } this.pts.geometry.attributes.position.needsUpdate = this.pts.geometry.attributes.color.needsUpdate = true; this.pts.visible = this.parts.length > 0;
     this.r.render(this.scene, this.cam);
   },
