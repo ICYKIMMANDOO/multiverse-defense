@@ -44,7 +44,7 @@ function formH(o, tab) {
   return `${K.length > 1 && !tab ? `<div class="seg">${[['bat', '타격폼'], ['pit', '투구폼']].map(([k, n]) => `<button data-fkd="${k}" class="${fkind === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}<div class="row fr"><button data-frd="1">무작위로 섞기</button><button data-frd="0">기본으로</button></div>${Object.entries(T).map(([k, g]) => `<h3>${g.n}</h3><div class="fms">${Object.entries(g.o).map(([v, [n, d]]) => `<button data-fk="${k}" data-fv="${v}" class="${f[k] === v ? 'on' : ''}" aria-pressed="${f[k] === v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>`).join('')}<p class="note">${fkind === 'bat' ? '타격폼은 보이는 모습만 바꿔요. 성적에는 영향이 없으니 마음에 드는 폼을 고르세요.' : '팔 각도에 따라 공이 나오는 곳과 휘는 정도가 조금 달라져요. 나머지는 모습만 바꿔요.'}</p>`;
 }
 // 폼은 한 번 정하면 끝. 고른 적 없는 옛 기록은 fdraft에서 고르다가 확정할 때 한 번만 S에 옮긴다
-let fdraft = null; const formSrc = () => S.fl ? S : (fdraft && fdraft.of === S ? fdraft : fdraft = { of: S, role: S.role, bat: S.bat, thr: S.thr, name: S.name, num: S.num, get skin() { return S.skin; }, get lk() { return S.lk; }, fb: { ...S.fb }, fp: { ...S.fp } });
+let fdraft = null; const formSrc = () => S.fl ? S : (fdraft && fdraft.of === S ? fdraft : fdraft = { of: S, role: S.role, bat: S.bat, thr: S.thr, name: S.name, num: S.num, get skin() { return S.skin; }, get lk() { return S.lk; }, get eq() { return S.eq; }, fb: { ...S.fb }, fp: { ...S.fp } });
 function formTab() {
   if (fkind === 'look') return `<h2 class="t0">폼과 외형</h2>${kindSeg(formKinds(S.role))}<p>외형은 언제든 바꿀 수 있어요.</p>${lookH(S)}`;
   if (!S.fl) return `<h2 class="t0">폼과 외형</h2>${kindSeg(formKinds(S.role))}<p>폼은 딱 한 번만 정할 수 있어요. 충분히 살펴보고 확정하세요.</p>${formH(formSrc(), 1)}<button class="play" id="flock">이 폼으로 확정하기</button>`;
@@ -53,10 +53,12 @@ function formTab() {
 }
 const formNow = () => fkind === 'look' ? S : formSrc();
 const formAsk = o => HUD.ask('이 폼으로 정할까요?', `${formKinds(o.role).map(k => k === 'bat' ? '타격폼' : '투구폼').join('과 ')}은 한 번 정하면 은퇴할 때까지 바꿀 수 없어요.`, ['이 폼으로 정하기', '더 살펴보기']).then(r => r === 0);
+let gearView = ''; // 외형 화면에서 보고 있는 묶음: '' 얼굴과 몸, b 타격 장비, f 글러브, a 신발과 밴드
 /* 외형 고르기: 만들 때와 폼 탭에서 함께 쓴다 */
 function lookH(o) {
   const l = o.lk || LK0, sw = (k, v, c, n, on) => `<button data-lk="${k}" data-lv="${v}" class="sw1 ${on ? 'on' : ''}" aria-pressed="${on}"><i style="background:${c}"></i>${n}</button>`;
-  return `<div class="row fr"><button data-lrd="1">무작위로 섞기</button><button data-lrd="0">기본으로</button></div><h3>피부색</h3><div class="fms lks">${SKIN.map((c, i) => sw('skin', i / 5 + .1, c, i + 1 + '번', Math.floor((o.skin || 0) * 5) === i)).join('')}</div>${Object.entries(LOOK).filter(([k]) => o.role === 'bat' || o.role === 'two' || k !== 'bt' && k !== 'bg').map(([k, g]) => `<h3>${g.n}</h3><div class="fms lks">${Object.entries(g.o).map(([v, [n, c]]) => g.c ? sw(k, v, c || 'linear-gradient(135deg,#8b9793 50%,#4c5854 50%)', n, l[k] === v) : `<button data-lk="${k}" data-lv="${v}" class="${l[k] === v ? 'on' : ''}" aria-pressed="${l[k] === v}"><b>${n}</b></button>`).join('')}</div>`).join('')}`;
+  const bt = o.role === 'bat' || o.role === 'two', V = [['', '얼굴과 몸'], ...(bt ? [['b', '타격 장비']] : []), ['f', '글러브'], ['a', '신발·밴드']]; if (!V.some(v => v[0] === gearView)) gearView = '';
+  return `<div class="seg sg4">${V.map(([k, n]) => `<button data-gv="${k}" class="${gearView === k ? 'on' : ''}">${n}</button>`).join('')}</div>${gearView && o.eq ? '<p class="note">기본으로 두면 착용한 장비의 브랜드 색이 나와요.</p>' : ''}<div class="row fr"><button data-lrd="1">무작위로 섞기</button><button data-lrd="0">기본으로</button></div>${gearView ? '' : `<h3>피부색</h3><div class="fms lks">${SKIN.map((c, i) => sw('skin', i / 5 + .1, c, i + 1 + '번', Math.floor((o.skin || 0) * 5) === i)).join('')}</div>`}${Object.entries(LOOK).filter(([k, g]) => (g.g || '') === gearView).map(([k, g]) => `<h3>${g.n}</h3><div class="fms lks">${Object.entries(g.o).map(([v, [n, c]]) => g.c ? sw(k, v, c || 'linear-gradient(135deg,#8b9793 50%,#4c5854 50%)', n, l[k] === v) : `<button data-lk="${k}" data-lv="${v}" class="${l[k] === v ? 'on' : ''}" aria-pressed="${l[k] === v}"><b>${n}</b></button>`).join('')}</div>`).join('')}`;
 }
 const kindSeg = K => `<div class="seg">${[...K, 'look'].map(k => `<button data-fkd="${k}" class="${fkind === k ? 'on' : ''}">${{ bat: '타격폼', pit: '투구폼', look: '외형' }[k]}</button>`).join('')}</div>`;
 function bindFormTab() {
@@ -65,7 +67,8 @@ function bindFormTab() {
 function bindForm(o, t, redraw) {
   const T = () => fkind === 'bat' ? BATF : PITF, key = () => fkind === 'bat' ? 'fb' : 'fp', done = () => { Snd.tap(); redraw(); formPreview(o, t(), fkind); };
   on('[data-fk]', b => { o[key()] = { ...o[key()], [b.dataset.fk]: b.dataset.fv }; done(); }); on('[data-fkd]', b => { fkind = b.dataset.fkd; done(); formCam(); });
-  on('[data-lk]', b => { const k = b.dataset.lk, v = b.dataset.lv; if (k === 'skin') o.skin = +v; else o.lk = { ...LK0, ...o.lk, [k]: v }; done(); }); on('[data-lrd]', b => { const r = b.dataset.lrd === '1'; o.lk = r ? randForm(LOOK) : { ...LK0 }; if (r) o.skin = (Math.random() * 5 | 0) / 5 + .1; done(); });
+  on('[data-gv]', b => { gearView = b.dataset.gv; done(); vcSet(VC.ty, VC.tp, { f: 1.9, b: 1.35 }[gearView] || 1); });
+  on('[data-lk]', b => { const k = b.dataset.lk, v = b.dataset.lv; if (k === 'skin') o.skin = +v; else o.lk = { ...LK0, ...o.lk, [k]: v }; done(); }); on('[data-lrd]', b => { const r = b.dataset.lrd === '1'; const f = r ? randForm(LOOK) : LK0, n = { ...LK0, ...o.lk }; for (const q in LOOK) if ((LOOK[q].g || '') === gearView) n[q] = f[q]; o.lk = n; if (r && !gearView) o.skin = (Math.random() * 5 | 0) / 5 + .1; done(); });
   on('[data-cv]', b => { const f = vcFront(), k = b.dataset.cv, y = f + { f: 0, s: 1.571, b: 3.142, u: 0 }[k]; VC.y = y + Math.atan2(Math.sin(VC.y - y), Math.cos(VC.y - y)); Snd.tap(); vcSet(y, k === 'u' ? 1.1 : .08, VC.tz); }); on('[data-cz]', b => { Snd.tap(); vcSet(VC.ty, VC.tp, VC.tz * (b.dataset.cz > 0 ? 1.3 : 1 / 1.3)); }); formCam();
   on('[data-frd]', b => { o[key()] = b.dataset.frd === '1' ? randForm(T()) : { ...(fkind === 'bat' ? FB0 : FP0) }; done(); });
 }
