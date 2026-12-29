@@ -20,8 +20,8 @@ const WAG = { still: .12, std: 1, big: 3, circ: 1.2, hop: 1 };
 function stancePose(f, t) { const s = Math.sin(t * 3.4) * WAG[f.wg], c = Math.sin(t * 3.4 + 1) * WAG[f.wg], p = { ...POSE.batter(0), h: [-.05, .82, 0], g: [-.24, 1.26, .16], d: [-.28, .85, -.18], ...STANCE[f.st] }; if (f.wg === 'circ') { const a = t * 5; return { ...p, d: [p.d[0] + Math.cos(a) * .3, p.d[1], p.d[2] + Math.sin(a) * .3] }; } if (f.wg === 'hop') { const b = Math.abs(Math.sin(t * 4.2)); return { ...p, h: [p.h[0], p.h[1] - .045 * b, p.h[2]], g: [p.g[0], p.g[1] - .05 * b, p.g[2]], d: [p.d[0], p.d[1], p.d[2] - .1 * b] }; } return { ...p, h: [p.h[0], p.h[1] + s * .006, p.h[2]], g: [p.g[0], p.g[1] + s * .012, p.g[2]], d: [p.d[0] + c * .09, p.d[1], p.d[2] + s * .08] }; }
 function loadPose(f) { const p = stancePose({ ...f, wg: 'still' }, 0), L = LOAD[f.ld]; return { ...p, h: p.h.map((v, i) => v + L.h[i]), fl: L.fl || p.fl, hr: [p.hr[0], p.hr[1] - .16 + (L.hr ? L.hr[1] : 0), 0], t: [p.t[0], p.t[1] - .1, 0], g: [p.g[0] - .05, p.g[1] + .02, p.g[2] - .04] }; }
 // q.ld: 0(준비) → 1(앞발을 든 순간)
-const batIdle = (f, q) => { const L = loadPose(f); return t => { const a = stancePose(f, t); return q.ld > 0 ? mixP(a, L, ease(q.ld)) : a; }; };
-const strideAt = (t, T) => { const a = T - .62, b = T - .3, c = T - .06; return t < a || t > c + .25 ? 0 : t < b ? (t - a) / (b - a) : clamp(1 - (t - b) / (c - b) * .85, .15, 1); };
+const batIdle = (f, q) => { if (proOf('bat', f)) return proIdle(proOf('bat', f), q); const L = loadPose(f); return t => { const a = stancePose(f, t); return q.ld > 0 ? mixP(a, L, ease(q.ld)) : a; }; };
+const strideAt = (t, T, f) => { const a = T - (proOf('bat', f) && PRO.bat[f.pro].lead || .62), b = T - .3, c = T - .06; return t < a || t > c + .25 ? 0 : t < b ? (t - a) / (b - a) : clamp(1 - (t - b) / (c - b) * .85, .15, 1); };
 function finishSwing(clip, f) { // 팔로스루만 바꾼다
   if (f.fn === 'two') return clip; const grip = (p, k) => { const d = V3(...p.d).normalize(), g = V3(...p.g); return g.addScaledVector(d, k).toArray(); }, C = clip.map(([t, p]) => [t, { ...p }]), n = C.length;
   if (f.fn === 'high') { Object.assign(C[n - 2][1], { g: [.36, 1.62, .16], d: [.35, .85, -.4], t: [-.1, .6, 0] }); Object.assign(C[n - 1][1], { g: [.3, 1.72, .02], d: [-.3, .8, -.5], t: [-.16, .65, 0] }); return C; }
@@ -32,7 +32,7 @@ function finishSwing(clip, f) { // 팔로스루만 바꾼다
 /* 투구 */
 const HANDS = { set: [1.16, 0], belt: [.96, .03], face: [1.44, .02], out: [1.3, .24], ear: [1.5, -.12], bow: [.98, .1] };
 const setPose = (f, t) => { const s = Math.sin(t * 2) * .004; if (f.wu === 'wind' || f.wu === 'deep') return base({ h: [0, .91 + s, 0], hr: [0, -.1, 0], fl: [.12, .075, .02], fr: [-.12, .075, 0], t: [.04, 0, 0], hd: [0, .1], hl: [.06, 1.16, .32], hr2: [-.02, 1.16, .27] }); const [y, z] = HANDS[f.wu], p = POSE.set(0); if (f.wu === 'bow') return { ...p, h: [0, .84 + s, 0], t: [.5, 0, 0], hd: [-.3, 1.2], fl: [0, .075, .24], fr: [0, .075, -.2], hl: [-.42, y, .06], hr2: [-.4, y, -.03] }; if (f.wu === 'ear') return { ...p, h: [0, .91 + s, 0], hl: [-.14, y, -.2], hr2: [-.12, y, -.27] }; return { ...p, h: [0, .91 + s, 0], hl: [-.24 - z, y, .03], hr2: [-.22 - z, y, -.05] }; };
-const pitIdle = f => t => setPose(f, t);
+const pitIdle = f => { const P = proOf('pit', f); return t => P ? proPSet(P, t) : setPose(f, t); };
 const PLEG = {
   std: [{ h: [0, .93, -.02], fl: [-.12, .5, .2] }, { h: [0, .94, -.03], fl: [-.3, .74, .12], t: [.02, -.15, 0] }, .36],
   high: [{ h: [0, .94, -.04], fl: [-.2, .72, .25] }, { h: [0, .95, -.08], fl: [-.46, 1.36, .3], t: [-.22, -.2, 0], hr: [-.12, -HP, 0] }, .36],
@@ -53,7 +53,7 @@ const ARMS = { // [.6 젖히기, .7 놓기, .8 휘두르기]
 };
 const clipMemo = {};
 function pitchClip(f = FP0) { // .7에서 공을 놓는다
-  const key = f.sl + f.wu + f.lg; if (clipMemo[key]) return clipMemo[key]; const [l1, l2, at, mid] = PLEG[f.lg], A = ARMS[f.sl], hy = HANDS[f.wu] ? HANDS[f.wu][0] : 1.2, deep = f.wu === 'deep', up = f.wu === 'wind' || deep, side = POSE.set(0);
+  if (proOf('pit', f)) return proPitch(PRO.pit[f.pro]); const key = f.sl + f.wu + f.lg; if (clipMemo[key]) return clipMemo[key]; const [l1, l2, at, mid] = PLEG[f.lg], A = ARMS[f.sl], hy = HANDS[f.wu] ? HANDS[f.wu][0] : 1.2, deep = f.wu === 'deep', up = f.wu === 'wind' || deep, side = POSE.set(0);
   const start = up ? [[0, setPose(f, 0)], [.1, { hl: deep ? [.05, 1.76, -.12] : [.05, 1.86, .1], hr2: deep ? [-.05, 1.76, -.18] : [-.05, 1.86, .04], t: [deep ? -.26 : -.12, 0, 0], h: [0, .91, -.04], fl: [.14, .075, -.12] }]] : [[0, setPose(f, 0)]];
   return clipMemo[key] = chain([...start, [.22, { ...side, hl: [-.24, (hy + 1.22) / 2, .03], hr2: [-.22, (hy + 1.22) / 2, -.05], ...l1 }], ...(mid ? [[.31, mid]] : []), [at, { hl: [-.22, 1.2, .02], hr2: [-.2, 1.2, -.06], ...l2 }],
     [.5, { h: [0, .84, .3], hr: [0, -HP, 0], t: [.02, -.15, 0], fl: [-.12, .32, .85], hl: [-.02, 1.22, .92], hr2: [-.08, f.sl === 'xsub' ? .6 : f.sl === 'sub' ? .72 : .92, -.42], hd: [0, 1.3] }],
@@ -65,5 +65,5 @@ function pitchClip(f = FP0) { // .7에서 공을 놓는다
 /* 폼 화면의 3D 미리보기: 준비 → 동작을 되풀이한다 */
 function formPreview(o, t, kind) {
   dropBat(); const lkv = kind === 'look', hit0 = o.role === 'bat' || o.role === 'two', fs = lkv && hit0 && gearView === 'p', L = kind === 'bat' || fs ? o.bat === 'L' : o.thr === 'L', z = kind === 'pit' ? -17.6 : 0, p = Stage.put('me', Stage.kit(t, true, { name: o.name || '', no: o.num ?? 7, skin: o.skin || .1, lk: o.lk, eq: o.eq, me: true, pos: o.role === 'sp' || o.role === 'cl' ? 'P' : o.pos }, { pit: kind === 'pit' || lkv && !hit0, helmet: kind === 'bat' || fs || lkv && gearView === 'b', bat: kind === 'bat' || lkv && hit0, glove: kind !== 'bat' && !fs, mirror: L, numC: t.c1 }), 0, z, 0); p.root.position.y = kind === 'pit' ? .25 : 0; p.root.rotation.y = kind !== 'pit' ? 0 : L ? -.75 : .75; p.prev = kind; if (lkv) { Loop.fns.delete(formPreview.f); if (fs) return flipShow(p, o.fb || FB0, (o.lk || LK0).bf); if (gearView === 'f' && gSolo) return gloveShow(p); p.idle = hit0 ? POSE.proud : t => ({ ...POSE.proud(t), hl: [.2, 1.18, .34], hr2: [-.34, .86, .1], g: null }); return; } const f = kind === 'bat' ? o.fb : o.fp; p.ld = 0; p.idle = kind === 'bat' ? batIdle(f, p) : pitIdle(f); let c = .9, hit = false; const D = kind === 'bat' ? 3.4 : 3.6;
-  Loop.fns.delete(formPreview.f); Loop.fns.add(formPreview.f = (_, dt) => { if (Stage.people.me !== p) return Loop.fns.delete(formPreview.f); c += dt; if (kind === 'bat') { p.ld = hit ? 0 : strideAt(c, 1.9); if (!hit && c > 1.74) { hit = true; p.play(swingClip(.9, 1, f), .62, { blend: .09, back: .45 }); p.anim.t = .1; } } else if (!hit && c > 1.2) { hit = true; p.play(pitchClip(f), 1.4, { blend: .1, back: .5 }); } if (c > D) { c = 0; hit = false; } });
+  Loop.fns.delete(formPreview.f); Loop.fns.add(formPreview.f = (_, dt) => { if (Stage.people.me !== p) return Loop.fns.delete(formPreview.f); c += dt; if (kind === 'bat') { p.ld = hit ? 0 : strideAt(c, 1.9, f); if (!hit && c > 1.74) { hit = true; p.play(swingClip(.9, 1, f), .62, { blend: .09, back: .45 }); p.anim.t = .1; } } else if (!hit && c > 1.2) { hit = true; p.play(pitchClip(f), 1.4, { blend: .1, back: .5 }); } if (c > D) { c = 0; hit = false; } });
 }
