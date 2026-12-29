@@ -264,3 +264,5 @@ nav{grid-template-columns:repeat(6,1fr);background:var(--board);border-top:1px s
 @media(orientation:landscape) and (max-height:480px){#chant{top:52px;padding:3px 14px 5px}#chant b{font-size:17px}}
 #chant.lo{top:auto;bottom:9%}
 @media(orientation:portrait){#info{transition:opacity .25s}#hud:has(#chant.on:not(.lo)) #info{opacity:0}}
+#flipbtn small{display:block;font:700 14px/1.2 "Noto Sans KR",sans-serif;margin-top:4px}#flipbtn{width:176px;margin-left:-88px}
+@media(max-width:420px){.sg4 button{padding:0 1px;font-size:14px;letter-spacing:-.03em}}

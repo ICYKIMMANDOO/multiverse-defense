@@ -19,7 +19,7 @@ let fkind = 'bat';
 const formKinds = role => role === 'bat' ? ['bat'] : role === 'two' ? ['bat', 'pit'] : ['pit'];
 /* 폼 화면 시점: 전신이 다 들어오는 거리가 1배. 밀어서 돌리고, 두 손가락이나 버튼으로 확대한다 */
 const VC = { y: 0, p: .08, z: 1, ty: 0, tp: .08, tz: 1, r: null, kind: '' };
-const vcFront = () => fkind === 'bat' ? .3 : Stage.people.me ? Stage.people.me.root.rotation.y : .75;
+const vcFront = () => fkind === 'bat' ? .3 : Stage.people.me ? Stage.people.me.vf ?? Stage.people.me.root.rotation.y : .75;
 const vcSet = (y, p, z) => { VC.ty = y; VC.tp = clamp(p, -.04, 1.35); VC.tz = clamp(z, 1, 3); };
 const formOn = () => !HUD.m && Stage.people.me && Stage.people.me.prev && document.querySelector('.cams');
 const camsH = () => `<div class="cams"><span>밀어서 돌리기</span><div>${[['f', '앞'], ['s', '옆'], ['b', '뒤'], ['u', '위']].map(([k, n]) => `<button data-cv="${k}">${n}</button>`).join('')}<button data-cz="-1" aria-label="축소">－</button><button data-cz="1" aria-label="확대">＋</button></div></div>`;
@@ -30,7 +30,7 @@ function formCam() { // 패널에 가리지 않는 자리를 재서 그 가운�
 }
 function formView(dt) {
   const e = 1 - Math.exp(-dt * 11), P = Stage.people.me.root, pit = fkind === 'pit', q = pit ? .55 : 0, R = { x: P.position.x + Math.sin(P.rotation.y) * q, y: P.position.y, z: P.position.z + Math.cos(P.rotation.y) * q }; VC.y += (VC.ty - VC.y) * e; VC.p += (VC.tp - VC.p) * e; VC.z += (VC.tz - VC.z) * e;
-  const m = Math.min(VC.r.h / (pit ? 2.75 : 2.6), VC.r.w / (pit ? 2.6 : 2.3)), d = innerHeight / (.728 * m) / VC.z, y = R.y + (pit ? .92 : 1.12); Stage.view([R.x + Math.sin(VC.y) * Math.cos(VC.p) * d, Math.max(.3, y + Math.sin(VC.p) * d), R.z + Math.cos(VC.y) * Math.cos(VC.p) * d], [R.x, y, R.z], 40, true);
+  const fp = Stage.people.me.flp, m = (fp ? .68 : 1) * Math.min(VC.r.h / (pit ? 2.75 : 2.6), VC.r.w / (pit ? 2.6 : 2.3)), d = innerHeight / (.728 * m) / VC.z, y = R.y + (pit ? .92 : 1.12) + (fp ? .55 / VC.z : 0); Stage.view([R.x + Math.sin(VC.y) * Math.cos(VC.p) * d, Math.max(.3, y + Math.sin(VC.p) * d), R.z + Math.cos(VC.y) * Math.cos(VC.p) * d], [R.x, y, R.z], 40, true);
 }
 function initFormCam(cv) {
   const P = new Map(), gap = () => { const [a, b] = [...P.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
@@ -57,8 +57,8 @@ let gearView = ''; // 외형 화면에서 보고 있는 묶음: '' 얼굴과 몸
 /* 외형 고르기: 만들 때와 폼 탭에서 함께 쓴다 */
 function lookH(o) {
   const l = o.lk || LK0, sw = (k, v, c, n, on) => `<button data-lk="${k}" data-lv="${v}" class="sw1 ${on ? 'on' : ''}" aria-pressed="${on}"><i style="background:${c}"></i>${n}</button>`;
-  const bt = o.role === 'bat' || o.role === 'two', V = [['', '얼굴과 몸'], ...(bt ? [['b', '타격 장비']] : []), ['f', '글러브'], ['a', '신발·밴드']]; if (!V.some(v => v[0] === gearView)) gearView = '';
-  return `<div class="seg sg4">${V.map(([k, n]) => `<button data-gv="${k}" class="${gearView === k ? 'on' : ''}">${n}</button>`).join('')}</div>${gearView && o.eq ? '<p class="note">기본으로 두면 착용한 장비의 브랜드 색이 나와요.</p>' : ''}<div class="row fr"><button data-lrd="1">무작위로 섞기</button><button data-lrd="0">기본으로</button></div>${gearView ? '' : `<h3>피부색</h3><div class="fms lks">${SKIN.map((c, i) => sw('skin', i / 5 + .1, c, i + 1 + '번', Math.floor((o.skin || 0) * 5) === i)).join('')}</div>`}${Object.entries(LOOK).filter(([k, g]) => (g.g || '') === gearView).map(([k, g]) => `<h3>${g.n}</h3><div class="fms lks">${Object.entries(g.o).map(([v, [n, c]]) => g.c ? sw(k, v, c || 'linear-gradient(135deg,#8b9793 50%,#4c5854 50%)', n, l[k] === v) : `<button data-lk="${k}" data-lv="${v}" class="${l[k] === v ? 'on' : ''}" aria-pressed="${l[k] === v}"><b>${n}</b></button>`).join('')}</div>`).join('')}`;
+  const bt = o.role === 'bat' || o.role === 'two', V = [['', '얼굴과 몸'], ...(bt ? [['b', '타격 장비']] : []), ['f', '글러브'], ['a', '신발·밴드'], ...(bt ? [['p', '빠던']] : [])]; if (!V.some(v => v[0] === gearView)) gearView = '';
+  return `<div class="seg sg4">${V.map(([k, n]) => `<button data-gv="${k}" class="${gearView === k ? 'on' : ''}">${n}</button>`).join('')}</div>${gearView === 'p' ? '<p class="note">누르면 선수가 시범을 보여 줘요. 홈런을 치고 빠던 버튼을 누르면 이 동작이 나와요.</p>' : gearView && o.eq ? '<p class="note">기본으로 두면 착용한 장비의 브랜드 색이 나와요.</p>' : ''}<div class="row fr"><button data-lrd="1">무작위로 섞기</button><button data-lrd="0">기본으로</button></div>${gearView ? '' : `<h3>피부색</h3><div class="fms lks">${SKIN.map((c, i) => sw('skin', i / 5 + .1, c, i + 1 + '번', Math.floor((o.skin || 0) * 5) === i)).join('')}</div>`}${Object.entries(LOOK).filter(([k, g]) => (g.g || '') === gearView).map(([k, g]) => g.g === 'p' ? `<h3>${g.n}</h3><div class="fms">${Object.entries(g.o).map(([v, [n, d]]) => `<button data-lk="${k}" data-lv="${v}" class="${l[k] === v ? 'on' : ''}" aria-pressed="${l[k] === v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>` : `<h3>${g.n}</h3><div class="fms lks">${Object.entries(g.o).map(([v, [n, c]]) => g.c ? sw(k, v, c || 'linear-gradient(135deg,#8b9793 50%,#4c5854 50%)', n, l[k] === v) : `<button data-lk="${k}" data-lv="${v}" class="${l[k] === v ? 'on' : ''}" aria-pressed="${l[k] === v}"><b>${n}</b></button>`).join('')}</div>`).join('')}`;
 }
 const kindSeg = K => `<div class="seg">${[...K, 'look'].map(k => `<button data-fkd="${k}" class="${fkind === k ? 'on' : ''}">${{ bat: '타격폼', pit: '투구폼', look: '외형' }[k]}</button>`).join('')}</div>`;
 function bindFormTab() {
