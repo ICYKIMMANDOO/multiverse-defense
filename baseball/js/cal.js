@@ -56,10 +56,10 @@ function calSheet() { // 화살표, 옆으로 밀기, 방향키, 달 이름으�
 function fxLayer(cls, html) { let e = $('fxl'); if (!e) { e = document.createElement('div'); e.id = 'fxl'; document.body.append(e); } e.className = cls; e.innerHTML = html; e.hidden = false; e.skip = false; e.onpointerdown = () => { e.skip = true; }; void e.offsetWidth; e.classList.add('in'); return e; }
 const fxNap = (e, s) => new Promise(ok => { if (e.skip) return ok(); let t = 0; const f = (_, dt) => { t += dt; if (t >= s || e.skip) { Loop.fns.delete(f); ok(); } }; Loop.fns.add(f); });
 const fxOut = e => { const k = e.key = {}; e.classList.add('out'); setTimeout(() => { if (e.key === k && e.classList.contains('out')) { e.hidden = true; e.innerHTML = ''; } }, 420); };
-const vsSide = (t, c, sub, big) => `<div class="vh ${c}" style="--c:${t.c1};--k:${ink(t.c1)};--c2:${t.c2}"><div>${big}<b>${t.ab}</b><span>${t.full}</span><small>${sub}</small></div></div>`;
+const vsSide = (t, c, sub, big) => `<div class="vh ${c}" style="--c:${t.c1};--k:${ink(t.c1)};--c2:${t.c2}"><div>${big}${flag(t.id)}<b>${t.ab}</b><span>${t.full}</span><small>${sub}</small></div></div>`;
 async function vsIn(c) { // 경기 전: 두 팀이 부딪친다
   if (Opt.fast || c.nofx) return null; const rec = t => { const r = !S.hs && !c.nat && isTop(S) && S.stand[t.id]; return r ? recT(r) : t === c.my ? '우리 팀' : '상대 팀'; }, [a, h] = c.home ? [c.opp, c.my] : [c.my, c.opp], nx = !c.nat && calNext(S);
-  const e = fxLayer('vsx', `${vsSide(a, 'a', rec(a), '')}${vsSide(h, 'h', rec(h), '')}<div class="vm"><i>대</i></div><p class="vt"><b>${c.title || '정규시즌'}</b>${nx ? `<span>${dText(nx.t)}</span>` : ''}</p>`); Snd.whiff(); await fxNap(e, .34); if (!e.skip) { Snd.boom(); Snd.cheer(.6); } await fxNap(e, 1.5); return e;
+  const e = fxLayer('vsx', `${vsSide(a, 'a', rec(a), '')}${vsSide(h, 'h', rec(h), '')}<div class="vm"><i>대</i></div><p class="vt"><b>${c.title || '정규시즌'}</b>${nx ? `<span>${dText(nx.t)}</span>` : ''}<span>${airText()}</span></p>`); Snd.whiff(); await fxNap(e, .34); if (!e.skip) { Snd.boom(); Snd.cheer(.6); } await fxNap(e, 1.5); return e;
 }
 async function finale(c, R) { // 경기 종료: 최종 점수와 승패
   if (Opt.fast || !R.score) return; const w = resOf(R.win), me = c.home ? 'h' : 'a', [a, h] = c.home ? [c.opp, c.my] : [c.my, c.opp], sc = c.home ? [R.score[1], R.score[0]] : R.score; const e = fxLayer('vsx fin', `${vsSide(a, 'a', '', '<em>0</em>')}${vsSide(h, 'h', '', '<em>0</em>')}<div class="vs1 ${RC1[w]}"><b>${['패배', '승리', '무승부'][w]}</b></div><p class="vt"><b>경기 종료</b></p>`);

@@ -55,8 +55,7 @@ const TEAMS = {
   ],
 };
 for (const l in TEAMS) TEAMS[l].forEach(t => { t.full = t.full.trim(); t.lg = l; });
-const NATION = { kor: T('kor', '대한민국', '', 'KOR', '#0b2d6b', '#cd2e3a', [99, 122, 99, 3]), jpn: T('jpn', '일본', '', 'JPN', '#1a2a4f', '#bc002d', [99, 122, 99, 3]) };
-NATION.kor.full = '대한민국'; NATION.jpn.full = '일본';
+const NATION = {}; // nation.js에서 채운다
 // 고등학교: 전부 가상의 학교. str은 전력 보정
 const HP_ = [95, 118, 95, 2.4], H = (id, n, c1, c2, str, d) => Object.assign(T(id, n, '', n.replace('고등학교', '고').replace(' 고교', ''), c1, c2, HP_), { full: n, str, d });
 const SCHOOLS = {

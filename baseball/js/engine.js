@@ -46,6 +46,7 @@ function contact({ dx, dy, dt, r, tw, pow, kind, bh, px, gb }) {
 /* ── 타구 물리 ── */
 const fence = (park, deg) => { const a = Math.min(1, Math.abs(deg) / 45), e = deg < 0 ? park[0] : park[2]; return e + (park[1] - e) * Math.sin((1 - a) * Math.PI / 2); };
 const STEP = 1 / 60;
+const Air = { x: 0, z: 0, d: 1, k: '', v: 0 }; // 바람(m/s)과 공기 저항. 경기 시작 때 정한다
 function flyBall(ev, la, spray, park, y0 = .9) {
   const v = ev / 3.6, a = la * Math.PI / 180, s = spray * Math.PI / 180;
   let x = 0, y = y0, z = 0, vx = Math.cos(a) * Math.sin(s) * v, vz = -Math.cos(a) * Math.cos(s) * v, vy = Math.sin(a) * v;
@@ -54,8 +55,8 @@ function flyBall(ev, la, spray, park, y0 = .9) {
     pts.push(x, y, z);
     const sp = Math.hypot(vx, vy, vz), h = Math.hypot(vx, vz) || 1e-6;
     if (y > .05 || vy > .3) {
-      const d = .0052 * sp, L = lift * sp * Math.exp(-i * STEP / 5);
-      vx += (-d * vx - L * vy * vx / h) * STEP; vz += (-d * vz - L * vy * vz / h) * STEP; vy += (-9.8 - d * vy + L * h) * STEP;
+      const d = .0052 * sp * Air.d, L = lift * sp * Math.exp(-i * STEP / 5);
+      vx += (d * (Air.x - vx) - L * vy * vx / h) * STEP; vz += (d * (Air.z - vz) - L * vy * vz / h) * STEP; vy += (-9.8 - d * vy + L * h) * STEP;
     } else { const k = Math.exp(-.62 * STEP); vx *= k; vz *= k; vy = 0; y = .04; }
     x += vx * STEP; y += vy * STEP; z += vz * STEP; maxY = Math.max(maxY, y);
     if (y <= .04 && vy < 0) {
