@@ -37,7 +37,7 @@ function contact({ dx, dy, dt, r, tw, pow, kind, bh, px, gb }) {
   if (kind === 'bunt') { const pop = n > .75 && chance(.45), fl = chance(.16 + n * .22); const sp = gauss() * 20 + px * 30; return { res: fl || Math.abs(sp) > 45 ? 'foul' : 'fair', n, t, q: .3, ev: pop ? rand(42, 58) : rand(26, 48), la: pop ? rand(45, 62) : rand(-22, -4), spray: fl ? Math.sign(sp || 1) * rand(50, 75) : sp }; }
   const q = clamp((1 - n * n * .7) * (1 - t * t * .5), 0, 1), perfect = n < .34 && Math.abs(t) < .24;
   const ev = 84 + (perfect ? 1.05 : q) * (73 + pow * .3) + s.ev + gauss() * 3;
-  let la = 13 + dy / (r * s.r) * 31 + s.la + gauss() * (3 + 9 * (1 - q)) - (gb ? 9 : 0);
+  let la = 13 + dy / (r * s.r) * 31 + s.la + gauss() * (3 + 9 * (1 - q)) - (gb || 0) * .6;
   let spray = t * 43 * bh + px * 18 + gauss() * (3 + 11 * (1 - q)); // 우타: 빠르면 왼쪽(-)
   if (perfect) la = clamp(la, 12, 33);
   if (chance((1 - q) * .42)) return { res: 'foul', n, t, q, ev, la, spray: Math.sign(spray || 1) * rand(50, 80) };
@@ -177,8 +177,8 @@ function aiSwing(b, P, c, tr = {}) {
   if (c.balls === 3 && c.strikes < 2) p *= .72; if (c.balls + c.strikes === 0) p *= .72;
   if (!chance(clamp(p, 0, .97))) return null;
   const dv = c.last ? P.kmh - c.last.kmh : 0, hot = Math.max(0, P.kmh - 141) * .0009;
-  const kx = 1 + ((tr.k9 ?? 60) - 60) * (c.strikes === 2 ? .0035 : .0015); const sT = kx * (.05 + hot * 2 + (tr.decep ? .009 : 0)) * (c.same > 1 ? .8 : 1) * (1 - (b.con - 60) * .004);
-  const sL = kx * (.09 + brk * .1 + o * .28 + (tr.ko && c.strikes === 2 ? .03 : 0)) * (1 - (b.con - 60) * .006) * (c.same > 1 ? .85 : 1);
+  const kx = 1 + ((tr.k9 ?? 60) - 60) * (c.strikes === 2 ? .0035 : .0015); const sT = kx * (.05 + hot * 2 + (tr.kt || 0) * .0006) * (c.same > 1 ? .8 : 1) * (1 - (b.con - 60) * .004);
+  const sL = kx * (.09 + brk * .1 + o * .28 + (tr.wh || 0) * .002) * (1 - (b.con - 60) * .006) * (c.same > 1 ? .85 : 1);
   return { dt: gauss() * sT + clamp(dv, -22, 22) * .0011, dx: gauss() * sL, dy: gauss() * sL + (P.by < -.2 ? -.02 : .01),
     r: .154, tw: .1, pow: b.pow, kind: c.strikes < 2 && b.pow > 66 && chance(.3) ? 'pow' : 'nor', bh: b.bh, px: P.x, gb: tr.gb };
 }
