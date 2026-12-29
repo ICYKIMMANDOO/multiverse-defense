@@ -60,7 +60,7 @@ class Player {
     if (this.bat && P.g) { const g = V3(...P.g), d = V3(...P.d).normalize(); this.bat.position.copy(g).addScaledVector(d, -.03); this.bat.quaternion.setFromUnitVectors(UP, d); if (!P.free) { hl = g.clone().addScaledVector(d, .03); hr = g.clone().addScaledVector(d, .13); } }
     const toT = v => v.applyMatrix4(iT), dirT = v => v.transformDirection(iT), dirH = v => v.transformDirection(iH);
     const ep = P.ep || [0, -.7, -.7]; this.ik(this.arm.l, .205, .47, 0, toT(hl), V3(.45, ep[1], ep[2]), .28, .29); this.ik(this.arm.r, -.205, .47, 0, toT(hr), V3(-.45, ep[1], ep[2]), .28, .29);
-    const kp = P.kp || .25; for (const [k, s, foot] of [['l', 1, P.fl], ['r', -1, P.fr]]) this.ik(this.leg[k], s * .095, -.04, 0, V3(...foot).applyMatrix4(iH), dirH(fwd.clone().add(V3(s * kp, 0, 0).applyEuler(h.rotation))), .42, .43);
+    const kp = P.kp || .25; for (const [k, s, foot] of [['l', 1, P.fl], ['r', -1, P.fr]]) this.ik(this.leg[k], s * .095, -.04, 0, V3(...foot).applyMatrix4(iH), dirH(fwd.clone().add(V3(s * kp, 0, 0).applyEuler(h.rotation)).add(V3(0, h.position.y > .65 ? clamp((foot[1] - h.position.y + .14) * 9, 0, 2.2) : 0, 0))), .42, .43);
     this.sh.position.set(P.h[0] * (this.mirror ? -1 : 1), .02, P.h[2]);
   }
   play(clip, dur, o = {}) { if (o.blend && this.pose) this.bl = { p: this.pose, t: 0, d: o.blend }; this.anim = { clip, dur, t: 0, ...o }; return this; }
