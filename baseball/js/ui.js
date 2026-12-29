@@ -87,7 +87,7 @@ function homeTab() {
   const n = S.news[0]; return head + showBar() + prom + main + `<h2>올 시즌${isTop(S) ? '' : ' (' + L.levels[S.lv] + ')'}</h2>${seasonLine()}<div class="news1"><b>${esc(n.t)}</b><span>${esc(n.b)}</span></div>`;
 }
 const trainMain = () => `<h2>이번 주 훈련</h2><div class="trains">${TRAIN.filter(t => t.k === 'all' || (t.k === 'bat' ? isBat(S) : isPit(S))).map(t => { const e = trainCost(t); return `<button data-tr="${t.id}" ${e > 0 && S.en < e * .5 ? 'disabled' : ''}>${tIcon(t.id)}<b>${t.n}</b><span>${t.d}</span><small>${DRILL[t.id] ? '미션: ' + DRILL[t.id].m : '컨디션도 좋아져요'}</small><em class="${e < 0 ? 'p' : ''}">체력 ${e < 0 ? '+' : '-'}${Math.abs(e)}</em></button>`; }).join('')}</div>`;
-const trainCost = t => t.e < 0 ? t.e : Math.round(t.e * (S.traits.includes('iron') ? .7 : 1));
+const trainCost = t => t.e < 0 ? Math.round(t.e * (1 + trFx(S, 'rest') / 100)) : Math.round(t.e * (1 - trFx(S, 'en') / 100));
 const bind = {
   home() {
     on('#xpg', () => pgSheet()); on('#xmo', () => moSheet());
@@ -95,7 +95,7 @@ const bind = {
   },
   grow() {
     on('[data-up]', b => { const a = b.dataset.up, c = tokCost(S, a); if (S.gp < c * 10 || S.r[a] >= 99) return Snd.no(); S.gp -= c * 10; gain(S, a, Math.max(0, xpNeed(S, a) - (S.xp[a] || 0)) + .001); Snd.up(); save(); hub(); });
-    on('[data-gt]', b => { gtab = b.dataset.gt; Snd.tap(); hub(); document.querySelector('.body').scrollTop = 0; }); on('[data-tt]', async b => { const k = b.dataset.tt, t = TRAITS[k]; if (S.traits.includes(k)) return; if (S.tp < t.c) { Snd.no(); return msg(t.n, `<p>${t.d}</p><p>특성 포인트 ${t.c}점이 필요해요. 지금 ${S.tp}점이 있어요. 종합 능력치가 3 오를 때마다 1점을 얻어요.</p>`); } if (await HUD.ask(t.n, `${t.d}. 특성 포인트 ${t.c}점을 써요.`, ['배우기', '나중에']) === 0) { S.tp -= t.c; S.traits.push(k); Snd.fanfare(); save(); hub(); } });
+    on('[data-gt]', b => { gtab = b.dataset.gt; Snd.tap(); hub(); document.querySelector('.body').scrollTop = 0; }); bindTraits();
     on('#xau', () => autoSheet(gtab === 'bat' ? HIT : PIT)); if (isPit(S)) bindPitch();
   },
   league() { on('[data-lt]', b => { ltab = b.dataset.lt; Snd.tap(); hub(); }); },
@@ -108,8 +108,8 @@ let gtab = '';
 function growTab() { // 성장: 한 화면에 한 가지씩
   const at = l => `<div class="attrs">${l.map(a => { const need = xpNeed(S, a), x = S.xp[a] || 0, g = gearBonus(S, a), v = rate(S, a), left = tokCost(S, a); return `<div><span class="gr g${grade(v)}">${grade(v)}</span><div><b>${ATTR[a][0]} <em>${v}</em>${g ? `<small>장비 +${g}</small>` : ''}</b><p>${ATTR[a][1]}</p>${bar(x / need * 100, 'r')}</div><button data-up="${a}" ${S.gp < left * 10 || S.r[a] >= 99 ? 'disabled' : ''}>${S.r[a] >= 99 ? '최대' : '+1'}<small>${S.r[a] >= 99 ? '' : `토큰 ${left}개`}</small></button></div>`; }).join('')}</div>`;
   const T = [...(isBat(S) ? [['bat', '타격']] : []), ...(isPit(S) ? [['pit', '투구'], ['ptc', '구종']] : []), ['tr', '특성']]; if (!T.some(t => t[0] === gtab)) gtab = T[0][0];
-  const auto = `<div class="row"><button id="xau" ${tokN() ? '' : 'disabled'}>토큰 자동으로 쓰기</button></div>`, tr = Object.entries(TRAITS).filter(([, t]) => t.k === 'all' || (t.k === 'bat' ? isBat(S) : isPit(S)));
-  const page = { bat: () => auto + at(HIT) + radar(S, HIT), pit: () => auto + at(PIT) + radar(S, PIT), ptc: () => pitchTab(), tr: () => `<p class="note">종합이 오르면 특성 포인트를 받아요. 지금 <b>${S.tp}점</b> 있어요.</p><div class="traits">${tr.map(([k, t]) => `<button data-tt="${k}" class="${S.traits.includes(k) ? 'on' : S.tp >= t.c ? 'can' : ''}"><b>${t.n}</b><span>${t.d}</span><small>${S.traits.includes(k) ? '보유' : t.c + '점'}</small></button>`).join('')}</div>` };
+  const auto = `<div class="row"><button id="xau" ${tokN() ? '' : 'disabled'}>토큰 자동으로 쓰기</button></div>`;
+  const page = { bat: () => auto + at(HIT) + radar(S, HIT), pit: () => auto + at(PIT) + radar(S, PIT), ptc: () => pitchTab(), tr: () => traitTab() };
   return `<div class="seg stick">${T.map(([k, n]) => `<button data-gt="${k}" class="${gtab === k ? 'on' : ''}">${n}${k === 'tr' && S.tp ? ` ${S.tp}` : ''}</button>`).join('')}</div>${page[gtab]()}`;
 }
 let ltab = 'rank';
@@ -128,7 +128,7 @@ function careerTab() {
 /* ── 주간 진행 ── */
 function flash(t) { let e = $('flash'); if (!e) { e = document.createElement('div'); e.id = 'flash'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.className = ''; void e.offsetWidth; e.className = 'on'; }
 function matchCfg(oppId, home, o = {}) {
-  const top = LG(S).levels.length - 1, lv = o.nat ? top : rosLv(S), my = o.my || team(), me = meAsPlayer(S), tr = Math.floor(S.trust); return { me, my, opp: teamById(oppId), home, myR: roster(my.id, S.year, lv, S.lg), opR: roster(oppId, S.year, lv, S.lg), tod: todOf(), slot: tr > 78 ? 3 : tr > 62 ? 2 : tr > 45 ? 5 : tr > 25 ? 6 : 8, bat: isBat(S), pit: isPit(S), closer: S.role === 'cl', tr: S.traits, form: S.form - (S.en < 25 ? 1 : 0), maxInn: o.post || S.hs || S.lg === 'mlb' ? 99 : LG(S).maxInn, ghost: (S.lg === 'mlb' || S.hs) && !o.post, osp: (S.wk + 1) % 4, sp: S.wk % 5, gearBat: S.eq.bat ? Math.max(1, S.eq.bat.r) : 0, heat: o.nat ? 0 : clamp((ovr(S) - lvBase(S) - 6) / 28, 0, 1), ...o };
+  const top = LG(S).levels.length - 1, lv = o.nat ? top : rosLv(S), my = o.my || team(), me = meAsPlayer(S), tr = Math.floor(S.trust), TR = trOf(S), X = fxOf(TR, {}, 1); me.spd = Math.min(99, me.spd + X.spd); me.fld = Math.min(99, me.fld + X.fld); return { me, my, opp: teamById(oppId), home, myR: roster(my.id, S.year, lv, S.lg), opR: roster(oppId, S.year, lv, S.lg), tod: todOf(), slot: tr > 78 ? 3 : tr > 62 ? 2 : tr > 45 ? 5 : tr > 25 ? 6 : 8, bat: isBat(S), pit: isPit(S), closer: S.role === 'cl', tr: TR, form: S.form - (S.en < 25 ? 1 : 0), maxInn: o.post || S.hs || S.lg === 'mlb' ? 99 : LG(S).maxInn, ghost: (S.lg === 'mlb' || S.hs) && !o.post, osp: (S.wk + 1) % 4, sp: S.wk % 5, gearBat: S.eq.bat ? Math.max(1, S.eq.bat.r) : 0, heat: o.nat ? 0 : clamp((ovr(S) - lvBase(S) - 6) / 28, 0, 1), ...o };
 }
 async function play(cfg) { busy = true; Stage.insetX = 0; let R; try { R = await new Match(cfg).run(); } catch (e) { console.error(e); R = null; HUD.hide(); } busy = false; return R; }
 async function playWeek() {

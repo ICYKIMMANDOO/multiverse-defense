@@ -18,7 +18,7 @@ const pgName = r => PACKS[r] ? PACKS[r].n : ({ t: '토큰 ', c: '코인 ', p: '�
 const pgLv = S => Math.min(PG.length, Math.floor(S.pg.xp / PGX));
 function pgGive(S, r) { const n = +r.slice(1); if (r[0] === 't') S.gp += n * 10; else if (r[0] === 'c') S.coin += n; else if (r === 'p1') S.tp++; }
 function pgOf(S) { if (!S.pg || S.pg.y !== S.year) { if (S.pg) for (const r of PG.slice(S.pg.got, pgLv(S))) PACKS[r] ? S.coin += PACKS[r].c : pgGive(S, r); S.pg = { y: S.year, xp: 0, got: 0 }; } return S.pg; } // 해가 바뀌면 못 받은 보상을 챙겨 주고 새로 시작
-function pgAdd(S, x) { const p = pgOf(S), a = pgLv(S); p.xp = Math.min(PG.length * PGX, p.xp + x); return pgLv(S) - a; }
+function pgAdd(S, x) { const p = pgOf(S), a = pgLv(S); p.xp = Math.min(PG.length * PGX, p.xp + Math.round(x * (1 + trFx(S, 'pg') / 100))); return pgLv(S) - a; }
 function showBar() { const p = pgOf(S), l = pgLv(S), n = l - p.got, M = moList(); return `<div class="exb"><button id="xpg"><b>시즌 프로그램</b><span>${l}단계${l < PG.length ? `, 다음까지 ${PGX - p.xp % PGX}점` : ' 완료'}</span>${bar(l < PG.length ? p.xp % PGX : 100, 'r')}${n ? `<em>보상 ${n}개</em>` : ''}</button><button id="xmo"><b>모먼트</b><span>명장면에 도전하기</span><small>${M.filter(m => S.mo[m.id]).length} / ${M.length} 달성</small></button></div>`; }
 async function pgSheet() {
   const p = pgOf(S), l = pgLv(S), n = l - p.got; const r = await HUD.sheet(`<p class="when">${S.year} 시즌 프로그램</p><h2>${l}단계</h2><p>직접 경기를 뛰고, 경기 목표와 훈련 미션을 해내면 점수가 쌓여요.</p><div class="pgs">${PG.map((x, i) => `<div class="${i < p.got ? 'got' : i < l ? 'can' : ''}"><i>${i + 1}</i><b>${pgName(x)}</b><span>${i < p.got ? '받음' : i < l ? '받기 가능' : ''}</span></div>`).join('')}</div><div class="row">${n ? `<button data-r="1" class="pri">보상 ${n}개 받기</button>` : ''}<button data-r="0">닫기</button></div>`, true);
@@ -112,6 +112,7 @@ async function autoSheet(list) { const g = autoUp(list, true), k = Object.keys(g
 
 /* ── 저장 기록 다듬기: 붙여 넣은 코드도 이 모양만 남긴다 ── */
 function cleanX(S) {
+  cleanTr(S);
   const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, p = S.pg; if (p) S.pg = typeof p === 'object' && Number.isFinite(p.y) ? { y: p.y, xp: n(p.xp, 0, PG.length * PGX), got: n(p.got, 0, PG.length) } : null; if (!S.pg) S.pg = { y: S.year, xp: 0, got: 0 };
   const h = S.hz && typeof S.hz === 'object' ? S.hz : {}, z = Array.isArray(h.z) ? h.z : []; S.hz = { z: Array.from({ length: 9 }, (_, i) => { const c = Array.isArray(z[i]) ? z[i] : [], a = n(c[0], 0, 99999); return [a, n(c[1], 0, a)]; }), s: (Array.isArray(h.s) ? h.s : []).filter(Array.isArray).slice(-100).map(c => [n(c[0], -200, 200), n(c[1], -200, 50), n(c[2], 0, 2)]) };
   const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; if (typeof S.song !== 'string' || !Object.hasOwn(SONGS, S.song)) S.song = 'rock'; return S;

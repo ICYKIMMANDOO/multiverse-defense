@@ -132,11 +132,11 @@ function applyGame(S, R, post) {
   if (R.bat.pa) { R.bat.g = 1; sc += scoreBat(R.bat); if (!post) addTo(bb, R.bat); }
   if (R.pit.outs || R.pit.h || R.pit.bb) { R.pit.g = 1; sc += scorePit(R.pit); if (!post) addTo(bp, R.pit); }
   if (R.fd) { sc += R.fd.good * 1.3 + R.fd.great * 1.5 - R.fd.err * 1.8; if (R.fd.good) out.fld = gain(S, 'fld', R.fd.good * 3 + R.fd.great * 4); }
-  out.gp = Math.max(1, Math.round(clamp(9 + sc * 2.2, 5, 48) * (post ? 1.6 : 1) / 10)) * 10; out.coin = Math.round(R.auto ? 12 + clamp(sc, 0, 10) : clamp(26 + sc * 2.4, 20, 65) + (R.win ? 10 : 0) + (post ? 20 : 0)); out.gp += goalPay(R) * 10; S.coin += out.coin; S.gp += out.gp; pgAdd(S, R.auto ? 12 : 55 + (R.goals || []).reduce((a, g, i) => a + (g.ok ? 15 + i * 10 : 0), 0));
-  const star = S.traits.includes('star') ? 1.4 : 1, lvl = isTop(S) ? 3 : 1;
+  out.gp = Math.max(1, Math.round(clamp(9 + sc * 2.2, 5, 48) * (post ? 1.6 : 1) / 10)) * 10; out.coin = Math.round(R.auto ? 12 + clamp(sc, 0, 10) : clamp(26 + sc * 2.4, 20, 65) + (R.win ? 10 : 0) + (post ? 20 : 0)); const X = fxOf(trOf(S), {}, 1); out.gp += Math.floor(out.gp / 10 * X.tok / 100 + Math.random()) * 10; out.coin = Math.round(out.coin * (1 + X.coin / 100)); out.gp += goalPay(R) * 10; S.coin += out.coin; S.gp += out.gp; pgAdd(S, R.auto ? 12 : 55 + (R.goals || []).reduce((a, g, i) => a + (g.ok ? 15 + i * 10 : 0), 0));
+  const star = 1 + X.fans / 100, lvl = isTop(S) ? 3 : 1;
   out.fans = Math.round(Math.max(1, (4 + sc * 2.4 + (R.bat.hr || 0) * 8 + (R.flip || 0) * 14 + (R.win ? 3 : 0)) * lvl * star * (1 + S.fans / 9000))); S.fans += out.fans;
-  out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); S.trust = clamp(S.trust + out.trust, 0, 100);
-  S.form = clamp(S.form + (sc > 5 ? 1 : sc < 0 ? -1 : 0), -3, 3); S.en = clamp(S.en - (isPit(S) && S.role !== 'cl' ? 15 : 9) * (S.traits.includes('iron') ? .7 : 1), 0, 100);
+  out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); if (out.trust > 0) out.trust = Math.round(out.trust * (1 + X.tru / 100)); S.trust = clamp(S.trust + out.trust, 0, 100);
+  S.form = clamp(S.form + (sc > 5 ? 1 : sc < 0 && !chance(X.slump / 100) ? -1 : 0), -3, 3); S.en = clamp(S.en - (isPit(S) && S.role !== 'cl' ? 15 : 9) * (1 - X.en / 100), 0, 100);
   out.sc = sc; return out;
 }
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
@@ -202,7 +202,7 @@ function closeSeason(S, champ) {
   const top = isTop(S) || S.topWk > 0, rank = rows(S).findIndex(r => r.id === S.team) + 1; const aw = S.flags.aw || [];
   S.hist.push({ y: S.year, age: S.age, team: S.team, lg: S.lg, lv: top ? LG(S).name : LG(S).levels[S.lv], top, b: { ...(top ? S.sb : S.min.b) }, p: { ...(top ? S.sp : S.min.p) }, aw: champ ? [...aw, '우승'] : aw, ovr: ovr(S), rank });
   addTo(S.cb, S.sb); addTo(S.cp, S.sp); aw.forEach(a => S.awards.push({ y: S.year, a })); if (champ) S.awards.push({ y: S.year, a: LG(S).final + ' 우승' });
-  if (S.topWk >= 8) S.svc++; S.gp += aw.length * 30 + (champ ? 60 : 0); S.tp += Math.min(3, aw.length) + (champ ? 1 : 0); S.fans += aw.length * 700 + (champ ? 1500 : 0);
+  if (S.topWk >= 8) S.svc++; S.gp += aw.length * 30 + (champ ? 60 : 0); S.tp += 2 + Math.min(3, aw.length) + (champ ? 1 : 0); S.fans += aw.length * 700 + (champ ? 1500 : 0);
 }
 const marketPay = (S, lg = S.lg) => { const o = ovr(S); return lg === 'kbo' ? Math.max(3000, Math.round(3000 * Math.exp((o - 57) * .118) / 500) * 500) : Math.max(78, Math.round(78 * Math.exp((o - 65) * .142))); };
 function offers(S) { // 다음 시즌 계약 제안
