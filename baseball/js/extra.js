@@ -91,17 +91,6 @@ async function walkUp(s, pit) {
   const po = Stage.cam.aspect < .8, D = po ? 4.6 : 3.4, cam = (a, snap) => Stage.view([x + Math.sin(a) * D, .75, z + Math.cos(a) * D * dir], [x, 1.22, z], po ? 44 : 36, snap); cam(.75, true); const sk = skipper(); await run2(s, sk, (_, t) => { cam(.75 - t * .32); Stage.k = 9; return t > 3; }); sk.end(); band(''); p.root.rotation.y = R0; p.idle = p.stn;
 }
 
-/* ── 홈런 다시 보기: 옆에서 느리게, 그다음 외야에서 ── */
-async function replay(s, ball, P, bh) {
-  if (Opt.fast || s.derby || s.quit || s.auto) return; s.dressBatter(); s.runners(); HUD.mode('play', s); Stage.setBall(null); const bt = Stage.people.b, b = Stage.ball.position, sk = skipper(); band('<b>다시 보기</b><span>화면을 누르면 넘어가요</span>', 'rp'); let t = -.42, sw = 0, cut = 0, bang = 0; const po = Stage.cam.aspect < .8, e = (ball.n - 1) * 3, ex = ball.pts[e], ez = ball.pts[e + 2], end = (ball.n - 1) * STEP;
-  Stage.trailOn = false; Stage.view([-bh * 3.6, 1.15, -2.1], [0, 1, .1], po ? 62 : 44, true); Stage.slow = .3;
-  await run2(s, sk, dt => {
-    t += dt; if (!sw && t > -.231) { sw = 1; bt.play(swingClip(P.y, 1, bt.fb), .55, { back: .4 }); } bt.ld = sw ? 0 : 1; const v = new THREE.Vector3();
-    if (t < 0) { pitchPos(P, 1 + t / P.T, v); Stage.setBall(v); } else { if (!bang) { bang = 1; Snd.bat(1); Stage.pts.material.size = .16; Stage.burst(P.x, P.y, 0, 18, ['#fff', '#ffe9a8'], 4, .5, -2); Stage.startTrail('#ffd257', .8); } if (t > .16 && !cut) { cut = 1; t = Math.max(t, end - 1.9); Stage.trailOn = false; Stage.trH.length = 0; Stage.view([ex * .5 + 4, 2.6, ez * .5], [ex * .8, 14, ez * .8], po ? 66 : 48, true); Stage.slow = .85; Snd.cheer(1); }
-      const i = Math.min(ball.n - 1, t / STEP), a = Math.floor(i), c = Math.min(ball.n - 1, a + 1), u = i - a, q = ball.pts; v.set(lerp(q[a * 3], q[c * 3], u), lerp(q[a * 3 + 1], q[c * 3 + 1], u), lerp(q[a * 3 + 2], q[c * 3 + 2], u)); Stage.setBall(v); if (cut) { if (cut++ === 2) Stage.startTrail('#ffd257', .8); Stage.camT.l.copy(b); Stage.k = 12; } } return t >= end + .25;
-  }); Stage.slow = 1; Stage.trailOn = false; Stage.setBall(null); sk.end(); band('');
-}
-
 /* ── 중계 음성: 기기에 있는 한국어 목소리를 쓴다 ── */
 const canCast = 'speechSynthesis' in window;
 function cast(t) { if (!Opt.cast || !Opt.vol || !canCast || !HUD.m) return; try { const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]*>/g, '')); u.lang = 'ko-KR'; u.rate = 1.2; u.volume = Opt.vol; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { } }
@@ -112,7 +101,7 @@ async function autoSheet(list) { const g = autoUp(list, true), k = Object.keys(g
 
 /* ── 저장 기록 다듬기: 붙여 넣은 코드도 이 모양만 남긴다 ── */
 function cleanX(S) {
-  cleanTr(S); cleanCal(S);
+  cleanTr(S); cleanCal(S); cleanHr(S);
   const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, p = S.pg; if (p) S.pg = typeof p === 'object' && Number.isFinite(p.y) ? { y: p.y, xp: n(p.xp, 0, PG.length * PGX), got: n(p.got, 0, PG.length) } : null; if (!S.pg) S.pg = { y: S.year, xp: 0, got: 0 };
   const h = S.hz && typeof S.hz === 'object' ? S.hz : {}, z = Array.isArray(h.z) ? h.z : []; S.hz = { z: Array.from({ length: 9 }, (_, i) => { const c = Array.isArray(z[i]) ? z[i] : [], a = n(c[0], 0, 99999); return [a, n(c[1], 0, a)]; }), s: (Array.isArray(h.s) ? h.s : []).filter(Array.isArray).slice(-100).map(c => [n(c[0], -200, 200), n(c[1], -200, 50), n(c[2], 0, 2)]) };
   const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; if (typeof S.song !== 'string' || !Object.hasOwn(SONGS, S.song)) S.song = 'rock'; return S;
