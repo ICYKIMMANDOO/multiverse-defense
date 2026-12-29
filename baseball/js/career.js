@@ -81,7 +81,7 @@ function projPick(S, v = stock(S)) { // 스카우트 평가 → 전체 순번. 0
   const n = TEAMS[S.lg].length, R = DRAFT[S.lg].rounds; if (v < 9) return 0; return clamp(Math.ceil(Math.pow(clamp(1 - v / 88, 0, 1), 1.55) * n * R), 1, n * R);
 }
 const pickText = (S, k) => { const n = TEAMS[S.lg].length; return k ? `${Math.ceil(k / n)}라운드 ${(k - 1) % n + 1}순위` : '미지명'; };
-function hsAfter(S, R, sc) { const H = S.hs, d = clamp(sc * { bat: 1.15, sp: 1.35, cl: 2.3, two: .85 }[S.role] + (H.i > 2 ? 2 : 0), -5, 17); H.pt += d; R.win ? H.w++ : H.l++; if (H.i > 2 && R.win !== true) H.out = true; H.i++; S.wk = H.i + 1; S.en = clamp(S.en + 22, 0, 100); S.phase = H.out || H.i >= 6 ? 'draft' : 'train'; if (H.i >= 6 && !H.out) { S.awards.push({ y: S.year, a: S.lg === 'kbo' ? '고교 전국대회 우승' : '고교 주 대회 우승' }); H.pt += 6; } return d; }
+function hsAfter(S, R, sc) { calRec(S, [0], R); const H = S.hs, d = clamp(sc * { bat: 1.15, sp: 1.35, cl: 2.3, two: .85 }[S.role] + (H.i > 2 ? 2 : 0), -5, 17); H.pt += d; R.win ? H.w++ : H.l++; if (H.i > 2 && R.win !== true) H.out = true; H.i++; S.wk = H.i + 1; S.en = clamp(S.en + 22, 0, 100); S.phase = H.out || H.i >= 6 ? 'draft' : 'train'; if (H.i >= 6 && !H.out) { S.awards.push({ y: S.year, a: S.lg === 'kbo' ? '고교 전국대회 우승' : '고교 주 대회 우승' }); H.pt += 6; } return d; }
 function draftPick(S) { // 지명 순번과 구단 결정
   const ts = TEAMS[S.lg], n = ts.length, r = seeded('d' + S.id), ord = ts.map(t => t.id).sort(() => r() - .5); let k = projPick(S, clamp(stock(S) + gauss() * 3, 0, 100)); const D = DRAFT[S.lg];
   if (k) { const rd = Math.ceil(k / n), f = ord.indexOf(S.fav); if (rd > 1 && chance(.5)) k = (rd - 1) * n + f + 1; } // 관심 구단이 같은 라운드에서 먼저 부른다
@@ -141,11 +141,12 @@ function applyGame(S, R, post) {
 }
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
 function finishWeek(S, R) {
-  const me = nextOpp(S), top = isTop(S), o = { events: [], played: !!R };
+  const me = nextOpp(S), top = isTop(S), o = { events: [], played: !!R }, wr = [], T = S.stand[S.team];
   for (const h of [0, 1]) for (const [a, b] of pairings(S, h)) for (let i = 0; i < 3; i++) {
-    if (!h && !i && top && R && (a === S.team || b === S.team)) { if (R.win === null) { S.stand[a][2]++; S.stand[b][2]++; } else game(S, a, b, (a === S.team) === R.win ? 'W' : 'L'); } else game(S, a, b);
+    const mine = a === S.team || b === S.team, w0 = T[0], l0 = T[1];
+    if (!h && !i && top && R && (a === S.team || b === S.team)) { if (R.win === null) { S.stand[a][2]++; S.stand[b][2]++; } else game(S, a, b, (a === S.team) === R.win ? 'W' : 'L'); } else game(S, a, b); if (mine) wr.push(T[0] > w0 ? 1 : T[1] > l0 ? 0 : 2);
   }
-  const [bb, bp] = myBooks(S); let sc = 0;
+  calRec(S, wr, R); const [bb, bp] = myBooks(S); let sc = 0;
   if (isBat(S)) { o.b = simMyBat(S, 5); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
   if (S.role === 'cl') { o.p = simMyPit(S, 2); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
   S.trust = clamp(S.trust + Math.round(clamp(sc * .5 - 1, -3, 4)), 0, 100); S.cash += S.pay / LG(S).weeks; if (top) S.topWk++;

@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), wait = s => new Promise(r => Loop.timers.push({ t: s, r }));
 const Loop = { timers: [], fns: new Set(), last: 0, run(now) { requestAnimationFrame(Loop.run); const raw = Math.min(.25, (now - Loop.last) / 1000 || 0), dt = Math.min(.05, raw); Loop.last = now; for (const f of [...Loop.fns]) f(dt * Stage.slow, dt); Stage.update(dt); for (let i = Loop.timers.length - 1; i >= 0; i--) if ((Loop.timers[i].t -= dt) <= 0) Loop.timers.splice(i, 1)[0].r(); Loop.perf(raw); }, n: 0, acc: 0, perf(dt) { if (document.hidden || dt > .2) return; this.acc += dt; if (++this.n >= 90) { const f = this.n / this.acc; if (Opt.auto && f < 34 && Stage.q > 0) Stage.setQ(Stage.q - 1); this.n = this.acc = 0; } } };
 const touch = matchMedia('(pointer:coarse)').matches;
-const Opt = Object.assign({ diff: 1, fld: true, easy: touch, full: false, vol: .7, auto: true, q: touch ? 1 : 2, sens: 1.1, fast: false, cast: false }, store.get(KEY + '-opt') || {}), saveOpt = () => store.set(KEY + '-opt', Opt);
+const Opt = Object.assign({ diff: 1, fld: true, easy: touch, full: false, vol: .7, auto: true, q: touch ? 1 : 2, sens: 1.1, fast: false, cast: false, joy: true }, store.get(KEY + '-opt') || {}), saveOpt = () => store.set(KEY + '-opt', Opt);
 // 난이도: slow 공 체감 시간, tw 타이밍 허용(초), r 타격 포인트, me 투구 게이지 속도, cpu 상대 보정
 const DIFF = [{ n: '루키', d: '공이 천천히 와요. 처음이라면 여기부터', slow: 2.05, tw: .135, r: 1.15, me: 1.05, cpu: -7 }, { n: '프로', d: '적당히 긴장되는 속도', slow: 1.65, tw: .094, r: .88, me: .88, cpu: 0 }, { n: '올스타', d: '노림수 없이는 어려워요', slow: 1.36, tw: .084, r: .82, me: .74, cpu: 4 }, { n: '레전드', d: '실제 투구에 가까운 속도', slow: 1.12, tw: .076, r: .77, me: .62, cpu: 9 }];
 const D = () => DIFF[Opt.diff];
@@ -18,7 +18,10 @@ const Input = {
     cv.addEventListener('pointerup', e => { if (e.pointerId === this.ptr) this.ptr = null; }); cv.addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const k = e.code; this.keys[k] = 1; const m = { Space: 'tap', KeyS: 'tap', KeyA: 'con', KeyD: 'pow', KeyF: 'bunt', Enter: 'tap' }[k]; if (m && !(this.moveMode && /^Key/.test(k)) && !e.repeat && this.on) { e.preventDefault(); this.fire(m); } const n = /^Digit([1-5])$/.exec(k); if (n && this.onNum) this.onNum(+n[1] - 1); if (k.startsWith('Arrow') && this.on) { e.preventDefault(); this.mx = null; } });
     addEventListener('keyup', e => delete this.keys[e.code]); addEventListener('blur', () => this.keys = {});
-  }, keys: {},
+  }, keys: {}, jx: 0, jy: 0, jon: false,
+  stick(c, dt, cx, cy, rx, ry, goal) { // 조이스틱의 기울기가 곧 조준점의 위치. goal이 가까우면 살짝 끌어당긴다
+    if (!this.jon) return false; const sgn = Stage.cam.position.z < 0 ? -1 : 1; let x = cx + this.jx * rx * sgn, y = cy + this.jy * ry; if (goal && Math.hypot(x - goal.x, y - goal.y) < .24) { x = lerp(x, goal.x, .6); y = lerp(y, goal.y, .6); } const k = 1 - Math.exp(-dt * 16); c.x += (x - c.x) * k; c.y += (y - c.y) * k; return true;
+  },
   fire(k) { if (this.on) this.on(k); },
   aim(c, dt, noMouse) { // c: {x,y} 홈플레이트 평면 위 조준점
     const sgn = Stage.cam.position.z < 0 ? -1 : 1, px = Stage.px(), K = this.keys, v = .9 * dt; c.x += this.dx * px * Opt.sens * sgn; c.y -= this.dy * px * Opt.sens; this.dx = this.dy = 0;
@@ -100,9 +103,9 @@ class Match {
   async onePitch(b, p) {
     const s = this, pt = Stage.people.d0, bt = Stage.people.b, bv = Stage.ball.position; s.isBunt = 0; let P = s.derby ? s.derbyPitch() : aiPitch({ ...p, ctl: p.ctl - (p.tired || 0) * 20, vel: Math.min(97, p.vel + D().cpu * .6), brk: Math.min(97, p.brk + D().cpu * .6) }, s.balls, s.strikes, D().slow * (1 - .12 * s.heat), s.heat);
     bt.idle = bt.stn; bt.anim = null; bt.ld = 0; let mul = D().r * (1 + s.form * .03) * (1 - .22 * s.heat), tw = D().tw * (1 - .2 * s.heat), ev = -18 * s.heat; const T = s.tr, F = fxOf(T, s.onNow(), 1), F2 = fxOf(T, onPitch(P, b.bh), 2), eye = b.eye + F.eye + F2.eye; mul *= 1 + F.r / 100; tw *= 1 + F.tw / 100; HUD.fx(s);
-    let r = pciR(b.con) * mul, hitG = 0; HUD.pci(true, s.pciP, r); HUD.zone(true); let t = -(Opt.fast ? 1.05 : 1.4) - rand(Opt.fast ? .3 : .5), sw = null, rel = false, done = false, ended = null, thrown = false; const goal = { x: P.x + gauss() * clamp(.135 - eye * .0008, .05, .1), y: P.y + gauss() * clamp(.135 - eye * .0008, .05, .1) }, see = clamp(.62 - eye * .0042, .18, .55); pt.idle = pt.stn;
+    let r = pciR(b.con) * mul, hitG = 0; HUD.pci(true, s.pciP, r); HUD.zone(true); let jm = 0, t = -(Opt.fast ? 1.05 : 1.4) - rand(Opt.fast ? .3 : .5), sw = null, rel = false, done = false, ended = null, thrown = false; const goal = { x: P.x + gauss() * clamp(.135 - eye * .0008, .05, .1), y: P.y + gauss() * clamp(.135 - eye * .0008, .05, .1) }, see = clamp(.62 - eye * .0042, .18, .55); pt.idle = pt.stn;
     const showType = F.read || Opt.diff === 0;
-    HUD.tip(Opt.easy ? (touch ? '공이 점선에 맞춰질 때 화면을 탭하세요' : '공이 원에 겹칠 때 클릭 또는 스페이스') : touch ? '화면을 끌어 조준하고 버튼으로 스윙' : '마우스로 조준 · 클릭 스윙 · 우클릭 파워 · A 컨택');
+    HUD.tip(Opt.easy ? (touch ? '공이 점선에 맞춰질 때 화면을 탭하세요' : '공이 원에 겹칠 때 클릭 또는 스페이스') : joyOn() ? '조이스틱으로 조준하고 버튼으로 스윙' : touch ? '화면을 끌어 조준하고 버튼으로 스윙' : '마우스로 조준 · 클릭 스윙 · 우클릭 파워 · A 컨택');
     const res = await new Promise(ok => {
       const finish = v => { if (done) return; done = true; Loop.fns.delete(f); Input.on = null; ok(v); }; s.abort = v => finish(v);
       Input.tapMode = false; Input.on = k => { if (sw || t < 0 || t > P.T + .1) return; if (k === 'bunt' && s.derby) return; sw = { t, kind: k === 'tap' ? 'nor' : k }; const e = Stage.people.b; if (k === 'bunt') { e.anim = null; e.idle = POSE.bunt; s.isBunt = 1; return; } e.play(swingClip(P.y, 1, e.fb), .55, { next: null, blend: .07, back: .3 }); e.anim.t = .55 * .42 - .14 > 0 ? .55 * .42 - .14 : 0; Snd.whiff(); };
@@ -111,9 +114,9 @@ class Match {
         if (t >= 0) {
           if (!rel) { rel = true; Stage.startTrail('#ffffff', .35); if (s.guess && !s.derby) { hitG = guessOk(s.guess, P) ? 1 : -1; r *= hitG > 0 ? 1 + .22 * (1 + F.gs / 100) : 1 - .18 * (1 - F.gm / 100); tw *= hitG > 0 ? 1 + .18 * (1 + F.gs / 100) : 1 - .14 * (1 - F.gm / 100); } r *= 1 + F2.r / 100; tw *= 1 + F2.tw / 100; HUD.guessLock(true); if (hitG > 0) HUD.ptype('노림수 적중! ' + PITCH[P.type].n, PITCH[P.type].c); else if (showType) HUD.ptype(PITCH[P.type].n, PITCH[P.type].c); }
           const u = t / P.T; pitchPos(P, Math.min(u, 1.12), bv); if (u > 1) { bv.z = (u - 1) * 14; bv.x = P.x; bv.y = P.y - (u - 1) * .4; } Stage.setBall(bv);
-          if (Opt.easy && u > see * .7) { const k = 1 - Math.exp(-dt * 7.5); s.pciP.x += (goal.x - s.pciP.x) * k; s.pciP.y += (goal.y - s.pciP.y) * k; } HUD.ring(u > see * .55 && Opt.diff < 3 ? P : null, u, r);
+          if (Opt.easy && u > see * .7 && !jm) { const k = 1 - Math.exp(-dt * 7.5); s.pciP.x += (goal.x - s.pciP.x) * k; s.pciP.y += (goal.y - s.pciP.y) * k; } HUD.ring(u > see * .55 && Opt.diff < 3 ? P : null, u, r);
         }
-        if (!sw || s.isBunt) Input.aim(s.pciP, dt, Opt.easy); HUD.pci(true, s.pciP, r, sw && sw.kind);
+        if (!sw || s.isBunt) { if (Input.stick(s.pciP, dt, 0, .79, .36, .46, Opt.easy && t > 0 && t / P.T > see * .7 ? goal : null)) jm = t > 0 ? 1 : 0; Input.aim(s.pciP, dt, Opt.easy); } HUD.pci(true, s.pciP, r, sw && sw.kind);
         const at = P.T; if (sw && !sw.ev && t >= Math.max(at, sw.t + .14)) { sw.ev = 1; const late = s.isBunt ? Math.max(0, sw.t + .14 - at) : sw.t + .14 - at; const F3 = fxOf(T, { kp: sw.kind === 'pow', kc: sw.kind === 'con' }, 3), c = contact({ dx: P.x - s.pciP.x, dy: P.y - s.pciP.y, dt: late, r: r * (1 + F3.r / 100), tw: tw * (1 + F3.tw / 100) * (1 + (late > 0 ? F.late : F.early) / 100), pow: Math.min(99, b.pow + ev) + Math.min(32, F.ev + F2.ev + F3.ev), kind: sw.kind, bh: b.bh, px: P.x }); c.late = late; if (c.res !== 'miss') return finish(c); }
         if (t > at + .17) finish(sw ? { res: 'miss', late: sw.t + .14 - at } : { res: 'take' });
       }; Loop.fns.add(f);
@@ -182,14 +185,14 @@ class Match {
     HUD.mode(null); return res;
   }
   async throwOne(b, me) {
-    const s = this, T = s.tr, bt = Stage.people.b, pt = Stage.people.d0, bv = Stage.ball.position; bt.idle = bt.stn; bt.anim = null; bt.ld = 0; pt.idle = pt.stn; pt.anim = null; HUD.zone(true); s.sel = Math.min(s.sel || 0, me.ars.length - 1); HUD.pitchBtns(s); HUD.fx(s); HUD.tip(touch ? '구종을 고르고, 끌어서 조준한 뒤 투구' : '숫자키로 구종, 마우스로 조준, 클릭 또는 스페이스로 투구');
+    const s = this, T = s.tr, bt = Stage.people.b, pt = Stage.people.d0, bv = Stage.ball.position; bt.idle = bt.stn; bt.anim = null; bt.ld = 0; pt.idle = pt.stn; pt.anim = null; HUD.zone(true); s.sel = Math.min(s.sel || 0, me.ars.length - 1); HUD.pitchBtns(s); HUD.fx(s); HUD.tip(joyOn() ? '조이스틱으로 조준한 뒤 투구' : touch ? '구종을 고르고, 끌어서 조준한 뒤 투구' : '숫자키로 구종, 마우스로 조준, 클릭 또는 스페이스로 투구');
     const now = s.onNow(), FT = (type, P) => fxOf(T, { ...now, ff: PITCH[type].g === 'f', brk: PITCH[type].g !== 'f', ...(P && onPitch(P, b.bh)) }), F0 = fxOf(T, now, 1), ctlOf = () => Math.min(105, prOf(me, me.ars[s.sel]).c + FT(me.ars[s.sel]).ctl + s.form * 2), tired = Math.max(0, (35 - s.en) / 35), ner = s.risp ? Math.max(0, (60 - me.men) * .004) * (1 - F0.ner / 100) : 0, halfOf = () => (.05 + (ctlOf() - 50) * .0009) * (1 + FT(me.ars[s.sel]).half / 100) * (1 - tired * .3), P0 = { at: .2, half: halfOf() };
     const m = await new Promise(ok => { // 게이지: 0→1→0. 첫 탭 시작, 두번째 힘, 세번째 제구
       let ph = 0, v = 0, dir = 1, pw = .9, done = false; const sp = 1 / D().me * (1 + ner * 2 + tired * .1); const fin = x => { if (done) return; done = true; Loop.fns.delete(f); Input.on = null; Input.onNum = null; HUD.meter(null); ok(x); }; s.abort = v => fin(v);
       Input.onNum = i => { if (!ph && i < me.ars.length) { s.sel = i; HUD.pitchBtns(s); } }; Input.tapMode = false;
       const press = () => { if (s.paused) return; if (ph === 0) { P0.half = halfOf(); ph = Opt.easy ? 2 : 1; v = Opt.easy ? 1 : 0; dir = Opt.easy ? -1 : 1; pw = .92; Snd.tap(); Input.tapMode = true; HUD.locked(true); pt.play(pitchClip(pt.fp), 1.4, { next: POSE.ready }); pt.anim.t = 0; pt.hold = true; } else if (ph === 1) { pw = v; ph = 2; Snd.tap(); if (dir > 0) dir = -1; } else if (ph === 2 && dir < 0 && v < .62) fin({ pw, acc: v - P0.at }); };
       Input.on = k => { if (ph === 0 && Input.isT && k === 'tap' && !HUD.btnFire) return; press(); }; s.press = () => { HUD.btnFire = true; press(); HUD.btnFire = false; };
-      const f = dt => { if (s.paused) return; if (ph === 0) { s.mph = 0; Input.aim(s.aimP, dt); HUD.aim(s.aimP, me, s); return; } HUD.aim(s.aimP, me, s); v += dir * dt * sp * 1.12 * (ph === 2 ? .82 : 1); if (v >= 1) { v = 1; dir = -1; if (ph === 1) { ph = 2; pw = 1; } } if (pt.anim) pt.anim.t = Math.min(pt.anim.t, ph === 1 ? .5 * 1.4 * v : .98 - .5 * v); s.mv = v; s.mph = ph; HUD.meter({ v, ph, pw, ...P0, easy: Opt.easy }); if (v <= 0) fin({ pw, acc: -.2 }); }; Loop.fns.add(f);
+      const f = dt => { if (s.paused) return; if (ph === 0) { s.mph = 0; Input.stick(s.aimP, dt, 0, .79, .44, .56); Input.aim(s.aimP, dt); HUD.aim(s.aimP, me, s); return; } HUD.aim(s.aimP, me, s); v += dir * dt * sp * 1.12 * (ph === 2 ? .82 : 1); if (v >= 1) { v = 1; dir = -1; if (ph === 1) { ph = 2; pw = 1; } } if (pt.anim) pt.anim.t = Math.min(pt.anim.t, ph === 1 ? .5 * 1.4 * v : .98 - .5 * v); s.mv = v; s.mph = ph; HUD.meter({ v, ph, pw, ...P0, easy: Opt.easy }); if (v <= 0) fin({ pw, acc: -.2 }); }; Loop.fns.add(f);
     }); HUD.locked(false); Input.tapMode = false; if (m === 'auto' || s.quit) { HUD.aim(null); HUD.zone(false); return 'auto'; }
     const type = me.ars[s.sel], hot = m.pw > .965 ? (m.pw - .965) * 1.6 : 0, ctl = ctlOf(), u = prOf(me, type), off = Math.max(0, Math.abs(m.acc) - P0.half) * 1.55 + hot, a = rand(6.283), ns = .035 + (70 - ctl) * .0007 + tired * .06 + ner, perf = Math.abs(m.acc) <= P0.half; const P = makePitch(type, clamp(s.aimP.x + Math.cos(a) * off + gauss() * ns * (perf ? .55 : 1), -.8, .8), clamp(s.aimP.y + Math.sin(a) * off * .9 + gauss() * ns * (perf ? .55 : 1), .06, 1.75), { vel: u.v - tired * 14 + s.form, brk: Math.min(99, u.m * (1 + FT(type).mv / 100)), hand: me.hand, fp: pitForm(me) }, 1);
     P.kmh = P.kmh * (.93 + .07 * clamp(m.pw / .92, 0, 1.04)) + FT(type).kmh; const G = FT(type, P); P.T = 16.9 / (P.kmh / 3.6) * 1.25; const cat = Stage.people.d1; s.useArm(1); s.R.pit.np++;
