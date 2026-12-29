@@ -13,12 +13,12 @@ NT('twn', '대만', 'TPE', '#1b3f8f', '#d2232f', 1, 'twn', [.05, .2], '젊은 �
 NT('can', '캐나다', 'CAN', '#b8141f', '#f4f4f0', 1, 'eng', [0, .6], '묵직한 한 방을 가진 팀');
 NT('ned', '네덜란드', 'NED', '#d9560b', '#1e3f8c', 1, 'dut', [0, .9], '카리브해 출신 거포들');
 NT('pan', '파나마', 'PAN', '#0f3f8a', '#d21034', 0, 'lat', [.3, 1], '언제든 이변을 쓰는 복병');
-NT('col', '콜롬비아', 'COL', '#c79a08', '#12318c', -1, 'lat', [.2, .8], '무섭게 크는 신흥 세력');
+NT('clb', '콜롬비아', 'COL', '#c79a08', '#12318c', -1, 'lat', [.2, .8], '무섭게 크는 신흥 세력');
 NT('aus', '호주', 'AUS', '#0d5b3c', '#f2c12e', -1, 'eng', [0, .5], '기본기가 단단한 팀');
 NT('ita', '이탈리아', 'ITA', '#1257a8', '#118a47', -2, 'ita', [0, .3], '유럽 야구의 자존심');
 NT('bra', '브라질', 'BRA', '#0f7a3c', '#f7d117', -4, 'por', [.1, .9], '잃을 것 없는 도전자');
 NT('chn', '중국', 'CHN', '#b3121d', '#ffde00', -4, 'chn', [.05, .2], '키 큰 투수들이 자라는 팀');
-NT('phi', '필리핀', 'PHI', '#1546a0', '#ce1126', -6, 'phi', [.3, .6], '뜨거운 응원을 등에 업은 팀');
+NT('phl', '필리핀', 'PHI', '#1546a0', '#ce1126', -6, 'phi', [.3, .6], '뜨거운 응원을 등에 업은 팀');
 NT('hkg', '홍콩', 'HKG', '#c8203a', '#f4f4f0', -9, 'chn', [.05, .2], '한 점의 기적을 노리는 팀');
 NT('tha', '태국', 'THA', '#27264f', '#a51931', -9, 'tha', [.3, .5], '웃으며 싸우는 도전자');
 NT('gbr', '영국', 'GBR', '#142a63', '#c8102e', -4, 'eng', [0, .8], '조금씩 강해지는 복병');
@@ -51,7 +51,7 @@ const FL = (() => {
   const uj = '<path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7.500"/>';
   return {
     chn: r(0, 0, 60, 40, '#de2910') + st(11, 11, 7, '#ffde00') + st(22, 4.500, 2.300, '#ffde00') + st(26.500, 9, 2.300, '#ffde00') + st(26.500, 15.500, 2.300, '#ffde00') + st(22, 20, 2.300, '#ffde00'),
-    phi: r(0, 0, 60, 20, '#0038a8') + r(0, 20, 60, 20, '#ce1126') + '<path d="M0 0L34 20 0 40z" fill="#fff"/>' + o(12, 20, 4.500, '#fcd116') + st(3.500, 6.500, 2.300, '#fcd116') + st(3.500, 33.500, 2.300, '#fcd116') + st(28, 20, 2.300, '#fcd116'),
+    phl: r(0, 0, 60, 20, '#0038a8') + r(0, 20, 60, 20, '#ce1126') + '<path d="M0 0L34 20 0 40z" fill="#fff"/>' + o(12, 20, 4.500, '#fcd116') + st(3.500, 6.500, 2.300, '#fcd116') + st(3.500, 33.500, 2.300, '#fcd116') + st(28, 20, 2.300, '#fcd116'),
     hkg: r(0, 0, 60, 40, '#de2910') + [0, 1, 2, 3, 4].map(i => `<path d="M30 19q-7-6-1-13 7 5 1 13z" fill="#fff" transform="rotate(${i * 72} 30 20)"/>`).join(''),
     tha: r(0, 0, 60, 40, '#a51931') + r(0, 6.700, 60, 26.700, '#f4f5f8') + r(0, 13.300, 60, 13.400, '#2d2a4a'), gbr: r(0, 0, 60, 40, '#012169') + uj,
     cze: r(0, 0, 60, 20, '#fff') + r(0, 20, 60, 20, '#d7141a') + '<path d="M0 0L30 20 0 40z" fill="#11457e"/>', esp: h3('#aa151b', '#f1bf00', '#aa151b', [10, 20]) + r(14, 14, 8, 11, '#aa151b') + r(14, 14, 4, 5.500, '#e9e4d2'), ger: h3('#000', '#dd0000', '#ffce00'),
@@ -63,7 +63,7 @@ const FL = (() => {
     pur: n5('#ed0000', '#fff') + tri('#0050f0') + st(11.5, 20, 6, '#fff'), cub: n5('#002a8f', '#fff') + tri('#cb1515') + st(11.5, 20, 6, '#fff'),
     mex: v3('#006847', '#fff', '#ce1126') + o(30, 20, 5, '#8a5a2b') + o(30, 19, 2.6, '#c9a05a'), can: v3('#d80621', '#fff', '#d80621', 15) + '<path fill="#d80621" d="M30 7l2.500 5 3-1.500-1 6 3.500-3 .8 2 4-.7-1.500 4 1.700 1-6 5 .8 2.500-6.800-1V33h-2v-6.700l-6.800 1 .8-2.500-6-5 1.700-1-1.500-4 4 .7.8-2 3.500 3-1-6 3 1.500z"/>',
     twn: r(0, 0, 60, 40, '#fe0000') + r(0, 0, 30, 20, '#000095') + Array.from({ length: 12 }, (_, i) => `<path d="M13.600 7L15 2.500 16.400 7z" fill="#fff" transform="rotate(${i * 30} 15 10)"/>`).join('') + o(15, 10, 4.2, '#000095') + o(15, 10, 3.5, '#fff'),
-    ned: h3('#ae1c28', '#fff', '#21468b'), ita: v3('#009246', '#fff', '#ce2b37'), col: h3('#fcd116', '#003893', '#ce1126', [20, 10]),
+    ned: h3('#ae1c28', '#fff', '#21468b'), ita: v3('#009246', '#fff', '#ce2b37'), clb: h3('#fcd116', '#003893', '#ce1126', [20, 10]),
     pan: r(0, 0, 60, 40, '#fff') + r(30, 0, 30, 20, '#d21034') + r(0, 20, 30, 20, '#005293') + st(15, 10, 6, '#005293') + st(45, 30, 6, '#d21034'),
     aus: r(0, 0, 60, 40, '#00247d') + '<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#cf142b" stroke-width="1.500"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6.500"/><path d="M15 0V20M0 10H30" stroke="#cf142b" stroke-width="3.600"/>' + st(15, 30, 5, '#fff') + st(45, 33, 3, '#fff') + st(38, 19, 3, '#fff') + st(45, 7, 3, '#fff') + st(52, 16, 3, '#fff') + st(48, 22, 1.7, '#fff'),
     bra: r(0, 0, 60, 40, '#009739') + '<path d="M30 4L55 20 30 36 5 20z" fill="#fedd00"/>' + o(30, 20, 8.5, '#012169') + '<path d="M22 18q9-2 16 4" stroke="#fff" stroke-width="1.700" fill="none"/>',
@@ -74,7 +74,7 @@ const natStars = id => { const n = clamp(Math.round((NATION[id].str + 5) / 2.4),
 const natGrid = (sel, home) => `<div class="nats">${NATS.map(k => `<button class="opt${sel === k ? ' on' : ''}" data-k="nat" data-v="${k}">${flag(k)}<b>${NATION[k].full}</b>${natStars(k)}<small>${k === home ? '내 국적' : NATION[k].d}</small></button>`).join('')}</div>`;
 
 /* ── 대회 ── 나라마다 나갈 수 있는 대회가 다르다. g: 조 수, k: 조마다 팀 수, up: 조마다 올라가는 수, m: 보상 배율, b: 수준 보정, md: 메달 이름 */
-const AS = ['kor', 'jpn', 'twn', 'chn', 'phi', 'hkg', 'tha'], AM = ['usa', 'dom', 'ven', 'pur', 'cub', 'mex', 'can', 'pan', 'col', 'bra'], EU = ['ned', 'ita', 'gbr', 'cze', 'esp', 'ger'];
+const AS = ['kor', 'jpn', 'twn', 'chn', 'phl', 'hkg', 'tha'], AM = ['usa', 'dom', 'ven', 'pur', 'cub', 'mex', 'can', 'pan', 'clb', 'bra'], EU = ['ned', 'ita', 'gbr', 'cze', 'esp', 'ger'];
 const EVT = {
   wbc: { n: 'WBC', f: '월드 베이스볼 클래식', d: '세계 최강을 가리는 가장 큰 무대', t: null, g: 4, k: 4, up: 2, m: 1, b: 1 },
   p12: { n: '프리미어12', f: '세계 랭킹 상위 12개국 대회', d: '조별 리그 5경기를 버텨야 해요', t: null, g: 2, k: 6, up: 2, m: .9, b: 0 },
@@ -83,8 +83,8 @@ const EVT = {
   apbc: { n: 'APBC', f: '아시아 프로야구 챔피언십', d: '젊은 프로 선수들의 자존심 대결', t: ['kor', 'jpn', 'twn', 'aus'], g: 1, k: 4, up: 2, m: .5, b: -2 },
   asc: { n: '아시아선수권', f: '아시아 야구 선수권 대회', d: '아시아의 챔피언을 가려요', t: AS, g: 2, k: 3, up: 2, m: .5, b: -3 },
   pan: { n: '팬아메리칸 게임', f: '아메리카 대륙의 종합 대회', d: '야구 강국이 모인 대륙의 축제', t: AM, g: 2, k: 4, up: 2, m: .7, b: -1, md: 1 },
-  cac: { n: '중미·카리브해 게임', f: '중앙아메리카와 카리브해의 축제', d: '카리브해의 뜨거운 라이벌전', t: ['dom', 'ven', 'pur', 'cub', 'mex', 'pan', 'col'], g: 2, k: 3, up: 2, m: .5, b: -2, md: 1 },
-  sam: { n: '남미선수권', f: '남아메리카 야구 선수권 대회', d: '남미의 왕좌를 다퉈요', t: ['ven', 'col', 'bra', 'pan'], g: 1, k: 4, up: 2, m: .4, b: -3 },
+  cac: { n: '중미·카리브해 게임', f: '중앙아메리카와 카리브해의 축제', d: '카리브해의 뜨거운 라이벌전', t: ['dom', 'ven', 'pur', 'cub', 'mex', 'pan', 'clb'], g: 2, k: 3, up: 2, m: .5, b: -2, md: 1 },
+  sam: { n: '남미선수권', f: '남아메리카 야구 선수권 대회', d: '남미의 왕좌를 다퉈요', t: ['ven', 'clb', 'bra', 'pan'], g: 1, k: 4, up: 2, m: .4, b: -3 },
   eur: { n: '유럽선수권', f: '유럽 야구 선수권 대회', d: '유럽 최고의 팀을 가려요', t: EU, g: 2, k: 3, up: 2, m: .5, b: -3 },
 };
 const evOf = n => Object.keys(EVT).filter(e => !EVT[e].t || EVT[e].t.includes(n)), evDone = (S, e) => !S.guest && S.ne[e] === S.year;
@@ -122,7 +122,8 @@ function ntEnd(S) { // 보상은 대회가 끝날 때 한 번
   if (q.pl < 4) S.awards.push({ y: S.year, a: (q.l ? q.l + ' ' : '') + plA(q.e, q.pl) }); if (m) S.awards.push({ y: S.year, a: EVT[q.e].n + ' MVP' }); if (q.pl < 5) news(S, `${NATION[q.n].full}, ${t} ${plN(q.e, q.pl)}`, m ? `${S.name} 선수가 대회 MVP로 뽑혔어요.` : `${S.name} 선수도 국가대표로 힘을 보탰어요.`, true);
   if (milOk(q) && S.nat === 'kor' && S.lg === 'kbo' && !S.mil && !S.guest) { S.mil = 2; q.ex = 1; } return pk;
 }
-function cleanNat(S) {
+function cleanNat(S) { // 예전 나라 이름(col, phi)은 MLB 구단과 겹쳐서 바꿨다
+  const fx = v => v === 'col' ? 'clb' : v === 'phi' ? 'phl' : v, q0 = S.nt; S.nat = fx(S.nat); if (Array.isArray(S.nh)) S.nh.forEach(h => { if (h) h.n = fx(h.n); }); if (q0 && Array.isArray(q0.G) && Array.isArray(q0.g)) { q0.n = fx(q0.n); q0.G.forEach(g => { if (g) { g.a = fx(g.a); g.b = fx(g.b); } }); q0.g = q0.g.map(g => Array.isArray(g) ? g.map(fx) : g); }
   if (!NATS.includes(S.nat)) S.nat = S.lg === 'mlb' && !/^[가-힣]{2,4}$/.test(S.name || '') ? 'usa' : 'kor'; const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.round(v), a, b) : a, ok = id => NATS.includes(id), ev = e => typeof e === 'string' && Object.hasOwn(EVT, e), lv = l => ['U-18', 'U-23'].includes(l) ? l : '';
   S.nh = (Array.isArray(S.nh) ? S.nh : []).filter(h => h && ok(h.n) && ev(h.e) && NTR[h.p] && Number.isFinite(h.y)).slice(-40).map(h => ({ y: h.y, e: h.e, n: h.n, p: h.p, l: lv(h.l), m: h.m ? 1 : 0 })); const ne = S.ne || {}; S.ne = {}; for (const e in EVT) if (Number.isFinite(ne[e])) S.ne[e] = ne[e];
   const q = S.nt; if (!q) { S.nt = null; return; } const book = (o, z) => { for (const k in z) z[k] = n(o && o[k], 0, 9999); return z; };
