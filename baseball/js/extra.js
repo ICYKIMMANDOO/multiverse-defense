@@ -32,10 +32,14 @@ const MOMENTS = [ // b 주자, o 아웃, d 점수 차(우리-상대), n 타석 �
   { id: 'b3', k: 'bat', t: '싹쓸이', d: '2점 뒤진 9회말 2사 만루. 2타점 이상 올리세요.', b: [1, 1, 1], o: 2, m: -2, n: 1, w: s => s.R.bat.rbi >= 2, r: 3 },
   { id: 'b4', k: 'bat', t: '담장 너머로', d: '세 타석 안에 홈런을 치세요.', b: [0, 0, 0], o: 0, m: 0, n: 3, w: s => s.R.bat.hr > 0, r: 4 },
   { id: 'b5', k: 'bat', t: '역전 만루홈런', d: '3점 뒤진 9회말 2사 만루. 방법은 홈런뿐이에요.', b: [1, 1, 1], o: 2, m: -3, n: 1, w: s => s.score[1] > s.score[0], r: 6 },
+  { id: 'b6', k: 'bat', t: '숙명의 한일전', d: '대한민국 대표로 1점 뒤진 9회말 2사 1, 2루. 역전 끝내기를 치세요.', b: [1, 1, 0], o: 2, m: -1, n: 1, nt: ['kor', 'jpn'], w: s => s.score[1] > s.score[0], r: 5 },
+  { id: 'b7', k: 'bat', t: '두 번 연속으로', d: '두 타석 모두 안타를 치세요.', b: [0, 0, 0], o: 0, m: 0, n: 2, w: s => s.R.bat.h >= 2, r: 4 },
   { id: 'p1', k: 'pit', t: '불을 꺼라', d: '1점 앞선 9회초 1사 1, 2루. 리드를 지키세요.', b: [1, 1, 0], o: 1, m: 1, w: s => s.score[1] > s.score[0], r: 2 },
   { id: 'p2', k: 'pit', t: '무사 만루', d: '2점 앞선 9회초 무사 만루. 리드를 지키세요.', b: [1, 1, 1], o: 0, m: 2, w: s => s.score[1] > s.score[0], r: 4 },
   { id: 'p3', k: 'pit', t: '삼자범퇴', d: '주자 없는 9회초. 아무도 내보내지 말고 막으세요.', b: [0, 0, 0], o: 0, m: 1, w: s => s.pf === 3, f: s => s.pf > s.R.pit.outs, r: 4 },
   { id: 'p4', k: 'pit', t: '탈삼진 쇼', d: '아웃 세 개를 잡는 동안 삼진을 두 개 이상 잡으세요.', b: [0, 0, 0], o: 0, m: 3, w: s => s.R.pit.k >= 2, r: 4 },
+  { id: 'p5', k: 'pit', t: '결승전의 마지막 이닝', d: '대한민국 대표로 1점 앞선 9회초 1사 2, 3루. 미국 타선을 막으세요.', b: [0, 1, 1], o: 1, m: 1, nt: ['kor', 'usa'], w: s => s.score[1] > s.score[0], r: 5 },
+  { id: 'p6', k: 'pit', t: '땅볼이면 돼', d: '2점 앞선 9회초 1사 만루. 한 점도 주지 말고 막으세요.', b: [1, 1, 1], o: 1, m: 2, w: s => s.score[0] === 4, f: s => s.score[0] > 4, r: 5 },
 ];
 const moList = () => MOMENTS.filter(m => m.k === 'bat' ? isBat(S) : isPit(S));
 class Moment extends Match {
@@ -55,7 +59,7 @@ async function moSheet() {
   if (L[r]) await moPlay(L[r]);
 }
 async function moPlay(M) {
-  busy = true; Stage.insetX = 0; let R = null; const o = S.hs ? hsOpp(S) : nextOpp(S).opp; try { R = await new Moment(matchCfg(o, true, { mo: M, tod: 'night', bat: M.k === 'bat', pit: M.k === 'pit', closer: false, heat: 0, form: 0, slot: 3 })).run(); } catch (e) { console.error(e); } busy = false; HUD.hide(); if (!R) return hub(true);
+  busy = true; Stage.insetX = 0; let R = null; const T = M.nt, o = T ? T[1] : S.hs ? hsOpp(S) : nextOpp(S).opp, b = T && natLv(S)[1], nx = T ? { nat: 1, my: NATION[T[0]], myR: roster(T[0], S.year, 0, 'kbo', b), opR: roster(T[1], S.year, 0, 'kbo', b) } : {}; try { R = await new Moment(matchCfg(o, true, { mo: M, tod: 'night', bat: M.k === 'bat', pit: M.k === 'pit', closer: false, heat: 0, form: 0, slot: 3, ...nx })).run(); } catch (e) { console.error(e); } busy = false; HUD.hide(); if (!R) return hub(true);
   const first = R.ok && !S.mo[M.id]; if (first) { S.mo[M.id] = 1; S.gp += M.r * 10; S.coin += 30; pgAdd(S, 50); save(); } showcase(S, team(), 'night', R.ok ? '성공!' : S.name); if (R.ok) { Snd.fanfare(); Stage.fireworks([team().c1, team().c2, '#ffd257'], 5); } else Snd.no();
   const a = await HUD.sheet(`<p class="when">모먼트</p><h2 class="res ${R.ok ? 'w' : 'l'}">${R.ok ? '성공!' : '아쉬워요'}</h2><p>${M.d}</p>${first ? `<div class="rew"><span>토큰 <b>+${M.r}</b></span><span>코인 <b>+30</b></span><span>프로그램 <b>+50</b></span></div>` : R.ok ? '<p class="note">이미 보상을 받은 모먼트예요.</p>' : ''}<div class="row"><button data-r="1" class="${R.ok ? '' : 'pri'}">다시 도전</button><button data-r="0" class="${R.ok ? 'pri' : ''}">나가기</button></div>`); if (a === 1) return moPlay(M); hub(true);
 }
@@ -82,9 +86,9 @@ const skipper = () => { let v = false; Input.tapMode = true; Input.on = () => v 
 const run2 = (s, sk, f) => new Promise(ok => { let t = 0; const g = (dt, raw) => { if (s.paused) return; t += raw; if (sk.v || s.quit || s.auto || f(dt, t)) { Loop.fns.delete(g); ok(); } }; Loop.fns.add(g); });
 function band(h, c = '') { let e = $('band'); if (!e) { e = document.createElement('div'); e.id = 'band'; $('hud').append(e); } e.className = h ? 'on ' + c : ''; if (h) e.innerHTML = h; }
 async function walkUp(s, pit) {
-  if (Opt.fast || s.mo || s.derby || !S) return; HUD.mode('play', s); const p = Stage.people[pit ? 'd0' : 'b']; if (!p) return; const R0 = p.root.rotation.y, x = p.root.position.x, z = p.root.position.z, dir = pit ? 1 : -1, [b, q] = myBooks(S); Stage.inset = 0; Stage.setBall(null);
+  if (Opt.fast || s.mo || s.derby || !S) return; HUD.mode('play', s); const p = Stage.people[pit ? 'd0' : 'b']; if (!p) return; const R0 = p.root.rotation.y, x = p.root.position.x, z = p.root.position.z, dir = pit ? 1 : -1, [b, q] = s.nat && S.nt ? [S.nt.bt, S.nt.pt] : myBooks(S), sn = s.nat ? '대회' : '시즌'; Stage.inset = 0; Stage.setBall(null);
   if (!pit) for (const k of ['d1', 'ump']) if (Stage.people[k]) Stage.people[k].root.visible = false; p.root.rotation.y = pit ? 0 : Math.PI; p.anim = null; p.idle = pit ? t => ({ ...POSE.proud(t), hl: [.1, 1.12, .3], hr2: [-.05, 1.12, .28], g: null }) : POSE.proud; Song.play(songOf(S)); Snd.cheer(.6); Stage.boardMsg(s.me.name, `${s.my.full}`, `${s.me.no}번`);
-  band(`<i style="--c:${s.my.c1};--k:${ink(s.my.c1)}">${s.me.no}</i><div><b>${esc(s.me.name)}</b><span>${pit ? (q.outs ? `평균자책 ${era(q).toFixed(2)}, 탈삼진 ${q.k}` : '시즌 첫 등판') : (b.ab ? `타율 ${f3(avg(b))}, 홈런 ${b.hr}, 타점 ${b.rbi}` : '시즌 첫 타석')}</span></div>`);
+  band(`<i style="--c:${s.my.c1};--k:${ink(s.my.c1)}">${s.me.no}</i><div><b>${esc(s.me.name)}</b><span>${pit ? (q.outs ? `평균자책 ${era(q).toFixed(2)}, 탈삼진 ${q.k}` : sn + ' 첫 등판') : (b.ab ? `타율 ${f3(avg(b))}, 홈런 ${b.hr}, 타점 ${b.rbi}` : sn + ' 첫 타석')}</span></div>`);
   const po = Stage.cam.aspect < .8, D = po ? 4.6 : 3.4, cam = (a, snap) => Stage.view([x + Math.sin(a) * D, .75, z + Math.cos(a) * D * dir], [x, 1.22, z], po ? 44 : 36, snap); cam(.75, true); const sk = skipper(); await run2(s, sk, (_, t) => { cam(.75 - t * .32); Stage.k = 9; return t > 3; }); sk.end(); band(''); Song.stop(.9); p.root.rotation.y = R0; p.idle = p.stn;
 }
 
@@ -101,5 +105,5 @@ function cleanX(S) {
   cleanTr(S); cleanCal(S); cleanHr(S);
   const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, p = S.pg; if (p) S.pg = typeof p === 'object' && Number.isFinite(p.y) ? { y: p.y, xp: n(p.xp, 0, PG.length * PGX), got: n(p.got, 0, PG.length) } : null; if (!S.pg) S.pg = { y: S.year, xp: 0, got: 0 };
   const h = S.hz && typeof S.hz === 'object' ? S.hz : {}, z = Array.isArray(h.z) ? h.z : []; S.hz = { z: Array.from({ length: 9 }, (_, i) => { const c = Array.isArray(z[i]) ? z[i] : [], a = n(c[0], 0, 99999); return [a, n(c[1], 0, a)]; }), s: (Array.isArray(h.s) ? h.s : []).filter(Array.isArray).slice(-100).map(c => [n(c[0], -200, 200), n(c[1], -200, 50), n(c[2], 0, 2)]) };
-  const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; cleanSong(S); return S;
+  const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; cleanSong(S); cleanNat(S); cleanPlus(S); return S;
 }

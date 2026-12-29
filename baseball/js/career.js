@@ -37,11 +37,12 @@ const attrsOf = S => [...(isBat(S) ? HIT : []), ...(isPit(S) ? PIT : [])];
 /* ── 선수단 (시드로 생성, 저장하지 않음) ── */
 const pname = (rng, lg, foreign) => { const p = a => a[rng() * a.length | 0]; return lg === 'mlb' ? (rng() < .06 ? p(NAMES.sur) + p(NAMES.g1) + p(NAMES.g2) : p(NAMES.ef) + ' ' + p(NAMES.el)) : foreign ? p(NAMES.el) : p(NAMES.sur) + p(NAMES.g1) + p(NAMES.g2); };
 const RC = {};
-function roster(id, year, lv, lg) {
-  const key = [id, year, lv].join(); if (RC[key]) return RC[key];
-  const L = LEAGUES[lg], hs = lv < 0, base = hs ? 40 + teamById(id).str * .6 : L.lvBase[lv] + (NATION[id] ? 10 : 0), ts = seeded('t' + id + year), tier = (ts() - .5) * 8, bats = [], pits = [];
+function roster(id, year, lv, lg, nb) { // nb: 국가 대항전의 기준 능력치
+  const N = NATION[id], key = [id, year, lv, nb].join(); if (RC[key]) return RC[key];
+  const L = LEAGUES[lg], hs = lv < 0, base = N ? (nb ?? L.lvBase[Math.max(0, lv)] + 6) + N.str : hs ? 40 + teamById(id).str * .6 : L.lvBase[lv], ts = seeded('t' + id + year), tier = (ts() - .5) * (N ? 3 : 8), bats = [], pits = [];
   const mk = (slot, foreign) => {
     const rng = seeded(id + slot + Math.floor((year + id.charCodeAt(0) + slot.charCodeAt(1)) / 5) + lv), y = seeded(id + slot + year), g = () => (rng() + rng() + rng() - 1.5) * 13 + (y() - .5) * 5;
+    if (N) { const [name, back] = natName(rng, id); return { p: { name, back, hand: rng() < .7 ? 1 : -1, skin: N.sk[0] + rng() * (N.sk[1] - N.sk[0]), no: 1 + (rng() * 98 | 0), slot, team: id }, g }; }
     return { p: { name: pname(rng, lg, foreign), hand: rng() < .7 ? 1 : -1, skin: lg === 'mlb' ? rng() : foreign ? .7 : .1, no: 1 + (rng() * 98 | 0), slot, team: id }, g };
   };
   const ps = ['CF', '2B', 'RF', '1B', 'DH', '3B', 'LF', 'C', 'SS'], bonus = [2, 3, 6, 8, 5, 2, 0, -3, -4];
@@ -67,7 +68,7 @@ function newCareer(o) {
     v: 1, id: Date.now().toString(36), lg: o.lg, name: o.name, num: o.num, bat: o.bat, thr: o.thr, skin: o.skin, role: o.role, pos: o.role === 'sp' || o.role === 'cl' ? 'P' : o.pos, arch: o.archB || o.archP,
     team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], fb: cleanForm(o.fb, BATF, FB0), fp: cleanForm(o.fp, PITF, FP0), lk: cleanForm(o.lk, LOOK, LK0), fl: 1, gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
     cash: 0, pay: 0, yrs: 0, svc: 0, en: 100, trust: 40, fans: 10, form: 0, gauge: 0, phase: 'train',
-    sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, cb: newBat(), cp: newPit(), hist: [], awards: [], news: [], stand: {}, best: 0, flags: {}, mil: o.lg === 'kbo' ? 0 : 2, topSeason: 0, topWk: 0, hs: { i: 0, pt: 0, w: 0, l: 0, b: newBat(), p: newPit(), out: false },
+    sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, cb: newBat(), cp: newPit(), hist: [], awards: [], news: [], stand: {}, best: 0, flags: {}, nat: NATION[o.nat] ? o.nat : o.lg === 'kbo' ? 'kor' : 'usa', mil: o.lg === 'kbo' && (o.nat || 'kor') === 'kor' ? 0 : 2, topSeason: 0, topWk: 0, hs: { i: 0, pt: 0, w: 0, l: 0, b: newBat(), p: newPit(), out: false },
   };
   S.pk = S.ars.slice(); S.pr = cleanPr({}, S.pk, b0); S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
   S.rival = { name: pname(rr, o.lg), team: oth[rr() * oth.length | 0].id, base: 54 };
@@ -137,7 +138,7 @@ function applyGame(S, R, post) {
   out.fans = Math.round(Math.max(1, (4 + sc * 2.4 + (R.bat.hr || 0) * 8 + (R.flip || 0) * 14 + (R.win ? 3 : 0)) * lvl * star * (1 + S.fans / 9000))); S.fans += out.fans;
   out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); if (out.trust > 0) out.trust = Math.round(out.trust * (1 + X.tru / 100)); S.trust = clamp(S.trust + out.trust, 0, 100);
   S.form = clamp(S.form + (sc > 5 ? 1 : sc < 0 && !chance(X.slump / 100) ? -1 : 0), -3, 3); S.en = clamp(S.en - (isPit(S) && S.role !== 'cl' ? 15 : 9) * (1 - X.en / 100), 0, 100);
-  out.sc = sc; return out;
+  dmAdd(S, R); out.sc = sc; return out;
 }
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
 function finishWeek(S, R) {
@@ -225,7 +226,7 @@ function nextSeason(S, of) {
 }
 function legacy(S) { // 은퇴 점수
   const b = S.cb, p = S.cp, n = k => S.awards.filter(a => a.a.includes(k)).length; let v = b.h * .012 + b.hr * .06 + b.sb * .02 + p.w * .16 + p.k * .013 + p.sv * .08;
-  v += n('MVP') * 9 + n('우승') * 5 + n('왕') * 3 + n('글러브') * 2 + n('상') * 6 + n('올스타'); return Math.round(v);
+  v += n('MVP') * 9 + (n('우승') + n('금메달')) * 5 + n('왕') * 3 + n('글러브') * 2 + n('상') * 6 + n('올스타'); return Math.round(v);
 }
 const legacyRank = v => v >= 95 ? ['전설', '영구결번과 명예의 전당 만장일치 입성'] : v >= 65 ? ['명예의 전당', '첫 투표에서 명예의 전당에 올랐어요'] : v >= 38 ? ['프랜차이즈 스타', '구단이 은퇴 경기를 열어 줬어요'] : v >= 16 ? ['믿음직한 주전', '팬들이 오래 기억할 이름이에요'] : ['꿈을 이룬 선수', '프로 유니폼을 입은 것만으로 대단한 일이에요'];
 /* ── 저장 ── */
@@ -240,7 +241,7 @@ function upgrade(S) {
   migratePit(S); S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); S.lk = cleanForm(S.lk, LOOK, LK0); S.fl ??= Object.keys(FB0).some(k => S.fb[k] !== FB0[k]) || Object.keys(FP0).some(k => S.fp[k] !== FP0[k]) ? 1 : 0; const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]); const lo = S.r.v0 || { v: 40, c: 40, m: 40 }; delete S.r.v0; S.pr = cleanPr(S.pr, S.pk, lo);
   S.inv = (Array.isArray(S.inv) ? S.inv : []).filter(ok); for (const k in S.eq) if (!ok(S.eq[k]) || S.eq[k].s !== k) delete S.eq[k]; if (!(S.coin >= 0) || !isFinite(S.coin)) S.coin = 0; return cleanX(S);
 }
-const slots = () => { const a = store.get(KEY) || []; return Array.from({ length: SLOTS }, (_, i) => upgrade(a[i] || null)); }, saveSlot = (i, S) => { const a = slots(); a[i] = S; return store.set(KEY, a); };
+const slots = () => { const a = store.get(KEY) || []; return Array.from({ length: SLOTS }, (_, i) => upgrade(a[i] || null)); }, saveSlot = (i, S) => { if (i === 'nat') return store.set(KEY + '-nat', S); const a = slots(); a[i] = S; return store.set(KEY, a); };
 const encode = S => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 // 붙여넣은 코드는 외부 입력이다. 모양을 확인하고 이름은 길이를 줄인다.
 function decode(c) {
