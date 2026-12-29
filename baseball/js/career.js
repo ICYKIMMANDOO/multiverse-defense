@@ -14,8 +14,8 @@ function money(v, lg) {
   const e = Math.floor(v / 10000), m = v % 10000; return e ? e + '억' + (m ? ' ' + m.toLocaleString() + '만원' : '원') : m.toLocaleString() + '만원';
 }
 /* ── 능력치 ── */
-const setUp = S => { const n = [0, 0, 0, 0]; for (const k in S.eq) n[S.eq[k].b]++; const m = Math.max(...n); return m >= 5 ? 3 : m >= 3 ? 1 : 0; };
-function gearBonus(S, a) { let b = setUp(S); for (const k in S.eq) { const g = GEAR[k]; if (g.a === a || g.b === a) b += GEAR_UP[S.eq[k].r]; } return b; }
+const setUp = S => { const n = BRAND.map(() => 0); for (const k in S.eq) n[S.eq[k].b]++; const m = Math.max(...n); return m >= 8 ? 4 : m >= 5 ? 3 : m >= 3 ? 1 : 0; };
+function gearBonus(S, a) { let b = setUp(S); for (const k in S.eq) { const g = GEAR[k]; if (g.a === a || g.b === a) b += upOf(S.eq[k]); } return b; }
 const rate = (S, a) => Math.min(99, S.r[a] + gearBonus(S, a));
 function ovrOf(r, role, pq = r.v === undefined ? 40 : prMix(r)) { // pq: 들고 나가는 구종의 평균
  
@@ -52,7 +52,7 @@ function roster(id, year, lv, lg) {
 }
 const rng01 = p => seeded('h' + p.name + p.no)();
 function meAsPlayer(S) {
-  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, pr: prEff(S), fb: S.fb, fp: S.fp, lk: S.lk, slot: 'me' };
+  const o = { me: true, name: S.name, no: S.num, hand: S.thr === 'L' ? -1 : 1, bh: S.bat === 'L' ? -1 : 1, pos: S.pos, skin: S.skin, ars: S.ars, pr: prEff(S), fb: S.fb, fp: S.fp, lk: S.lk, eq: S.eq, slot: 'me' };
   const q = prAvg(S); o.vel = q.v; o.ctl = q.c; o.brk = q.m; for (const a of [...HIT, ...PIT]) o[a] = rate(S, a); if (!isBat(S)) Object.assign(o, { con: 30, pow: 30, eye: 30 }); return o;
 }
 /* ── 생성 ── */
@@ -235,7 +235,7 @@ function migratePit(S) { // 예전 구속·제구·변화 → 구종마다의 �
   const r = S.r; if (!Number.isFinite(r.vel) || Number.isFinite(r.k9)) return; const { vel: v, ctl: c, brk: m } = r, h = (a, b) => Math.round((a + b) / 2); Object.assign(r, { k9: h(v, m), h9: h(c, m), bb9: c, hr9: h(v, c), v0: { v, c, m } }); for (const a of ['vel', 'ctl', 'brk']) { delete r[a]; if (S.xp) delete S.xp[a]; }
 }
 function upgrade(S) {
-  if (!S) return S; const ok = c => c && Object.hasOwn(GEAR, c.s) && [0, 1, 2, 3].includes(c.r) && [0, 1, 2, 3].includes(c.b);
+  if (!S) return S; const ok = c => c && Object.hasOwn(GEAR, c.s) && [0, 1, 2, 3].includes(c.r) && Number.isInteger(c.b) && c.b >= 0 && c.b < BRAND.length;
   if (!S.eq) { S.eq = {}; for (const k in S.gear || {}) if (GEAR[k] && S.gear[k] > 0) S.eq[k] = { s: k, r: Math.min(3, S.gear[k] | 0), b: 0 }; S.inv = []; S.coin = 200; }
   migratePit(S); S.fb = cleanForm(S.fb, BATF, FB0); S.fp = cleanForm(S.fp, PITF, FP0); S.lk = cleanForm(S.lk, LOOK, LK0); S.fl ??= Object.keys(FB0).some(k => S.fb[k] !== FB0[k]) || Object.keys(FP0).some(k => S.fp[k] !== FP0[k]) ? 1 : 0; const pk = a => [...new Set((Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && Object.hasOwn(PITCH, k)))]; S.ars = pk(S.ars).slice(0, ARS_MAX); if (S.ars.length < 2) S.ars = ['ff', 'cu']; S.pk = pk([...S.ars, ...pk(S.pk)]); const lo = S.r.v0 || { v: 40, c: 40, m: 40 }; delete S.r.v0; S.pr = cleanPr(S.pr, S.pk, lo);
   S.inv = (Array.isArray(S.inv) ? S.inv : []).filter(ok); for (const k in S.eq) if (!ok(S.eq[k]) || S.eq[k].s !== k) delete S.eq[k]; if (!(S.coin >= 0) || !isFinite(S.coin)) S.coin = 0; return cleanX(S);

@@ -15,18 +15,22 @@ const PITF = {
 };
 /* 외형: 언제든 바꿀 수 있다. c가 있으면 색 고르기 */
 const HAIRC = { blk: ['검정', '#1c1412'], brn: ['갈색', '#5a3420'], org: ['주황', '#b5541c'], gld: ['금발', '#d9ac4a'], slv: ['은발', '#c3c8cc'], red: ['빨강', '#b3202c'], blu: ['파랑', '#2a56b8'], pnk: ['분홍', '#e27aa6'] };
-const GEARC = { std: ['기본', ''], blk: ['검정', '#1b1c1f'], wht: ['하양', '#f2f1ec'], red: ['빨강', '#c8202c'], blu: ['파랑', '#1f55b5'], gld: ['금색', '#d8a92f'], grn: ['초록', '#1f8a55'], pnk: ['분홍', '#e56a9d'] };
+const GEARC = { std: ['기본', ''], blk: ['검정', '#1b1c1f'], wht: ['하양', '#f2f1ec'], red: ['빨강', '#c8202c'], blu: ['파랑', '#1f55b5'], gld: ['금색', '#d8a92f'], grn: ['초록', '#1f8a55'], pnk: ['분홍', '#e56a9d'], org: ['주황', '#e8701a'], pur: ['보라', '#6b3fa8'], nvy: ['남색', '#1b2a56'], sky: ['하늘', '#5bb8ea'], mnt: ['민트', '#56cfb0'], brn: ['갈색', '#6d3b1d'], tan: ['황갈색', '#c58a4a'], gry: ['회색', '#8b9399'], win: ['와인', '#6d1730'], neo: ['형광', '#c8f03a'] };
 const LOOK = {
   hr: { n: '머리 모양', o: { std: ['단정한 머리'], buzz: ['짧게 밀기'], long: ['장발'], tail: ['꽁지머리'], curl: ['곱슬머리'], mul: ['덥수룩한 뒷머리'] } }, hc: { n: '머리 색', c: 1, o: HAIRC },
   fc: { n: '수염', o: { none: ['없음'], mus: ['콧수염'], goat: ['턱수염'], full: ['덥수룩하게'] } }, ey: { n: '얼굴 장식', o: { none: ['없음'], blk: ['아이블랙'], gls: ['안경'], sun: ['스포츠 고글'] } },
   bd: { n: '체격', o: { std: ['보통'], slim: ['날렵하게'], buff: ['근육질'], big: ['거구'] } }, ht: { n: '키', o: { std: ['보통'], sm: ['작게'], tall: ['크게'] } },
   pt: { n: '바지', o: { std: ['보통'], high: ['양말 올려 신기'], long: ['길게 내려 입기'] } }, sl: { n: '언더셔츠', o: { std: ['한쪽 팔'], none: ['맨팔'], both: ['양팔'], blk: ['검정 양팔'], wht: ['하양 양팔'] } },
   nk: { n: '목걸이', o: { none: ['없음'], gld: ['금 목걸이'], slv: ['은 목걸이'], blk: ['검정 목걸이'] } },
-  bg: { n: '타격 장갑', c: 1, o: GEARC }, gl: { n: '글러브 색', c: 1, o: GEARC }, bt: { n: '배트 색', c: 1, o: GEARC }, sh: { n: '신발 색', c: 1, o: GEARC },
+  gl: { n: '글러브 색', c: 1, g: 'f', o: GEARC }, g2: { n: '글러브 끈', c: 1, g: 'f', o: GEARC }, gw: { n: '글러브 그물', g: 'f', o: { std: ['십자'], h: ['H자'], bsk: ['바구니'], full: ['통가죽'] } },
+  bt: { n: '배트 색', c: 1, g: 'b', o: GEARC }, bp: { n: '배트 무늬', g: 'b', o: { std: ['기본'], wood: ['나뭇결'], two: ['투톤'], band: ['줄'], bolt: ['번개'], star: ['별'], tiger: ['호피'], scale: ['비늘'], flame: ['불꽃'] } }, bq: { n: '배트 무늬 색', c: 1, g: 'b', o: GEARC }, gr: { n: '손잡이 테이프', c: 1, g: 'b', o: GEARC },
+  bg: { n: '타격 장갑', c: 1, g: 'b', o: GEARC }, b2: { n: '타격 장갑 손목', c: 1, g: 'b', o: GEARC }, eg: { n: '팔꿈치 보호대', c: 1, g: 'b', o: GEARC }, sg: { n: '발목 보호대', c: 1, g: 'b', o: GEARC },
+  sh: { n: '신발 색', c: 1, g: 'a', o: GEARC }, s2: { n: '신발 밑창과 줄', c: 1, g: 'a', o: GEARC }, wr: { n: '손목 밴드', c: 1, g: 'a', o: GEARC }, hf: { n: '헬멧 겉면', g: 'b', o: { std: ['유광'], mat: ['무광'], met: ['메탈릭'] } },
+  bf: { n: '빠던', g: 'b', o: { std: ['높이 던지기'], side: ['옆으로 던지기'], drop: ['툭 놓기'], spin: ['회전 던지기'] } },
 };
 const LK0 = Object.fromEntries(Object.keys(LOOK).map(k => [k, Object.keys(LOOK[k].o)[0]])), lookMemo = {};
 function lookOf(p) { // 상대와 동료는 이름마다 다른 외형
-  if (!p || p.lk) return p && p.lk || LK0; if (p.me || !p.name) return LK0; return lookMemo[p.name] ||= (() => { const r = seeded('lk' + p.name), f = randForm(LOOK, r), rare = (k, q) => { if (r() > q) f[k] = LK0[k]; }; rare('hc', .16); rare('fc', .4); rare('ey', .4); rare('nk', .3); rare('hr', .6); rare('sh', .35); rare('bg', .6); rare('bt', .5); rare('gl', .5); f.bd = pick2(r, ['std', 'std', 'slim', 'buff', 'big']); return f; })();
+  if (!p || p.lk) return p && p.lk || LK0; if (p.me || !p.name) return LK0; return lookMemo[p.name] ||= (() => { const r = seeded('lk' + p.name), f = randForm(LOOK, r), rare = (k, q) => { if (r() > q) f[k] = LK0[k]; }; rare('hc', .16); rare('fc', .4); rare('ey', .4); rare('nk', .3); rare('hr', .6); rare('sh', .35); rare('bg', .6); rare('bt', .5); rare('gl', .5); for (const k of ['g2', 'gw', 'bp', 'bq', 'gr', 'b2', 's2']) rare(k, .4); for (const k of ['eg', 'sg', 'wr', 'hf']) rare(k, .25); f.bd = pick2(r, ['std', 'std', 'slim', 'buff', 'big']); return f; })();
 }
 const pick2 = (r, a) => a[r() * a.length | 0];
 const FB0 = { st: 'std', ld: 'tap', wg: 'std', fn: 'two' }, FP0 = { sl: 'tq', wu: 'set', lg: 'std' };
