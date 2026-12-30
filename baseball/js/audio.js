@@ -1,4 +1,4 @@
-// 풀카운트 — 효과음 (모두 WebAudio로 합성)
+// 매직넘버 — 효과음 (모두 WebAudio로 합성)
 const Snd = {
   ctx: null, vol: .8, on: true, crowdG: null,
   init() {

@@ -2,14 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>풀카운트 야구 커리어</title>
+<title>매직넘버 야구 커리어</title>
 <meta name="claude:search" content="KBO나 MLB를 골라 고등학교 선수부터 키우는 3D 야구 커리어 게임. 신인 드래프트에서 지명받고, 타자, 선발, 마무리, 투타겸업 중 하나로 타격폼과 투구폼까지 정해 직접 타석과 마운드에 서며 수비와 주루도 한다. 훈련 미션으로 토큰을 받아 능력치를 올리고, 코인으로 장비 팩을 열며 성장한다. 야구장 배경에 전광판 같은 화면. WBC, 프리미어12, 올림픽, 아시안게임, APBC 같은 국가 대항전도 있다. 야구 RPG, 선수 육성, 로드 투 더 쇼 방식의 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="KBO와 MLB 중 하나를 골라 나만의 선수를 키우는 3D 야구 커리어 게임">
 <meta name="theme-color" content="#0a1713">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="풀카운트">
+<meta name="apple-mobile-web-app-title" content="매직넘버">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -32,7 +32,14 @@
 </div>
 <main id="ui"></main>
 <div id="modal" hidden></div>
-<div id="boot"><h1>풀카운트</h1><p>야구장을 짓고 있어요</p></div>
+<div id="boot" role="progressbar" aria-label="게임 불러오기" aria-valuemin="0" aria-valuemax="100">
+  <h1>매직넘버</h1>
+  <div class="bled"><b id="bnum">9</b></div>
+  <div class="brun"><div><i id="bbar"></i></div><span id="bball"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#fbfaf3"/><path d="M9 5q9 15 0 30M31 5q-9 15 0 30" fill="none" stroke="#dc2a36" stroke-width="2.2"/><path d="M9 12l6-2M10.5 17.5l6-.8M10.5 23l6 .8M9 28.5l6 2M31 12l-6-2M29.5 17.5l-6-.8M29.5 23l-6 .8M31 28.5l-6 2" stroke="#dc2a36" stroke-width="1.7"/></svg></span></div>
+  <p id="btext">장비를 꺼내고 있어요</p>
+  <p id="btip"></p>
+</div>
+<script src="js/boot.js"></script>
 <script src="js/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/form.js"></script>

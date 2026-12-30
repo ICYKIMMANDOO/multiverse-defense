@@ -1,4 +1,4 @@
-// 풀카운트 — 커리어 진행: 성장, 시즌, 순위, 계약, 수상, 저장
+// 매직넘버 — 커리어 진행: 성장, 시즌, 순위, 계약, 수상, 저장
 const isBat = S => S.role === 'bat' || S.role === 'two', isPit = S => S.role !== 'bat';
 const LG = S => LEAGUES[S.lg], isTop = S => S.lv === LG(S).levels.length - 1;
 const lvBase = S => S.hs ? 40 : LG(S).lvBase[S.lv], rosLv = S => S.hs ? -1 : S.lv;

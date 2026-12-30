@@ -1,4 +1,4 @@
-// 풀카운트 — 경기 중 화면 (점수판, 조준점, 게이지, 버튼)
+// 매직넘버 — 경기 중 화면 (점수판, 조준점, 게이지, 버튼)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ink = c => { const h = {}; hex(c).getHSL(h); const { r, g, b } = hex(c); return r * .3 + g * .59 + b * .11 > .42 ? '#15201b' : '#fff'; };
 const joyOn = () => touch && Opt.joy;

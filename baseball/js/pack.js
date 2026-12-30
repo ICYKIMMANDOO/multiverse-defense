@@ -1,4 +1,4 @@
-// 풀카운트 — 장비 팩: 경기로 모은 코인으로 열고, 카드로 장비를 맞춘다
+// 매직넘버 — 장비 팩: 경기로 모은 코인으로 열고, 카드로 장비를 맞춘다
 const cardUp = upOf, cardN = c => `${BRAND[c.b]} ${GEAR[c.s].n}`, cardA = c => [GEAR[c.s].a, GEAR[c.s].b].filter(a => a && attrsOf(S).includes(a)).map(a => ATTR[a][0]).join('·');
 const mySlots = S => Object.keys(GEAR).filter(k => GEAR[k].k === 'all' || (GEAR[k].k === 'bat' ? isBat(S) : isPit(S)));
 function rollPack(S, id) { const P = PACKS[id], out = []; for (let i = 0; i < P.q; i++) { let v = Math.random() * 100, r = 0; const od = i === 0 && P.first ? P.first : P.odds; while (r < 3 && v >= od[r]) v -= od[r++]; out.push({ s: pick(mySlots(S)), r, b: rand(BRAND.length) | 0 }); } return out.sort((a, b) => a.r - b.r); }

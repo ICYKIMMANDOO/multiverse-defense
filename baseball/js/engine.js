@@ -1,4 +1,4 @@
-// 풀카운트 — 순수 계산 (투구 궤적, 타격 판정, 타구 물리, 수비, 주자 진루). 화면과 무관.
+// 매직넘버 — 순수 계산 (투구 궤적, 타격 판정, 타구 물리, 수비, 주자 진루). 화면과 무관.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() < p;

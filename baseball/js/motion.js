@@ -1,4 +1,4 @@
-// 풀카운트 — 폼 조각을 관절 자세로 바꾼다 (좌표 약속은 stage.js의 POSE와 같다)
+// 매직넘버 — 폼 조각을 관절 자세로 바꾼다 (좌표 약속은 stage.js의 POSE와 같다)
 const mixP = (A, B, k) => { const o = {}; for (const n in { ...A, ...B }) { const x = A[n], y = B[n]; o[n] = Array.isArray(x) && Array.isArray(y) ? x.map((v, j) => v + (y[j] - v) * k) : typeof x === 'number' && typeof y === 'number' ? x + (y - x) * k : k < .5 ? x : y; } return o; };
 const STANCE = {
   std: {}, open: { fl: [.36, .075, -.17], hr: [.06, .42, 0], t: [.15, -.3, 0], hd: [-.08, .95] }, close: { fl: [.34, .075, .2], hr: [.06, -.18, 0], hd: [-.08, 1.3] },

@@ -1,4 +1,4 @@
-// 풀카운트 — 장비의 색, 무늬, 3D 모양과 아이콘
+// 매직넘버 — 장비의 색, 무늬, 3D 모양과 아이콘
 const BRC = [['#f0b91e', '#1b1c1f', 'bolt'], ['#5b6670', '#d9dee2', 'band'], ['#2b2f86', '#8fd4ff', 'star'], ['#e2701f', '#18130f', 'tiger'], ['#0e7f86', '#e9d28a', 'scale'], ['#a61c2c', '#ffb02e', 'flame']]; // 브랜드별 [바탕, 포인트, 배트 무늬]
 const gearCol = (K, k, e, d) => K[k] && GEARC[K[k]] && GEARC[K[k]][1] || (e ? BRC[e.b][0] : '') || d, gearAcc = (K, k, e, d) => K[k] && GEARC[K[k]] && GEARC[K[k]][1] || (e ? e.r === 3 ? '#ffcf4a' : BRC[e.b][1] : '') || d;
 const gearFin = (e, r = .7) => !e || e.r < 2 ? { roughness: r } : e.r === 2 ? { roughness: r * .55, metalness: .12 } : { roughness: r * .4, metalness: .25 }; // 등급이 높을수록 윤이 난다

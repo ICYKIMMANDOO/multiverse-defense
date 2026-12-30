@@ -1,4 +1,4 @@
-// 풀카운트 — 고정 데이터 (구단, 구종, 이벤트)
+// 매직넘버 — 고정 데이터 (구단, 구종, 이벤트)
 // 선수 이름은 전부 무작위 조합으로 만든 가상 인물이다.
 const LEAGUES = {
   kbo: { name: 'KBO 리그', games: 144, weeks: 24, base: 60, levels: ['퓨처스리그', 'KBO 리그'], lvBase: [50, 60], maxInn: 11, unit: 'won',

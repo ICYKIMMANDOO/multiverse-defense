@@ -1,4 +1,4 @@
-// 풀카운트 — 메뉴와 커리어 화면
+// 매직넘버 — 메뉴와 커리어 화면
 let S = null, slot = 0, tab = 'home', busy = false;
 const ui = () => $('ui'), team = () => teamById(S.team), wide = () => innerWidth >= 900 || innerWidth >= innerHeight;
 const save = () => S && saveSlot(slot, S);
@@ -14,7 +14,7 @@ const msg = (t, b, btn = '확인') => HUD.sheet(`<h2>${t}</h2>${b}<div class="ro
 let bgSpin = 0; const todOf = () => ['day', 'dusk', 'night'][(S.wk + S.year) % 3];
 function showcase(o, t, tod, title) { // 홈플레이트에 선 내 선수
   theme(t); Stage.clear(); Stage.setPark(t, null, tod); const pit = o.role === 'sp' || o.role === 'cl'; const p = Stage.put('me', Stage.kit(t, true, { name: o.name || '', no: o.num ?? 7, skin: o.skin || .1, lk: o.lk, eq: o.eq, me: true, pos: pit ? 'P' : o.pos }, { helmet: !pit, bat: !pit, glove: pit, pit, numC: t.c1 }), 0, pit ? -17.6 : 0, 0); p.root.position.y = pit ? .25 : 0; p.idle = pit ? (t => ({ ...POSE.proud(t), hl: [.1, 1.12, .3], hr2: [-.05, 1.12, .28], g: null })) : POSE.proud; if (o.back) p.root.rotation.y = 0;
-  Stage.trailOn = false; Stage.boardMsg(title || o.name || '풀카운트', t.full); bg(pit, true); Snd.base = .025; Snd.crowd(.025);
+  Stage.trailOn = false; Stage.boardMsg(title || o.name || '매직넘버', t.full); bg(pit, true); Snd.base = .025; Snd.crowd(.025);
 }
 function bg(pit, snap) { if (formOn()) return formCam(); const z = pit ? -17.6 : 0, w = wide(), po = !w; const big = ui().dataset.big; Stage.insetX = w ? (big ? -innerWidth * .42 : Math.min(620, innerWidth * .46)) : 0; const P = po && !big && $('ui').className.startsWith('panel') && $('ui').getBoundingClientRect().top; Stage.inset = po ? P ? innerHeight - P - Math.max(20, innerHeight * .37 - P) : innerHeight * (big ? .22 : .56) : 0; bgPos(z, snap); }
 function bgPos(z, snap) { const a = .32 + Math.sin(bgSpin * .5) * .16, po = !wide(), d = po ? 6.8 : 4.4; Stage.view([Math.sin(a) * d, 1.05, z + Math.cos(a) * d], [0, po ? 1.05 : 1.12, z], po ? 46 : 32, snap); Stage.k = 1.2; }
@@ -22,8 +22,8 @@ Loop.fns.add((_, dt) => { if (HUD.m || !Stage.people.me) return; if (Stage.peopl
 
 /* ── 타이틀 ── */
 function title() {
-  S = null; const A = slots(), last = A.find(Boolean); ui().dataset.big = 1; ui().className = 'title'; showcase(last || { role: 'bat', num: 7, name: '' }, last ? teamById(last.team) : pick(TEAMS.kbo), 'dusk', '풀카운트');
-  ui().innerHTML = `<header><h1>풀카운트</h1><p>고교 야구부터 명예의 전당까지, 한 구씩 직접</p></header><section class="slots">${A.map((s, i) => s ? `<div class="slot" style="--team:${teamById(s.team).c1};--teamk:${ink(teamById(s.team).c1)}"><button class="open" data-i="${i}"><i>${s.num}</i><span><b>${esc(s.name)}</b><small>${teamById(s.team).full} · ${ROLES[s.role].n}</small><small>${s.retired ? '은퇴' : `${s.year}년 ${s.age}세 · ${LG(s).name}`}</small></span><em class="ovb">${ovr(s)}<small>종합</small></em></button><button class="del" data-d="${i}" aria-label="기록 삭제">삭제</button></div>` : `<button class="slot new" data-n="${i}"><b>새 선수 만들기</b><small>빈 기록 ${i + 1}</small></button>`).join('')}</section><footer><button id="t-nat">국가 대항전</button><button id="t-derby">홈런 더비</button><button id="t-code">기기 옮기기</button><button id="t-set">설정</button></footer><p class="fine">구단 이름은 실제 이름이고 게임 속 선수는 모두 가상 인물이에요. 현역 선수 폼은 기사와 공개 기록의 특징을 참고해 만들었어요. KBO, MLB, 국제 대회와 관계없는 팬 게임이에요.</p>`;
+  S = null; const A = slots(), last = A.find(Boolean); ui().dataset.big = 1; ui().className = 'title'; showcase(last || { role: 'bat', num: 7, name: '' }, last ? teamById(last.team) : pick(TEAMS.kbo), 'dusk', '매직넘버');
+  ui().innerHTML = `<header><h1>매직넘버</h1><p>고교 야구부터 명예의 전당까지, 한 구씩 직접</p></header><section class="slots">${A.map((s, i) => s ? `<div class="slot" style="--team:${teamById(s.team).c1};--teamk:${ink(teamById(s.team).c1)}"><button class="open" data-i="${i}"><i>${s.num}</i><span><b>${esc(s.name)}</b><small>${teamById(s.team).full} · ${ROLES[s.role].n}</small><small>${s.retired ? '은퇴' : `${s.year}년 ${s.age}세 · ${LG(s).name}`}</small></span><em class="ovb">${ovr(s)}<small>종합</small></em></button><button class="del" data-d="${i}" aria-label="기록 삭제">삭제</button></div>` : `<button class="slot new" data-n="${i}"><b>새 선수 만들기</b><small>빈 기록 ${i + 1}</small></button>`).join('')}</section><footer><button id="t-nat">국가 대항전</button><button id="t-derby">홈런 더비</button><button id="t-code">기기 옮기기</button><button id="t-set">설정</button></footer><p class="fine">구단 이름은 실제 이름이고 게임 속 선수는 모두 가상 인물이에요. 현역 선수 폼은 기사와 공개 기록의 특징을 참고해 만들었어요. KBO, MLB, 국제 대회와 관계없는 팬 게임이에요.</p>`;
   on('.open', b => { slot = +b.dataset.i; S = slots()[slot]; tab = 'home'; S.retired ? legacyView() : hub(true); }); on('.new', b => { slot = +b.dataset.n; create(); }); on('.del', async b => { const s = A[+b.dataset.d]; if (await HUD.ask('기록을 지울까요?', `${esc(s.name)} 선수의 모든 기록이 사라져요.`, ['남겨 두기', '지우기']) === 1) { saveSlot(+b.dataset.d, null); title(); } });
   on('#t-derby', () => derby()); on('#t-nat', () => natTitleGo()); on('#t-set', async () => { await settings(); }); on('#t-code', () => codeSheet());
 }
@@ -199,7 +199,8 @@ function codeSheet(s) {
 }
 /* ── 시작 ── */
 (async () => {
-  try { Stage.init($('cv')); } catch (e) { $('boot').innerHTML = '<h1>풀카운트</h1><p>이 브라우저에서 3D 화면(WebGL)을 켤 수 없어요. 다른 브라우저로 열어 주세요.</p>'; return; }
+  Boot.to(.74); await Boot.paint(); try { Stage.init($('cv')); } catch (e) { Boot.fail('이 브라우저에서 3D 화면(WebGL)을 켤 수 없어요. 다른 브라우저로 열어 주세요.'); return; }
+  Boot.to(.86);
   Snd.vol = Opt.vol; Stage.setQ(Opt.q); Input.init($('cv')); initFormCam($('cv')); HUD.init(); addEventListener('pointerdown', () => Snd.resume(), { once: true }); addEventListener('resize', () => { if (!HUD.m && Stage.people.me) bg(Stage.people.me.root.position.z < -1, true); }); addEventListener('keydown', e => { if (e.code === 'Escape' && HUD.m) HUD.pause(); }); document.addEventListener('visibilitychange', () => { if (Snd.ctx) document.hidden ? Snd.ctx.suspend() : Snd.ctx.resume(); if (document.hidden && HUD.m && 'bat pit'.includes(HUD.cur)) HUD.pause(); });
-  if (document.fonts) await Promise.race([Promise.all([document.fonts.load('400 40px "Black Han Sans"', '풀카운트홈런0123'), document.fonts.load('700 20px "Noto Sans KR"', '가나다')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { }); title(); requestAnimationFrame(Loop.run); $('boot').classList.add('off'); setTimeout(() => $('boot').remove(), 700);
+  if (document.fonts) await Promise.race([Promise.all([document.fonts.load('400 40px "Black Han Sans"', '매직넘버홈런0123'), document.fonts.load('700 20px "Noto Sans KR"', '가나다')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { }); Boot.to(.94); await Boot.paint(); title(); requestAnimationFrame(Loop.run); await Boot.done(); $('boot').classList.add('off'); setTimeout(() => $('boot').remove(), 700);
 })();
