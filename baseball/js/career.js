@@ -91,13 +91,13 @@ function draftPick(S) { // 지명 순번과 구단 결정
 function enterPro(S, d) {
   const n = TEAMS[S.lg].length; S.draft = { k: d.k, rd: d.rd, no: d.no, team: d.team, y: S.year }; S.school = S.team; S.hsRec = S.hs; delete S.hs; const best = d.rd === 1 ? 2 : d.rd && d.rd < 4 ? 1 : 0;
   Object.assign(S, { team: d.team, age: 19, year: S.year + 1, wk: 1, phase: 'train', en: 100, form: 0, cash: d.bonus || (S.lg === 'kbo' ? 1000 : 2), pay: LG(S).minPay[0], yrs: 1, trust: [36, 44, 54][best], gauge: [0, 12, 28][best] }); S.fans += [60, 250, 800][best]; S.gp += [20, 20, 30][best];
-  const o = d.ord.filter(t => t !== d.team); S.rival.team = d.k === 1 ? d.ord[1] : d.ord[0]; if (S.rival.team === d.team) S.rival.team = o[0]; startStand(S);
+  const o = d.ord.filter(t => t !== d.team); S.rival.team = d.k === 1 ? d.ord[1] : d.ord[0]; if (S.rival.team === d.team) S.rival.team = o[0]; startStand(S); rwSet(S);
   news(S, `전체 ${d.k === 1 ? 2 : 1}순위는 ${S.rival.name}`, `${teamById(S.rival.team).full} 입단. 언론은 두 사람을 라이벌로 부르기 시작했어요.`); news(S, d.k ? `${teamById(S.team).full}, ${d.rd}라운드 ${d.no}순위로 ${S.name} 지명` : `${S.name}, ${teamById(S.team).full} ${S.lg === 'kbo' ? '육성선수' : '자유계약'} 입단`, d.k ? `전체 ${d.k}번째로 이름이 불렸어요. 계약금 ${money(d.bonus, S.lg)}.` : '이름은 불리지 않았지만, 꿈은 끝나지 않았어요.', true);
 }
 const startStand = S => { S.stand = {}; TEAMS[S.lg].forEach(t => S.stand[t.id] = [0, 0, 0]); };
 const news = (S, t, b, big) => { S.news.unshift({ t, b, big, y: S.year, w: S.wk }); S.news.length = Math.min(S.news.length, 30); };
 /* ── 일정과 주간 시뮬 ── */
-function pairings(S, half) { const ids = TEAMS[S.lg].map(t => t.id), r = seeded(S.lg + S.year + S.wk + half); for (let i = ids.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } const o = []; for (let i = 0; i < ids.length; i += 2) o.push([ids[i], ids[i + 1]]); return o; }
+function pairings(S, half) { const ids = TEAMS[S.lg].map(t => t.id), r = seeded(S.lg + S.year + S.wk + half); for (let i = ids.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } const q = S.rw; if (!half && q && q.y === S.year && q.w.includes(S.wk)) { const i = ids.indexOf(q.a), j = ids.indexOf(q.b), k = i ^ 1; if (i >= 0 && j >= 0) [ids[j], ids[k]] = [ids[k], ids[j]]; } const o = []; for (let i = 0; i < ids.length; i += 2) o.push([ids[i], ids[i + 1]]); return o; }
 const nextOpp = S => { const p = pairings(S, 0).find(p => p.includes(S.team)); return { opp: p[0] === S.team ? p[1] : p[0], home: p[0] === S.team }; };
 const strOf = (S, id) => roster(id, S.year, LG(S).levels.length - 1, S.lg).str + (id === S.team && isTop(S) ? (ovr(S) - lvBase(S)) * .16 : 0);
 const winP = (a, b) => 1 / (1 + Math.pow(10, (b - a) / 26));
@@ -143,10 +143,11 @@ function applyGame(S, R, post) {
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
 function finishWeek(S, R) {
   const me = nextOpp(S), top = isTop(S), o = { events: [], played: !!R }, wr = [], T = S.stand[S.team];
-  for (const h of [0, 1]) for (const [a, b] of pairings(S, h)) for (let i = 0; i < 3; i++) {
+  const vs = [raceSnap(S)]; for (const h of [0, 1]) for (let i = 0; i < 3; i++) { for (const [a, b] of pairings(S, h)) {
     const mine = a === S.team || b === S.team, w0 = T[0], l0 = T[1];
     if (!h && !i && top && R && (a === S.team || b === S.team)) { if (R.win === null) { S.stand[a][2]++; S.stand[b][2]++; } else game(S, a, b, (a === S.team) === R.win ? 'W' : 'L'); } else game(S, a, b); if (mine) wr.push(T[0] > w0 ? 1 : T[1] > l0 ? 0 : 2);
-  }
+  } vs.push(raceSnap(S)); }
+  if (top) o.mg = raceWeek(S, vs, wr);
   calRec(S, wr, R); const [bb, bp] = myBooks(S); let sc = 0;
   if (isBat(S)) { o.b = simMyBat(S, 5); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
   if (S.role === 'cl') { o.p = simMyPit(S, 2); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
@@ -156,9 +157,9 @@ function finishWeek(S, R) {
   if (!top) { const g = clamp((S.role === 'two' ? 15 : 10) + (ovr(S) - lvBase(S)) * 1.6 + (S.trust - 40) * .22 + (R ? R.sc || 0 : 0) * .7, 4, 34); S.gauge = Math.min(100, S.gauge + g); o.gauge = Math.round(g);
     if (S.gauge >= 100) { S.lv++; S.gauge = 0; S.trust = 45; o.up = LG(S).levels[S.lv]; S.fans += 150; S.gp += 30; news(S, `${S.name}, ${o.up} 승격!`, isTop(S) ? '드디어 꿈의 무대예요. 가족이 관중석 표를 끊었어요.' : '한 계단 더 올라갔어요.', true); } }
   else if (S.trust <= 4 && S.svc < 3 && !S.post) { S.lv--; S.gauge = 40; S.trust = 40; o.down = LG(S).levels[S.lv]; news(S, `${S.name}, ${o.down}로 이동`, '재정비하고 돌아오라는 감독의 뜻이에요.'); }
-  S.wk++; S.phase = 'train'; miles(S, o); const mid = Math.floor(LG(S).weeks / 2) + 1;
+  S.wk++; S.phase = 'train'; miles(S, o); if (S.wk === tradeWk(S) && canTrade(S) && chance(.5)) o.trd = true; const mid = Math.floor(LG(S).weeks / 2) + 1;
   if (S.wk === mid) S.flags.star = top && (S.fans > 1500 || S.trust > 65) ? 1 : 0;
-  if (S.wk > LG(S).weeks) S.phase = 'end'; else if (S.wk === mid && S.flags.star) o.star = true; else if (chance(.34)) o.ev = rand(EVENTS.length) | 0;
+  if (S.wk > LG(S).weeks) S.phase = 'end'; else if (S.wk === mid && S.flags.star) o.star = true; else if (!o.trd && chance(.34)) o.ev = rand(EVENTS.length) | 0;
   if (S.wk % 4 === 0) rivalNews(S); return o;
 }
 function miles(S, o) {
@@ -193,13 +194,6 @@ function seasonAwards(S) {
   if (!S.flags.rk && S.topWk >= 10) { S.flags.rk = 1; if (v > (isBat(S) ? 24 : 16) * (S.lg === 'kbo' ? .7 : 1)) a.push(LG(S).awards.rk); }
   return a;
 }
-function postPlan(S) { // 가을야구 대진. 못 나가면 null
-  const rs = rows(S), my = rs.findIndex(r => r.id === S.team); if (!isTop(S)) return null; const sr = (n, opp, need, adv = 0) => ({ n, opp, need, adv });
-  if (S.lg === 'kbo') { if (my > 4) return null; const o = i => rs[i].id, r = []; if (my >= 3) r.push(my === 3 ? sr('와일드카드 결정전', o(4), 1, 0) : sr('와일드카드 결정전', o(3), 2, 1)); if (my >= 2) r.push(sr('준플레이오프', my === 2 ? o(chance(.65) ? 3 : 4) : o(2), 3)); if (my >= 1) r.push(sr('플레이오프', my === 1 ? o(chance(.6) ? 2 : 3) : o(1), 3)); r.push(sr('한국시리즈', my === 0 ? o(chance(.6) ? 1 : 2) : o(0), 4)); if (my === 3) r[0].wc = 1; return r; }
-  const conf = teamById(S.team).div.slice(0, 2), A = rs.filter(r => r.t.div.startsWith(conf)), N = rs.filter(r => !r.t.div.startsWith(conf)), i = A.findIndex(r => r.id === S.team); if (i > 5) return null;
-  const r = [], used = [i], o = () => { let k; do k = rand(6) | 0; while (used.includes(k)); used.push(k); return A[k].id; };
-  if (i > 1) r.push(sr('와일드카드 시리즈', o(), 2)); r.push(sr('디비전 시리즈', o(), 3), sr('챔피언십 시리즈', o(), 4), sr('월드시리즈', N[rand(4) | 0].id, 4)); return r;
-}
 function closeSeason(S, champ) {
   const top = isTop(S) || S.topWk > 0, rank = rows(S).findIndex(r => r.id === S.team) + 1; const aw = S.flags.aw || [];
   S.hist.push({ y: S.year, age: S.age, team: S.team, lg: S.lg, lv: top ? LG(S).name : LG(S).levels[S.lv], top, b: { ...(top ? S.sb : S.min.b) }, p: { ...(top ? S.sp : S.min.p) }, aw: champ ? [...aw, '우승'] : aw, ovr: ovr(S), rank });
@@ -209,8 +203,8 @@ function closeSeason(S, champ) {
 const marketPay = (S, lg = S.lg) => { const o = ovr(S); return lg === 'kbo' ? Math.max(3000, Math.round(3000 * Math.exp((o - 57) * .118) / 500) * 500) : Math.max(78, Math.round(78 * Math.exp((o - 65) * .142))); };
 function offers(S) { // 다음 시즌 계약 제안
   const o = [], top = isTop(S), fa = top && S.svc >= (S.lg === 'kbo' ? 5 : 4) && S.yrs <= 1, pay = !top ? LG(S).minPay[S.lv] : Math.round(marketPay(S) * (fa ? 1.5 : S.svc < 3 ? .6 : .85));
-  if (S.yrs > 1) o.push({ team: S.team, lg: S.lg, yrs: S.yrs - 1, pay: S.pay, t: '기존 계약 유지' }); else o.push({ team: S.team, lg: S.lg, yrs: fa ? 3 : 1, pay: Math.round(pay * (fa ? 1.02 : 1)), t: fa ? '원소속팀 재계약' : '연봉 계약' });
-  if (fa) { const r = rows(S).filter(x => x.id !== S.team), a = r[rand(5) | 0]; let b; do b = pick(r); while (b === a); o.push({ team: a.id, lg: S.lg, yrs: 4, pay: Math.round(pay * rand(1.02, 1.2)), t: '우승 전력의 러브콜' }, { team: b.id, lg: S.lg, yrs: 4, pay: Math.round(pay * rand(1.15, 1.45)), t: '가장 높은 금액' }); }
+  if (S.yrs > 1) o.push({ team: S.team, lg: S.lg, yrs: S.yrs - 1, pay: S.pay, t: '기존 계약 유지', keep: 1 }); else o.push({ team: S.team, lg: S.lg, yrs: fa ? 3 : 1, pay: Math.round(pay * (fa ? 1.02 : 1)), t: fa ? '원소속팀 재계약' : '연봉 계약' });
+  if (fa) o.push(...faOffers(S));
   if (S.lg === 'kbo' && top && S.svc >= 3 && S.mil && ovr(S) >= 73) { const t = pick(TEAMS.mlb); o.push({ team: t.id, lg: 'mlb', yrs: 3, pay: Math.round(marketPay(S, 'mlb') * 1.1), t: '메이저리그 포스팅', hot: 1 }); const t2 = pick(TEAMS.mlb.filter(x => x !== t)); o.push({ team: t2.id, lg: 'mlb', yrs: 2, pay: Math.round(marketPay(S, 'mlb') * 1.25), t: '메이저리그 단기 계약', hot: 1 }); }
   if (S.lg === 'mlb' && (fa || S.age > 33)) { const t = pick(TEAMS.kbo); o.push({ team: t.id, lg: 'kbo', yrs: 2, pay: Math.round(marketPay(S, 'kbo') * 1.6), t: 'KBO 리그 도전' }); }
   return o;
@@ -218,10 +212,10 @@ function offers(S) { // 다음 시즌 계약 제안
 function nextSeason(S, of) {
   const moved = of.team !== S.team, cross = of.lg !== S.lg; if (cross) { S.cash = of.lg === 'mlb' ? S.cash / 1400 : S.cash * 1400; S.lg = of.lg; S.lv = LG(S).levels.length - 1; }
   Object.assign(S, { team: of.team, pay: of.pay, yrs: of.yrs, age: S.age + 1, year: S.year + 1, sn: S.sn + 1, wk: 1, phase: 'train', sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, en: 100, form: 0, topWk: 0, post: null });
-  S.flags.aw = null; S.flags.star = 0; S.trust = moved ? 45 : clamp(S.trust, 30, 80); startStand(S); const drop = [];
+  S.flags.aw = null; S.flags.star = 0; S.trust = moved ? of.tr ?? 45 : clamp(S.trust, 30, 80); S.race = null; startStand(S); const drop = [];
   if (S.age >= 33) for (const a of attrsOf(S)) { const d = Math.max(0, Math.round((S.age - 32) * .4 + rand(-1, 1.2) + (['spd', 'k9', 'sta'].includes(a) ? 1 : 0))); if (d) { S.r[a] = Math.max(30, S.r[a] - d); drop.push(a); } }
   if (S.age >= 33 && isPit(S)) { drop.push('v'); for (const k of S.pk) S.pr[k].v = Math.max(30, S.pr[k].v - Math.round((S.age - 32) * .4 + rand(.6, 1.5))); }
-  if (cross) S.rival.team = pick(TEAMS[S.lg].filter(t => t.id !== S.team)).id;
+  if (cross || S.rival.team === S.team) S.rival.team = pick(TEAMS[S.lg].filter(t => t.id !== S.team)).id; rwSet(S);
   news(S, moved ? `${S.name}, ${teamById(S.team).full} 입단` : `${S.year} 시즌 개막`, `연봉 ${money(S.pay, S.lg)}, ${S.yrs}년 계약.`, moved); return drop;
 }
 function legacy(S) { // 은퇴 점수
