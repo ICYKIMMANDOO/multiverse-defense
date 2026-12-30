@@ -1,4 +1,4 @@
-// 풀카운트 — 고교 시절 화면과 신인 드래프트
+// 매직넘버 — 고교 시절 화면과 신인 드래프트
 const HSN = S => HSCHED[S.lg][Math.min(5, S.hs.i)];
 function hsHead() { // 고교 홈: 스카우트 평가와 예상 지명
   const H = S.hs, v = stock(S), k = projPick(S), fm = ['최악', '나쁨', '약간 나쁨', '보통', '좋음', '아주 좋음', '최고'][S.form + 3];

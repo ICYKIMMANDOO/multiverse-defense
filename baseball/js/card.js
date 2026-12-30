@@ -1,4 +1,4 @@
-// 풀카운트 — 편의와 자랑: 보상 한 번에 받기, 코디 보관함, 선수 카드
+// 매직넘버 — 편의와 자랑: 보상 한 번에 받기, 코디 보관함, 선수 카드
 /* ── 보상 한 번에 받기 ── */
 const rewN = S => pgLv(S) - pgOf(S).got + dmWait(S) + achWait(S).length;
 const rewBtn = () => { const n = rewN(S); return n > 1 ? `<button id="xall" class="rwa"><b>받을 보상 ${n}개</b><span>한 번에 받기</span></button>` : ''; };
@@ -33,7 +33,7 @@ async function cardView() {
   }
 }
 async function cardSave(c) {
-  const b = await new Promise(f => c.toBlob(f, 'image/png')), n = '풀카운트-선수카드.png'; try { const F = new File([b], n, { type: 'image/png' }); if (touch && navigator.canShare && navigator.canShare({ files: [F] })) { await navigator.share({ files: [F] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const b = await new Promise(f => c.toBlob(f, 'image/png')), n = '매직넘버-선수카드.png'; try { const F = new File([b], n, { type: 'image/png' }); if (touch && navigator.canShare && navigator.canShare({ files: [F] })) { await navigator.share({ files: [F] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); flash('카드를 저장했어요. 안 보이면 사진을 길게 눌러 주세요');
 }
 const cardBtn = () => '<button id="xcard" class="ntc"><span><b>선수 카드</b><small>내 선수로 카드를 만들고 저장해요</small></span></button>';

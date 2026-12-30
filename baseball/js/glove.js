@@ -1,4 +1,4 @@
-// 풀카운트 — 글러브 공방: 포지션별 3D 글러브, 그물, 가죽 무늬, 자수, 추천 조합, 호수비 글러브 카메라
+// 매직넘버 — 글러브 공방: 포지션별 3D 글러브, 그물, 가죽 무늬, 자수, 추천 조합, 호수비 글러브 카메라
 // 팔뚝 좌표: 손끝이 -y, 손바닥이 +z, 엄지가 +x
 const GLK = ['gt', 'gw', 'gp', 'gf', 'gn', 'gl', 'g3', 'g4', 'g6', 'gb', 'g2', 'g7'];
 const GLSET = [['클래식', { gl: 'tan', g3: 'tan', g4: 'brn', gb: 'brn', g2: 'wht' }], ['블랙 골드', { gl: 'blk', g3: 'blk', g4: 'gld', g6: 'blk', gb: 'gld', g2: 'gld', gf: 'gls', gw: 'full' }], ['홈런볼', { gl: 'wht', g3: 'wht', g4: 'red', g6: 'red', gb: 'red', g2: 'red', gw: 'h' }], ['바다', { gl: 'nvy', g3: 'sky', g4: 'nvy', g6: 'sky', gb: 'wht', g2: 'wht', gw: 'net', gp: 'fade' }], ['솜사탕', { gl: 'pnk', g3: 'mnt', g4: 'wht', g6: 'mnt', gb: 'wht', g2: 'wht', gw: 'tz' }], ['정글', { gl: 'grn', g3: 'grn', g4: 'brn', g6: 'tan', gb: 'tan', g2: 'tan', gp: 'camo', gf: 'mat', gw: 'bsk' }], ['용비늘', { gl: 'win', g3: 'blk', g4: 'win', g6: 'blk', gb: 'gld', g2: 'gld', gp: 'scale', gf: 'met', gw: 'one' }], ['네온', { gl: 'blk', g3: 'neo', g4: 'blk', g6: 'neo', gb: 'neo', g2: 'neo', gp: 'bolt', gw: 'h' }]];
@@ -66,7 +66,7 @@ function pocketTex(c, ac, fl) { // 손바닥: 길든 자국과 각인
   return gT(['pk', c, ac, fl].join(), 256, 256, (x, w) => {
     const g = x.createRadialGradient(128, 128, 20, 128, 128, 135); g.addColorStop(0, gMix(c, '#000', .28)); g.addColorStop(.65, gMix(c, '#000', .1)); g.addColorStop(1, c); x.fillStyle = g; x.fillRect(0, 0, w, w); x.translate(w, w); x.rotate(Math.PI); if (fl) { x.translate(w, 0); x.scale(-1, 1); }
     x.strokeStyle = 'rgba(0,0,0,.22)'; x.lineWidth = 3; for (const [a, b, q, d, e, f] of [[60, 210, 120, 150, 190, 40], [84, 220, 150, 170, 214, 90], [40, 150, 90, 120, 130, 40]]) { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(q, d, e, f); x.stroke(); }
-    x.globalAlpha = .9; x.fillStyle = x.strokeStyle = ac; x.textAlign = 'center'; x.font = '400 46px "Black Han Sans",sans-serif'; x.fillText('풀카운트', 128, 184); x.lineWidth = 4; x.beginPath(); x.arc(128, 112, 24, 0, 7); x.stroke(); for (const s of [-1, 1]) { x.beginPath(); x.arc(128 + s * 33, 112, 24, s > 0 ? 2.45 : -.7, s > 0 ? 3.84 : .7); x.stroke(); } x.font = '900 20px "Noto Sans KR",sans-serif'; x.fillText('PRO MODEL', 128, 208);
+    x.globalAlpha = .9; x.fillStyle = x.strokeStyle = ac; x.textAlign = 'center'; x.font = '400 46px "Black Han Sans",sans-serif'; x.fillText('매직넘버', 128, 184); x.lineWidth = 4; x.beginPath(); x.arc(128, 112, 24, 0, 7); x.stroke(); for (const s of [-1, 1]) { x.beginPath(); x.arc(128 + s * 33, 112, 24, s > 0 ? 2.45 : -.7, s > 0 ? 3.84 : .7); x.stroke(); } x.font = '900 20px "Noto Sans KR",sans-serif'; x.fillText('PRO MODEL', 128, 208);
   });
 }
 const gName1 = (t, c, fl) => gT(['nm', t, c, fl].join(), 256, 64, (x, w, h) => { if (!fl) { x.translate(w, h); x.rotate(Math.PI); } else { x.translate(0, h); x.scale(1, -1); } x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '400 48px "Black Han Sans","Noto Sans KR",sans-serif'; x.fillText(t, 128, 35, 236); });

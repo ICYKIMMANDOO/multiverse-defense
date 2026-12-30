@@ -1,4 +1,4 @@
-// 풀카운트 — 캘린더: 날짜가 있는 시즌 일정, 결과 기록, 경기 앞뒤 연출
+// 매직넘버 — 캘린더: 날짜가 있는 시즌 일정, 결과 기록, 경기 앞뒤 연출
 const DOW = ['일', '월', '화', '수', '목', '금', '토'], DAY = 864e5, HSD = [0, 14, 28, 98, 105, 112];
 const dayAt = (y, m, d, w) => { let t = Date.UTC(y, m, d); while (new Date(t).getUTCDay() !== w) t += DAY; return t; }; // 그날 이후 첫 w요일
 const dMon = t => new Date(t).getUTCMonth(), dNum = t => new Date(t).getUTCDate(), dDow = t => new Date(t).getUTCDay(), dText = t => `${dMon(t) + 1}월 ${dNum(t)}일 (${DOW[dDow(t)]})`;

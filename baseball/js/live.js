@@ -1,4 +1,4 @@
-// 풀카운트 — 직접 수비와 안타 뒤 주루
+// 매직넘버 — 직접 수비와 안타 뒤 주루
 const LEG = 27.43, basePath = (from, d) => { const i = Math.floor(d / LEG), f = d / LEG - i, A = BASES[(from + i) % 4], B = BASES[(from + i + 1) % 4]; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, Math.atan2(B[0] - A[0], B[1] - A[1])]; };
 const hyp = (a, b, c, d) => Math.hypot(a - c, b - d);
 function hitName(s, R, c, ball) { // 타구 성격에 맞는 이름
