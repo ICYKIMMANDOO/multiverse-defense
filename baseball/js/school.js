@@ -2,7 +2,7 @@
 const HSN = S => HSCHED[S.lg][Math.min(5, S.hs.i)];
 function hsHead() { // 고교 홈: 스카우트 평가와 예상 지명
   const H = S.hs, v = stock(S), k = projPick(S), fm = ['최악', '나쁨', '약간 나쁨', '보통', '좋음', '아주 좋음', '최고'][S.form + 3];
-  return `<div class="wk"><b>고교 3학년</b><span>${S.phase === 'draft' ? '졸업 시즌 종료' : `${H.i + 1}/6 ${HSN(S)}`}</span>${bar(H.i / 6 * 100)}</div><div class="proj"><small>스카우트 예상</small><b>${k ? pickText(S, k) + ' 지명' : '지명이 불투명해요'}</b>${bar(v, 'r')}<span>${v >= 80 ? '모든 구단이 탐내는 최대어' : v >= 55 ? '상위 라운드 후보로 꼽혀요' : v >= 30 ? '꾸준히 지켜보는 구단이 늘고 있어요' : '더 보여 줘야 해요'}</span></div><div class="cond c2"><div><small>체력 ${Math.round(S.en)}</small>${bar(S.en, S.en < 35 ? 'low' : 'g')}</div><div><small>컨디션</small><b class="fm f${S.form + 3}">${fm}</b></div></div>${calStrip()}`;
+  return `<div class="wk"><b>고교 3학년</b><span>${S.phase === 'draft' ? '졸업 시즌 종료' : `${H.i + 1}/6 ${HSN(S)}`}</span>${bar(H.i / 6 * 100)}</div><div class="proj"><small>스카우트 예상</small><b>${k ? pickText(S, k) + ' 지명' : '지명이 불투명해요'}</b>${bar(v, 'r')}<span>${v >= 80 ? '모든 구단이 탐내는 최대어' : v >= 55 ? '상위 라운드 후보로 꼽혀요' : v >= 30 ? '꾸준히 지켜보는 구단이 늘고 있어요' : '더 보여 줘야 해요'}</span></div><div class="cond c2"><div><small>체력 ${Math.round(S.en)}</small>${bar(S.en, S.en < 35 ? 'low' : 'g')}</div><div><small>컨디션</small><b class="fm f${S.form + 3}">${fm}</b></div></div>`;
 }
 function hsMain() {
   if (S.phase === 'draft') return `<button class="play" id="hdraft">드래프트 현장으로</button><p class="note">${S.hs.w}승 ${S.hs.l}패로 고교 생활을 마쳤어요.</p>`; const o = teamById(hsOpp(S));

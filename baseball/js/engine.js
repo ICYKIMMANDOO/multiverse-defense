@@ -44,7 +44,8 @@ function contact({ dx, dy, dt, r, tw, pow, kind, bh, px, gb }) {
   return { res: Math.abs(spray) > 45 ? 'foul' : 'fair', n, t, q, perfect, ev, la, spray };
 }
 /* ── 타구 물리 ── */
-const fence = (park, deg) => { const a = Math.min(1, Math.abs(deg) / 45), e = deg < 0 ? park[0] : park[2]; return e + (park[1] - e) * Math.sin((1 - a) * Math.PI / 2); };
+const fence = (park, deg) => { const a = Math.min(1, Math.abs(deg) / 45), e = deg < 0 ? park[0] : park[2]; return e + (park[1] - e) * Math.sin((1 - a) * Math.PI / 2) - (park.al || 0) * Math.sin(a * Math.PI); };
+const wallH = (park, deg) => { const s = park.hs && park.hs.find(s => deg >= s[0] && deg <= s[1]); return s ? s[2] : park[3]; }; // 각도마다 다른 담장 높이
 const STEP = 1 / 60;
 const Air = { x: 0, z: 0, d: 1, k: '', v: 0 }; // 바람(m/s)과 공기 저항. 경기 시작 때 정한다
 function flyBall(ev, la, spray, park, y0 = .9) {
@@ -66,7 +67,7 @@ function flyBall(ev, la, spray, park, y0 = .9) {
     }
     const R = Math.hypot(x, z), deg = Math.atan2(x, -z) * 57.2958;
     if (!hr && wall < 0 && Math.abs(deg) <= 45 && R >= fence(park, deg)) {
-      if (y > park[3]) { if (land < 0) hr = true; else { gr = true; wall = i; for (let k = 0; k < 14; k++) { x += vx * STEP; z += vz * STEP; y += vy * STEP; vy -= 9.8 * STEP; pts.push(x, Math.max(y, park[3] - .5), z); } break; } }
+      if (y > wallH(park, deg)) { if (land < 0) hr = true; else { gr = true; wall = i; for (let k = 0; k < 14; k++) { x += vx * STEP; z += vz * STEP; y += vy * STEP; vy -= 9.8 * STEP; pts.push(x, Math.max(y, wallH(park, deg) - .5), z); } break; } }
       if (!hr) { wall = i; const ux = x / R, uz = z / R, dot = vx * ux + vz * uz; vx -= 1.45 * dot * ux; vz -= 1.45 * dot * uz; vx *= .6; vz *= .6; x -= ux * .4; z -= uz * .4; }
     }
     if (!hr && R > 190) break;
@@ -164,9 +165,9 @@ function simPA(b, p, st) {
   return 'FO';
 }
 /* ── AI 투수의 배합 ── */
-function aiPitch(p, balls, strikes, slow, heat = 0) { // heat: 강타자 집중 견제 0~1
+function aiPitch(p, balls, strikes, slow, heat = 0, force) { // heat: 강타자 집중 견제 0~1
   const ars = p.ars, behind = balls - strikes, off = strikes === 2 ? .62 : behind >= 2 ? .2 : .42;
-  const type = chance(off) ? pick(ars.slice(1)) : ars[0];
+  const type = force || (chance(off) ? pick(ars.slice(1)) : ars[0]);
   const zone = chance(balls === 3 ? .68 : strikes === 2 ? .36 : behind > 0 ? .58 : .48 - heat * .08), side = chance(.5) ? 1 : -1;
   let x, y; if (zone) { x = side * rand(.02, .2); y = rand(.56, 1.02); } else { x = side * rand(.16, .5); y = PITCH[type].by < -.15 ? rand(.25, .52) : rand(.4, 1.25); }
   const e = .085 - (p.ctl - 50) * .0011; return makePitch(type, x + gauss() * e, clamp(y + gauss() * e, .12, 1.7), p, slow);

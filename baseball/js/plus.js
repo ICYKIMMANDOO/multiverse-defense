@@ -3,7 +3,7 @@
 const DOME = ['kiw', 'tb', 'tor', 'hou', 'mia', 'ari', 'mil', 'tex'];
 function rollAir(c) {
   const h = c.home ? c.my : c.opp, r = seeded('air' + h.id + S.year + S.wk + (c.title || '')), dome = DOME.includes(h.id); Object.assign(Air, { x: 0, z: 0, d: 1, k: dome ? 'dome' : 'clear', v: 0 }); if (dome) return;
-  const v = Math.max(0, r() * 5.2 - .7), a = r() * 6.2832; if (v >= 1) { Air.v = v; Air.x = Math.sin(a) * v * .6; Air.z = -Math.cos(a) * v * .6; } if (r() < .12) { Air.k = 'rain'; Air.d = 1.07; } else if (r() < .3) Air.k = 'cloud';
+  const v = Math.max(0, r() * 5.2 - .7), a = r() * 6.2832; if (v >= 1) { Air.v = v; Air.x = Math.sin(a) * v * .6; Air.z = -Math.cos(a) * v * .6; } if (r() < .12) { Air.k = 'rain'; Air.d = 1.07; } else if (r() < .3) Air.k = 'cloud'; parkAir(h.id, r);
 }
 const calm = () => { Object.assign(Air, { x: 0, z: 0, d: 1, k: '', v: 0 }); rain(false); };
 const windTo = () => { const a = (Math.atan2(Air.x, -Air.z) * 57.3 + 360) % 360; return a < 22 || a > 338 ? '중앙 담장 쪽' : a < 68 ? '우측 담장 쪽' : a < 112 ? '1루 쪽' : a < 248 ? '홈 쪽' : a < 292 ? '3루 쪽' : '좌측 담장 쪽'; };

@@ -66,11 +66,11 @@ function newCareer(o) {
   const r = { ...startRatings(o), ...o.r }, b0 = { v: r.v, c: r.c, m: r.m }; for (const a of PRA) delete r[a];
   const S = {
     v: 1, id: Date.now().toString(36), lg: o.lg, name: o.name, num: o.num, bat: o.bat, thr: o.thr, skin: o.skin, role: o.role, pos: o.role === 'sp' || o.role === 'cl' ? 'P' : o.pos, arch: o.archB || o.archP,
-    team: o.school, fav: o.team, age: 18, year: 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], fb: cleanForm(o.fb, BATF, FB0), fp: cleanForm(o.fp, PITF, FP0), pf: 1, lk: cleanForm(o.lk, LOOK, LK0), fl: 1, gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
+    team: o.school, fav: o.team, age: 18, year: o.par ? o.par.y1 + 1 : 2025, sn: 1, wk: 1, lv: 0, r, xp: {}, ars: o.archP ? ARCH.pit.find(a => a.id === o.archP).p.slice() : ['ff', 'cu'], fb: cleanForm(o.fb, BATF, FB0), fp: cleanForm(o.fp, PITF, FP0), pf: 1, lk: cleanForm(o.lk, LOOK, LK0), fl: 1, gp: 10 + (o.left || 0) * 10, coin: 100, eq: {}, inv: [], tok: o.r ? 1 : 0, tp: 1, traits: [], gear: {},
     cash: 0, pay: 0, yrs: 0, svc: 0, en: 100, trust: 40, fans: 10, form: 0, gauge: 0, phase: 'train',
     sb: newBat(), sp: newPit(), min: { b: newBat(), p: newPit() }, cb: newBat(), cp: newPit(), hist: [], awards: [], news: [], stand: {}, best: 0, flags: {}, nat: NATION[o.nat] ? o.nat : o.lg === 'kbo' ? 'kor' : 'usa', mil: o.lg === 'kbo' && (o.nat || 'kor') === 'kor' ? 0 : 2, topSeason: 0, topWk: 0, hs: { i: 0, pt: 0, w: 0, l: 0, b: newBat(), p: newPit(), out: false },
   };
-  S.pk = S.ars.slice(); S.pr = cleanPr({}, S.pk, b0); S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
+  S.pk = S.ars.slice(); S.pr = cleanPr({}, S.pk, b0); if (o.par) heirInit(S, o.par); S.best = ovr(S); const rr = seeded(S.id); const oth = TEAMS[o.lg].filter(t => t.id !== o.team);
   S.rival = { name: pname(rr, o.lg), team: oth[rr() * oth.length | 0].id, base: 54 };
   startStand(S); news(S, `${teamById(S.team).full} 3학년 ${S.name}`, '올해 활약에 드래프트 순번이 달렸어요.');
   news(S, `최대어로 꼽히는 ${S.rival.name}`, '스카우트들이 입을 모아 1순위 후보로 꼽아요.'); return cleanX(S);
@@ -108,15 +108,15 @@ function pushHitter(st, code, runs) { // 타석 결과 기록
   if (code === 'K') st.k++; if (['1B', '2B', '3B', 'HR', 'IP'].includes(code)) st.h++; if (code === '2B') st.d++; if (code === '3B') st.t++; if (code === 'HR' || code === 'IP') st.hr++;
   if (code !== 'E' && code !== 'DP') st.rbi += runs;
 }
-function simMyBat(S, games) {
+function simMyBat(S, games, log) { // log: 경기마다의 안타와 홈런
   const me = meAsPlayer(S), b = lvBase(S), st = newBat(), opp = { vel: b, brk: b, ctl: b };
   const fm = S.form * 1.5, soft = v => v > b + 12 ? b + 12 + (v - b - 12) * .55 : v; for (const a of ['con', 'pow', 'eye', 'spd']) me[a] = soft(me[a] + fm);
-  for (let g = 0; g < games; g++) { st.g++; const n = 4 + (chance(.35) ? 1 : 0); for (let i = 0; i < n; i++) {
+  for (let g = 0; g < games; g++) { st.g++; const z = [st.ab, st.h, st.hr], n = 4 + (chance(.35) ? 1 : 0); for (let i = 0; i < n; i++) {
     const bs = [chance(.33) ? 1 : 0, chance(.2) ? 1 : 0, chance(.12) ? 1 : 0], c = simPA(me, opp, { outs: rand(3) | 0, bases: bs }); let rb = 0;
     if (c === 'HR') rb = 1 + bs[0] + bs[1] + bs[2]; else if (c === '3B') rb = bs[0] + bs[1] + bs[2]; else if (c === '2B') rb = bs[1] + bs[2]; else if (c === '1B') rb = bs[2] + (bs[1] && chance(.6) ? 1 : 0); else if (c === 'FO' && bs[2] && chance(.4)) rb = 1;
     pushHitter(st, c === 'FO' && rb ? 'SF' : c, rb); if (c === 'HR' || ('1B2B3BBB'.includes(c) && chance(.3))) st.r++;
     if ((c === '1B' || c === 'BB') && chance(clamp((me.spd - 52) * .009, 0, .4))) chance(.6 + (me.spd - 60) * .007) ? st.sb++ : st.cs++;
-  } } return st;
+  } if (log) log.push({ ab: st.ab - z[0], h: st.h - z[1], hr: st.hr - z[2] }); } return st;
 }
 function simMyPit(S, apps) { // 마무리 등판
   const me = meAsPlayer(S), b = lvBase(S), st = newPit();
@@ -149,16 +149,16 @@ function finishWeek(S, R) {
   } vs.push(raceSnap(S)); }
   if (top) o.mg = raceWeek(S, vs, wr);
   calRec(S, wr, R); const [bb, bp] = myBooks(S); let sc = 0;
-  if (isBat(S)) { o.b = simMyBat(S, 5); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
-  if (S.role === 'cl') { o.p = simMyPit(S, 2); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
-  S.trust = clamp(S.trust + Math.round(clamp(sc * .5 - 1, -3, 4)), 0, 100); S.cash += S.pay / LG(S).weeks; if (top) S.topWk++;
-  S.en = clamp(S.en + 17, 0, 100); if (chance(.3)) S.form += S.form > 0 ? -1 : S.form < 0 ? 1 : 0;
+  const GL = []; if (isBat(S) && !S.inj) { o.b = simMyBat(S, 5, GL); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
+  if (S.role === 'cl' && !S.inj) { o.p = simMyPit(S, 2); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
+  if (!S.inj) S.trust = clamp(S.trust + Math.round(clamp(sc * .5 - 1, -3, 4)), 0, 100); S.cash += S.pay / LG(S).weeks; if (top && !S.inj) S.topWk++; recWeek(S, R, GL, o);
+  S.en = clamp(S.en + (S.inj ? 34 : 17), 0, 100); if (chance(.3)) S.form += S.form > 0 ? -1 : S.form < 0 ? 1 : 0;
   // 승격 게이지
-  if (!top) { const g = clamp((S.role === 'two' ? 15 : 10) + (ovr(S) - lvBase(S)) * 1.6 + (S.trust - 40) * .22 + (R ? R.sc || 0 : 0) * .7, 4, 34); S.gauge = Math.min(100, S.gauge + g); o.gauge = Math.round(g);
+  if (S.inj); else if (!top) { const g = clamp((S.role === 'two' ? 15 : 10) + (ovr(S) - lvBase(S)) * 1.6 + (S.trust - 40) * .22 + (R ? R.sc || 0 : 0) * .7, 4, 34); S.gauge = Math.min(100, S.gauge + g); o.gauge = Math.round(g);
     if (S.gauge >= 100) { S.lv++; S.gauge = 0; S.trust = 45; o.up = LG(S).levels[S.lv]; S.fans += 150; S.gp += 30; news(S, `${S.name}, ${o.up} 승격!`, isTop(S) ? '드디어 꿈의 무대예요. 가족이 관중석 표를 끊었어요.' : '한 계단 더 올라갔어요.', true); } }
   else if (S.trust <= 4 && S.svc < 3 && !S.post) { S.lv--; S.gauge = 40; S.trust = 40; o.down = LG(S).levels[S.lv]; news(S, `${S.name}, ${o.down}로 이동`, '재정비하고 돌아오라는 감독의 뜻이에요.'); }
   S.wk++; S.phase = 'train'; miles(S, o); if (S.wk === tradeWk(S) && canTrade(S) && chance(.5)) o.trd = true; const mid = Math.floor(LG(S).weeks / 2) + 1;
-  if (S.wk === mid) S.flags.star = top && (S.fans > 1500 || S.trust > 65) ? 1 : 0;
+  if (S.wk === mid) S.flags.star = top && !S.inj && (S.fans > 1500 || S.trust > 65) ? 1 : 0;
   if (S.wk > LG(S).weeks) S.phase = 'end'; else if (S.wk === mid && S.flags.star) o.star = true; else if (!o.trd && chance(.34)) o.ev = rand(EVENTS.length) | 0;
   if (S.wk % 4 === 0) rivalNews(S); return o;
 }
@@ -197,8 +197,8 @@ function seasonAwards(S) {
 function closeSeason(S, champ) {
   const top = isTop(S) || S.topWk > 0, rank = rows(S).findIndex(r => r.id === S.team) + 1; const aw = S.flags.aw || [];
   S.hist.push({ y: S.year, age: S.age, team: S.team, lg: S.lg, lv: top ? LG(S).name : LG(S).levels[S.lv], top, b: { ...(top ? S.sb : S.min.b) }, p: { ...(top ? S.sp : S.min.p) }, aw: champ ? [...aw, '우승'] : aw, ovr: ovr(S), rank });
-  addTo(S.cb, S.sb); addTo(S.cp, S.sp); aw.forEach(a => S.awards.push({ y: S.year, a })); if (champ) S.awards.push({ y: S.year, a: LG(S).final + ' 우승' });
-  if (S.topWk >= 8) S.svc++; S.gp += aw.length * 30 + (champ ? 60 : 0); S.tp += 2 + Math.min(3, aw.length) + (champ ? 1 : 0); S.fans += aw.length * 700 + (champ ? 1500 : 0);
+  addTo(S.cb, S.sb); addTo(S.cp, S.sp); S.inj = null; aw.forEach(a => S.awards.push({ y: S.year, a })); if (champ) S.awards.push({ y: S.year, a: LG(S).final + ' 우승' });
+  if (S.topWk >= 8) S.svc++; heirCheck(S); S.gp += aw.length * 30 + (champ ? 60 : 0); S.tp += 2 + Math.min(3, aw.length) + (champ ? 1 : 0); S.fans += aw.length * 700 + (champ ? 1500 : 0);
 }
 const marketPay = (S, lg = S.lg) => { const o = ovr(S); return lg === 'kbo' ? Math.max(3000, Math.round(3000 * Math.exp((o - 57) * .118) / 500) * 500) : Math.max(78, Math.round(78 * Math.exp((o - 65) * .142))); };
 function offers(S) { // 다음 시즌 계약 제안
