@@ -59,7 +59,9 @@ async function seasonEnd() {
 }
 const champNews = (S, id) => news(S, `${teamById(id).full}, ${S.year} ${LG(S).final} 우승`, id === S.rival.team ? `라이벌 ${S.rival.name} 선수가 우승 반지를 꼈어요. 다음은 우리 차례예요.` : '내년에는 저 자리에 서고 싶어요.');
 const canPost = () => S.role !== 'sp' || S.post.g % 4 === 0;
-async function playPost(real) {
+let ppOn = false;
+async function playPost(real) { if (ppOn || S.phase !== 'post') return; ppOn = true; try { await postGame(real); } finally { ppOn = false; } } // 연타해도 한 경기씩
+async function postGame(real) {
   const P = S.post, r = P.plan[P.i], fin = P.i === P.plan.length - 1, L = r.wc ? 2 : r.need, home = (P.w + P.l) % 2 === 0, no = P.w + P.l + 1 - (r.wc ? 1 : 0) - r.adv, cl = P.w === r.need - 1, el = P.l === L - 1; let win, R = null;
   if (real) { R = await play(matchCfg(r.opp, home, { post: 1, fin, ser: [P.w, P.l, r.need, cl ? fin ? '이기면 우승!' : '이기면 다음 시리즈로!' : el ? '지면 가을이 끝나요' : ''], title: `${r.n} ${no}차전`, tod: 'night', sp: P.g % 4, osp: P.g % 4 })); if (!R) return hub(true); win = R.win; } else { R = canPost() ? autoGame() : null; win = R ? R.win : chance(winP(strOf(S, S.team), strOf(S, r.opp))); }
   calPost(S, r.opp, home, win, R); P.g++; win ? P.w++ : P.l++; const du = R ? duelEnd(S, R) : ''; let rw = null; if (R) rw = applyGame(S, R, true); const done = P.w >= r.need, out = P.l >= L; save(); if (done && fin) await champScene(`${LG(S).final} 우승!`, `${S.year} ${team().full}`, true); showcase(S, team(), 'night', win ? '승리!' : S.name); if (win) Snd.fanfare();
