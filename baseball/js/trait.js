@@ -75,7 +75,7 @@ const trLv = (S, id) => S.traits.includes(id) ? (S.tu[id] ? S.tu[id].l : 1) : 0;
 const trNeed = (S, id) => { const l = trLv(S, id); return l >= TMAX ? 0 : l ? TCOST[l + 1] : TRAITS[id].c; };
 const trMine = S => Object.entries(TRAITS).filter(([, t]) => t.k === 'all' || (t.k === 'bat' ? isBat(S) : isPit(S)));
 function trOf(S) { // 배운 특성 → 효과 목록
-  const o = []; for (const id of S.traits) { const t = TRAITS[id], l = trLv(S, id); if (!t || !(t.k === 'all' || (t.k === 'bat' ? isBat(S) : isPit(S)))) continue; o.push({ id, n: t.n, w: t.w, e: fxMul(t.e, TMUL[Math.min(2, l)]) }); if (l > 2) { const b = t.f[S.tu[id].b]; o.push({ id, n: b.n, w: b.w, e: fxMul(b.e, l > 3 ? 1.6 : 1) }); } } return o;
+  const o = []; for (const id of S.traits) { const t = TRAITS[id], l = trLv(S, id); if (!t || !(t.k === 'all' || (t.k === 'bat' ? isBat(S) : isPit(S)))) continue; o.push({ id, n: t.n, w: t.w, e: fxMul(t.e, TMUL[Math.min(2, l)]) }); if (l > 2) { const b = t.f[S.tu[id].b]; o.push({ id, n: b.n, w: b.w, e: fxMul(b.e, l > 3 ? 1.6 : 1) }); } } return [...o, ...mateFx(S)];
 }
 const FXCAP = { r: 60, tw: 45, late: 90, early: 90, ev: 32, half: 90, ctl: 26, kmh: 9, sta: 55, ner: 100, gm: 100, en: 60, slump: 90, hit: 34, hr: 38, ch: 36, wh: 44, kt: 40, gb: 24 };
 function fxOf(list, on = {}, ph) { // 지금 조건에 맞는 효과의 합. ph: 1 상황, 2 공, 3 스윙

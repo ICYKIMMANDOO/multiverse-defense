@@ -50,7 +50,7 @@ function formH(o, tab) {
 let fdraft = null; const formSrc = () => S.fl ? S : (fdraft && fdraft.of === S ? fdraft : fdraft = { of: S, role: S.role, lg: S.lg, bat: S.bat, thr: S.thr, name: S.name, num: S.num, get skin() { return S.skin; }, get lk() { return S.lk; }, get eq() { return S.eq; }, fb: { ...S.fb }, fp: { ...S.fp } });
 function formTab() {
   if (fkind === 'look') return `<h2 class="t0">폼과 외형</h2>${kindSeg(formKinds(S.role))}${lookH(S)}${gearView ? '' : fitH()}`;
-  if (!S.fl) return `<h2 class="t0">폼과 외형</h2>${kindSeg(formKinds(S.role))}<p class="one">딱 한 번만 정할 수 있어요.</p>${formH(formSrc(), 1)}<button class="play" id="flock">이 폼으로 확정하기</button>`;
+  if (!S.fl && !(S.flk && S.flk[fkind[0]])) return `<h2 class="t0">폼과 외형</h2>${kindSeg(formKinds(S.role))}<p class="one">딱 한 번만 정할 수 있어요.</p>${formH(formSrc(), 1)}<button class="play" id="flock">이 폼으로 확정하기</button>`;
   const K = formKinds(S.role); if (!K.includes(fkind)) fkind = K[0]; const T = fkind === 'bat' ? BATF : PITF, f = fkind === 'bat' ? S.fb : S.fp;
   return `<h2 class="t0">폼과 외형</h2>${kindSeg(K)}<p>선수 생활 내내 함께하는 폼이에요. 한 번 정한 폼은 바꿀 수 없어요.</p>${proInfo(fkind, f) || `<div class="fms fix">${Object.entries(T).map(([k, g]) => `<div><i>${g.n}</i><b>${g.o[f[k]][0]}</b><span>${g.o[f[k]][1]}</span></div>`).join('')}</div>`}`;
 }
@@ -69,7 +69,7 @@ function lookH(o) {
 }
 const kindSeg = K => `<div class="seg">${[...K, 'look'].map(k => `<button data-fkd="${k}" class="${fkind === k ? 'on' : ''}">${{ bat: '타격폼', pit: '투구폼', look: '외형' }[k]}</button>`).join('')}</div>`;
 function bindFormTab() { bindFit();
-  bindForm(formNow(), team, () => { if (fkind === 'look') save(); hub(); }); on('#flock', async () => { const d = formSrc(); if (!await formAsk(d) || S.fl) return; S.fb = { ...d.fb }; S.fp = { ...d.fp }; S.fl = 1; fdraft = null; save(); Snd.ok(); hub(); });
+  bindForm(formNow(), team, () => { if (fkind === 'look') save(); hub(); }); on('#flock', async () => { const d = formSrc(); if (!await formAsk(d) || S.fl) return; const q = S.flk || (S.flk = { b: 0, p: 0 }); if (!q.b) S.fb = { ...d.fb }; if (!q.p) S.fp = { ...d.fp }; if (isBat(S)) q.b = 1; if (isPit(S)) q.p = 1; S.fl = 1; fdraft = null; save(); Snd.ok(); hub(); });
 }
 function bindForm(o, t, redraw) { const pe = document.querySelector('.pro .on'); if (pe) { const w = pe.parentNode; w.scrollLeft = pe.offsetLeft - w.offsetLeft - (w.clientWidth - pe.offsetWidth) / 2; }
   const T = () => fkind === 'bat' ? BATF : PITF, key = () => fkind === 'bat' ? 'fb' : 'fp', done = () => { Snd.tap(); redraw(); formPreview(o, t(), fkind); };
