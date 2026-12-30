@@ -2,10 +2,11 @@
 /* ── 경기 목표: 직접 뛰는 경기마다 3개 ── */
 const GOALS = { // f: 지금까지 이룬 수, n: 목표, k: 보상 토큰
   bat: [[['안타 치기', 1, R => R.bat.h], ['두 번 출루하기', 2, R => R.bat.h + R.bat.bb], ['타점 올리기', 1, R => R.bat.rbi]], [['안타 2개', 2, R => R.bat.h], ['장타 치기', 1, R => R.bat.d + R.bat.t + R.bat.hr], ['2타점 올리기', 2, R => R.bat.rbi]], [['홈런 치기', 1, R => R.bat.hr], ['안타 3개', 3, R => R.bat.h], ['4타점 올리기', 4, R => R.bat.rbi]]],
+  asg: [[['2이닝 던지기', 6, R => R.pit.outs]], [['삼진 2개', 2, R => R.pit.k]], [['삼진 4개', 4, R => R.pit.k]]],
   pit: [[['삼진 3개', 3, R => R.pit.k], ['4이닝 던지기', 12, R => R.pit.outs]], [['6이닝 던지기', 18, R => R.pit.outs], ['삼진 6개', 6, R => R.pit.k]], [['삼진 9개', 9, R => R.pit.k], ['7이닝 던지기', 21, R => R.pit.outs]]],
   cl: [[['아웃 2개 잡기', 2, R => R.pit.outs]], [['삼진 잡기', 1, R => R.pit.k]], [['삼진 2개', 2, R => R.pit.k]]],
 };
-function mkGoals(m) { const p = m.closer ? 'cl' : m.pit ? 'pit' : 'bat', used = []; return [0, 1, 2].map(i => { const G = GOALS[m.pit && m.bat && i === 1 ? 'bat' : p][i], key = t => t.replace(/[\d\s]/g, '').slice(0, 2), [t, n, f] = pick(G.filter(g => !used.includes(key(g[0]))).concat(G).slice(0, Math.max(1, G.filter(g => !used.includes(key(g[0]))).length))); used.push(key(t)); return { t, n, f, k: [1, 1, 2][i], v: 0 }; }); }
+function mkGoals(m) { const p = m.capInn ? 'asg' : m.closer ? 'cl' : m.pit ? 'pit' : 'bat', used = []; return [0, 1, 2].map(i => { const G = GOALS[m.pit && m.bat && !m.capInn && i === 1 ? 'bat' : p][i], key = t => t.replace(/[\d\s]/g, '').slice(0, 2), [t, n, f] = pick(G.filter(g => !used.includes(key(g[0]))).concat(G).slice(0, Math.max(1, G.filter(g => !used.includes(key(g[0]))).length))); used.push(key(t)); return { t, n, f, k: [1, 1, 2][i], v: 0 }; }); }
 function goalCheck(m) { if (!m.R.goals) return; for (const g of m.R.goals) { g.v = Math.min(g.n, g.f(m.R)); if (g.v >= g.n && !g.ok) { g.ok = 1; note(`목표 달성! ${g.t}`, `토큰 +${g.k}`); Snd.up(); } } }
 const goalPay = R => (R.goals || []).reduce((a, g) => a + (g.ok ? g.k : 0), 0);
 const inn3 = (g, v) => g.t.includes('이닝') ? ip(v) : v;
@@ -102,8 +103,8 @@ async function autoSheet(list) { const g = autoUp(list, true), k = Object.keys(g
 
 /* ── 저장 기록 다듬기: 붙여 넣은 코드도 이 모양만 남긴다 ── */
 function cleanX(S) {
-  cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S);
+  cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S); cleanInj(S); cleanRec(S); cleanHeir(S); S.flm = Number.isFinite(S.flm) ? S.flm : 0;
   const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, p = S.pg; if (p) S.pg = typeof p === 'object' && Number.isFinite(p.y) ? { y: p.y, xp: n(p.xp, 0, PG.length * PGX), got: n(p.got, 0, PG.length) } : null; if (!S.pg) S.pg = { y: S.year, xp: 0, got: 0 };
   const h = S.hz && typeof S.hz === 'object' ? S.hz : {}, z = Array.isArray(h.z) ? h.z : []; S.hz = { z: Array.from({ length: 9 }, (_, i) => { const c = Array.isArray(z[i]) ? z[i] : [], a = n(c[0], 0, 99999); return [a, n(c[1], 0, a)]; }), s: (Array.isArray(h.s) ? h.s : []).filter(Array.isArray).slice(-100).map(c => [n(c[0], -200, 200), n(c[1], -200, 50), n(c[2], 0, 2)]) };
-  const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; cleanSong(S); cleanNat(S); cleanPlus(S); cleanCard(S); return S;
+  const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; cleanSong(S); cleanNat(S); cleanStar(S); cleanPlus(S); cleanCard(S); return S;
 }
