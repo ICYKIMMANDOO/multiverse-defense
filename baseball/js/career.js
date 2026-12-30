@@ -129,7 +129,7 @@ const scoreBat = s => s.h + s.d + 2 * s.t + 3.2 * s.hr + s.bb * .8 + s.rbi * .7 
 const scorePit = s => s.outs * .34 + s.k * .5 - s.er * 1.9 - s.bb * .45 - s.h * .3 + s.w * 1.5 + s.sv * 2;
 // 경기(직접 플레이) 결과 반영 → 보상 요약
 function applyGame(S, R, post) {
-  const [bb, bp] = myBooks(S), out = { gp: 0, fans: 0, trust: 0 }; let sc = 0;
+  lvLog(S, R);  const [bb, bp] = myBooks(S), out = { gp: 0, fans: 0, trust: 0 }; let sc = 0;
   if (R.bat.pa) { R.bat.g = 1; sc += scoreBat(R.bat); if (!post) addTo(bb, R.bat); }
   if (R.pit.outs || R.pit.h || R.pit.bb) { R.pit.g = 1; sc += scorePit(R.pit); if (!post) addTo(bp, R.pit); }
   if (R.fd) { sc += R.fd.good * 1.3 + R.fd.great * 1.5 - R.fd.err * 1.8; if (R.fd.good) out.fld = gain(S, 'fld', R.fd.good * 3 + R.fd.great * 4); }
