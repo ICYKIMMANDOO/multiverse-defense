@@ -13,7 +13,7 @@ function recSeason(S, b, p) { // 시즌 합계로 새로 이룬 기록
 function recGive(S, k) { const [t, n, big] = RECS[k]; S.gp += n * 10; S.fans += n * 40; S.rec.got.push({ k, y: S.year }); if (S.rec.got.length > 120) S.rec.got.shift(); if (big) { S.awards.push({ y: S.year, a: t }); news(S, `${S.name}, ${t}`, '전광판에 이름이 뜨고 관중이 모두 일어섰어요.', true); } return k; }
 const nohit = s => s.pit && !s.closer && !s.capInn && s.R.pit.outs >= 15 && !s.R.pit.h; // 노히트 중에는 지쳐도 내려오지 않는다
 function recLive(s, end) { // 이 경기에서 방금 이룬 기록
-  if (!recOk(s)) return []; const R = s.R, g = R.rg = R.rg || {}, o = [], b = R.bat, p = R.pit, put = k => { if (k && !g[k]) { g[k] = 1; o.push(k); } };
+  if (!recOk(s)) return []; const R = s.R, g = R.rg = R.rg || { ...s.rg0 }, o = [], b = R.bat, p = R.pit, put = k => { if (k && !g[k]) { g[k] = 1; o.push(k); } };
   if (recReg(s)) { if (b.h) put(stKey(S, S.rec.st + 1)); if (b.hr) put(S.rec.hs + 1 === 5 ? 'hs5' : ''); recSeason(S, addTo({ ...S.sb }, b), addTo({ ...S.sp }, p)).forEach(put); }
   if (b.hr > 3) put('h4'); if (R.cyc) put('cyc'); if (p.k > 14) put('so15'); if (end && s.pit && !s.closer && p.outs > 26 && R.win) p.h ? p.er || put('sho') : p.bb || R.eb ? put('nh') : put('pf'); return o;
 }
@@ -33,8 +33,8 @@ function recChip(s) { // 지금 노리는 기록 한 줄
 }
 const recChipH = s => { const t = recChip(s); return t ? `<p class="rcc">${t}</p>` : ''; };
 function recWeek(S, R, L, o) { // 한 주가 지난 뒤: 연속 기록을 잇고 자동 경기에서 이룬 기록을 챙긴다
-  o.recs = []; if (S.hs || !isTop(S)) return; const C = S.rec, rg = R && R.rg || {}, give = k => o.recs.push(recGive(S, k)); [R && R.bat.pa ? R.bat : null, ...L].forEach((g, i) => {
-    if (!g || !g.ab) return; const live = i === 0 ? rg : {}; if (g.h) { C.st++; C.bst = Math.max(C.bst, C.st); const k = stKey(S, C.st); if (k && !live[k]) give(k); } else C.st = 0; if (g.hr) { C.hs++; if (C.hs === 5 && !live.hs5) give('hs5'); } else C.hs = 0;
+  o.recs = []; if (S.hs || !isTop(S)) return; const C = S.rec, rg = R && R.rg || {}, give = k => o.recs.push(recGive(S, k)); const dh = R && R.dh && !R.dh.skip ? R.dh : null; [R && R.bat.pa ? R.bat : null, dh && dh.bat.pa ? dh.bat : null, ...L].forEach((g, i) => {
+    if (!g || !g.ab) return; const live = i === 0 ? rg : i === 1 ? dh.rg || {} : {}; if (g.h) { C.st++; C.bst = Math.max(C.bst, C.st); const k = stKey(S, C.st); if (k && !live[k]) give(k); } else C.st = 0; if (g.hr) { C.hs++; if (C.hs === 5 && !live.hs5) give('hs5'); } else C.hs = 0;
   }); recSeason(S, S.sb, S.sp).forEach(give);
 }
 async function recShow(L) { for (const k of L || []) { const [t, n, big] = RECS[k]; Snd.fanfare(); if (big) Stage.fireworks([team().c1, team().c2, '#ffd257'], 6); await msg(t + '!', `<p>자동으로 진행한 경기에서 이뤘어요.</p><div class="rew"><span>토큰 <b>+${n}</b></span></div>`); } }

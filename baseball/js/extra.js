@@ -45,14 +45,14 @@ const MOMENTS = [ // b 주자, o 아웃, d 점수 차(우리-상대), n 타석 �
 const moList = () => MOMENTS.filter(m => m.k === 'bat' ? isBat(S) : isPit(S));
 class Moment extends Match {
   async run() {
-    const s = this, M = s.mo, bat = M.k === 'bat', R = s.opR.bats; Stage.clear(); Stage.setPark(s.my, s.opp, 'night'); Snd.base = .1; Snd.crowd(.1); HUD.show(s); s.inn = 9; s.top = !bat; s.line = [Array(12).fill(0), Array(12).fill(0)]; s.score = [4, 4 + M.m]; s.canSteal = false; s.pf = 0; s.pitching = !bat; const on = (bat ? s.myR.bats : R).filter(p => p.pos !== s.me.pos);
+    const s = this, M = s.mo, bat = M.k === 'bat', R = s.opR.bats; Stage.clear(); Stage.setPark(s.my, s.opp, M.tod || 'night'); Snd.base = .1; Snd.crowd(.1); HUD.show(s); s.inn = M.inn || 9; s.top = !bat; s.line = [Array(12).fill(0), Array(12).fill(0)]; s.score = M.camp ? [0, 0] : [4, 4 + M.m]; s.canSteal = false; s.pf = 0; s.pitching = !bat; const on = (bat ? s.myR.bats : R).filter(p => p.pos !== s.me.pos);
     s.st = { outs: M.o, bases: M.b.map((v, i) => v ? on[i + 5] || on[i] : null) }; s.idx[s.bs] = bat ? s.slot : 2; s.dressField(); let i = 0;
     while (!s.quit) {
       if (bat) s.idx[1] = s.slot; if (i) s.dressField(); s.balls = s.strikes = 0; s.dressBatter(); s.runners(); HUD.bug(s); if (!i) await HUD.toast(M.t, M.d, 1.6); i++;
       const r = bat ? await s.batPA() : await s.pitPA(); if (s.quit || r === 'auto' || !r || !r.code) return null; s.apply(r.code, r.deep, r.label, true, r.o); if (!bat) s.pf++;
-      if (bat ? M.w(s) || i >= M.n : s.st.outs >= 3 || s.score[0] >= s.score[1] || M.f && M.f(s)) break; if (bat && s.st.outs > 2) s.st.outs = 0;
+      if (bat ? M.w(s) || i >= M.n : s.st.outs >= 3 || !M.camp && s.score[0] >= s.score[1] || M.f && M.f(s)) break; if (bat && s.st.outs > 2) s.st.outs = 0;
     }
-    if (s.quit) return null; await wait(.4); Input.on = null; Snd.base = .03; Snd.crowd(.03); HUD.hide(); return { ok: !!M.w(s) };
+    if (s.quit) return null; await wait(.4); Input.on = null; Snd.base = .03; Snd.crowd(.03); HUD.hide(); return { ok: !!M.w(s), R: s.R };
   }
 }
 async function moSheet() {
@@ -103,7 +103,7 @@ async function autoSheet(list) { const g = autoUp(list, true), k = Object.keys(g
 
 /* ── 저장 기록 다듬기: 붙여 넣은 코드도 이 모양만 남긴다 ── */
 function cleanX(S) {
-  cleanRain(S); cleanGoal(S); cleanMates(S); cleanTurn(S); cleanReel(S); cleanUni(S); cleanCage(S); cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S); cleanInj(S); cleanRec(S); cleanHeir(S); S.flm = Number.isFinite(S.flm) ? S.flm : 0;
+  cleanRain(S); cleanCamp(S); cleanBye(S); cleanTalk(S); cleanGoal(S); cleanMates(S); cleanTurn(S); cleanReel(S); cleanUni(S); cleanCage(S); cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S); cleanInj(S); cleanRec(S); cleanHeir(S); S.flm = Number.isFinite(S.flm) ? S.flm : 0;
   const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, p = S.pg; if (p) S.pg = typeof p === 'object' && Number.isFinite(p.y) ? { y: p.y, xp: n(p.xp, 0, PG.length * PGX), got: n(p.got, 0, PG.length) } : null; if (!S.pg) S.pg = { y: S.year, xp: 0, got: 0 };
   const h = S.hz && typeof S.hz === 'object' ? S.hz : {}, z = Array.isArray(h.z) ? h.z : []; S.hz = { z: Array.from({ length: 9 }, (_, i) => { const c = Array.isArray(z[i]) ? z[i] : [], a = n(c[0], 0, 99999); return [a, n(c[1], 0, a)]; }), s: (Array.isArray(h.s) ? h.s : []).filter(Array.isArray).slice(-100).map(c => [n(c[0], -200, 200), n(c[1], -200, 50), n(c[2], 0, 2)]) };
   const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; cleanSong(S); cleanNat(S); cleanStar(S); cleanPlus(S); cleanCard(S); return S;
