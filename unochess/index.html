@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우노체스</title>
+<meta name="claude:search" content="우노체스: a Korean card and chess hybrid game, a chess variant. Each turn a player draws one card: numbers give that many chess moves, plus cards revive captured pieces, skip passes the turn, reverse swaps sides. Play against the computer at three levels or two players on one device. The whole table changes to the drawn card's colour, with cartoon chess pieces.">
+<meta name="description" content="카드를 한 장 뽑고, 나온 숫자만큼 체스 기물을 움직이세요. 컴퓨터와 대결하거나 한 기기에서 둘이 할 수 있어요.">
+<meta name="theme-color" content="#c8283c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--c0:#c8283c;--c1:#1f5dbb;--c2:#1b7f49;--c3:#f3b91b;--c4:#65458a;--ink:#241c2c;--paper:#fff8ea}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{--g:var(--c0);--on:#fff;color-scheme:light;margin:0;background:var(--g);color:var(--on);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;transition:background .35s}
+body[data-c="1"]{--g:var(--c1)}body[data-c="2"]{--g:var(--c2)}body[data-c="3"]{--g:var(--c3);--on:#241c2c}body[data-c="4"]{--g:var(--c4)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+h1,h2,.big,.card b{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+.app{--s:min(100vw - 32px,100dvh - 376px,680px);min-height:100%;width:max(var(--s),min(100vw - 32px,340px));margin:auto;padding:10px 0 16px;display:grid;gap:8px;align-content:center;justify-items:center;grid-template-areas:"head" "top" "board" "bot" "act"}
+header{grid-area:head;width:100%;display:flex;align-items:center;gap:4px}
+h1{font-size:28px;margin-right:auto}
+header button{background:none;border:0;min-height:44px;padding:0 10px;font-weight:700;border-radius:10px}
+header button:hover{background:color-mix(in srgb,var(--on) 16%,transparent)}
+.who{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 26%,transparent)}
+.who.on{background:var(--paper);color:var(--ink)}
+.who strong{white-space:nowrap}
+.dot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:#fff}.dot.k{background:#3b3146;border-color:#fff}
+.who.on .dot.k{border-color:var(--ink)}
+.dead{margin-left:auto;display:flex}
+.dead button{position:relative;border:0;background:none;width:38px;height:44px;padding:3px 0 0;border-radius:8px}
+.dead button:disabled{cursor:default}
+.dead svg{width:32px;height:32px;display:block;margin:auto}
+.dead i{position:absolute;right:0;bottom:1px;font:700 13px/16px "Noto Sans KR",sans-serif;min-width:16px;text-align:center;border-radius:8px;background:var(--ink);color:#fff}
+.dead button:enabled{background:#ffe08a}.dead button.sel{background:#ff9d3c}
+#top{grid-area:top}#bot{grid-area:bot}
+#board{grid-area:board;width:var(--s);aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:12px;overflow:hidden;box-shadow:0 0 0 7px var(--ink),0 14px 0 3px color-mix(in srgb,var(--ink) 45%,transparent);margin:7px 0 14px}
+#board button{position:relative;border:0;padding:0;border-radius:0;background:#fff3d9}
+#board button.d{background:color-mix(in srgb,var(--g) 52%,#f3e3c4)}
+body[data-c="4"] #board button.d{background:#b7a3cc}
+#board button:focus-visible{outline:4px solid var(--ink);outline-offset:-4px;box-shadow:none;z-index:2}
+#board svg{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}
+#board .last{box-shadow:inset 0 0 0 100px rgba(255,205,40,.42)}
+#board .sel{box-shadow:inset 0 0 0 100px rgba(255,150,30,.75)}
+#board .can::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--ink);opacity:.62}
+#board .hit::after{content:"";position:absolute;inset:4%;border-radius:50%;border:clamp(3px,.7vw,6px) solid var(--ink)}
+#board .risk{box-shadow:inset 0 0 0 5px #e0142d}
+.act{grid-area:act;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;min-height:128px}
+.piles{display:flex;gap:10px}
+.card{position:relative;width:76px;height:112px;border-radius:11px;border:5px solid #fff;background:var(--k,var(--c4));color:#fff;display:grid;place-items:center;padding:0;overflow:hidden;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 55%,transparent)}
+.card::before{content:"";position:absolute;inset:9px 4px;border-radius:50%;background:#fff;transform:rotate(24deg)}
+.card b{position:relative;font-size:46px;color:var(--k)}.card b.s{font-size:22px}
+.card[data-k="3"]{--k:var(--c3)}.card[data-k="3"] b{color:#8a5b00}
+.card[data-k="0"]{--k:var(--c0)}.card[data-k="1"]{--k:var(--c1)}.card[data-k="2"]{--k:var(--c2)}.card[data-k="4"]{--k:var(--c4)}
+.card.back{--k:var(--c4)}.card.back::before{background:conic-gradient(var(--c0) 25%,var(--c3) 0 50%,var(--c2) 0 75%,var(--c1) 0)}
+.card.back b{color:#fff;font-size:21px;text-shadow:0 0 5px #000,0 0 5px #000}
+.card.back:enabled:hover{transform:translateY(-4px)}.card.back:disabled{cursor:default;opacity:.55}
+.card.none{background:none;border:3px dashed color-mix(in srgb,var(--on) 50%,transparent);box-shadow:none}.card.none::before{content:none}
+.pulse:enabled{animation:p 1.3s infinite}@keyframes p{50%{transform:translateY(-6px)}}
+.big{font-size:24px}
+#sub{margin:3px 0 0;font-size:15px;line-height:1.4}
+#pips{display:flex;gap:4px;margin-top:6px}#pips i{flex:0 1 18px;height:9px;border-radius:5px;background:var(--on)}#pips i.x{opacity:.28}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button,.go{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700}
+.row button:disabled{opacity:.4;cursor:default}
+#hist{display:none}
+#flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:5}
+#flash span{font:clamp(44px,11vw,84px)/1.05 "Do Hyeon",sans-serif;background:var(--paper);color:var(--ink);padding:16px 34px;border-radius:20px;box-shadow:0 0 0 7px var(--ink);transform:rotate(-4deg);text-align:center}
+dialog{border:0;border-radius:20px;padding:22px;width:min(460px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);color:var(--ink);box-shadow:0 0 0 6px var(--ink)}
+dialog::backdrop{background:rgba(20,12,28,.6)}
+dialog h2{font-size:34px;margin-bottom:12px}
+dialog p{margin:8px 0}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0;margin-bottom:5px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg label{position:relative;display:grid;place-items:center;min-height:46px;padding:4px;border-radius:12px;background:#ecdfc4;font-weight:700;text-align:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg label:has(:checked){background:var(--c1);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:14px;margin:6px 0 0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}.chk input{width:22px;height:22px;accent-color:var(--c1)}
+.go{width:100%;min-height:54px;background:var(--c0);color:#fff;font-size:18px}
+.quiet{background:#ecdfc4;color:var(--ink);margin-top:8px;font-size:16px;min-height:46px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
+dl .card{width:46px;height:66px;border-width:3px;border-radius:8px}dl .card b{font-size:25px}dl .card b.s{font-size:14px}dd{margin:0}
+@media(max-width:380px){.act{gap:10px}.piles{gap:7px}.piles .card{width:60px;height:90px;border-width:4px}.piles .card b{font-size:36px}.piles .card b.s,.piles .card.back b{font-size:17px}.act .big{font-size:21px}.row button{padding:0 10px}}
+@media(min-width:860px) and (min-height:480px){
+.app{--s:min(100dvh - 212px,100vw - 400px,760px);width:fit-content;grid-template-columns:var(--s) 300px;column-gap:44px;grid-template-areas:"head head" "top act" "board act" "bot act"}
+h1{font-size:36px}
+.act{grid-template-columns:minmax(0,1fr);align-content:center;gap:22px}
+.piles{gap:18px}.piles .card{width:132px;height:196px;border-width:8px;border-radius:18px}.piles .card b{font-size:86px}.piles .card b.s{font-size:38px}.piles .card.back b{font-size:34px}
+.big{font-size:38px}#sub{font-size:17px;min-height:4.2em}
+#hist{display:flex;gap:5px;margin-top:16px}#hist .card{width:32px;height:46px;border-width:2px;border-radius:6px;box-shadow:none}#hist .card::before{inset:4px 1px}#hist b{font-size:18px}#hist b.s{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body data-c="0">
+<main class="app">
+<header><h1>우노체스</h1><button id="bSound" aria-pressed="true">소리 켬</button><button id="bRules">규칙</button><button id="bNew">새 게임</button></header>
+<div class="who" id="top"></div>
+<div id="board" role="group" aria-label="체스판"></div>
+<div class="who" id="bot"></div>
+<section class="act">
+<div class="piles"><button class="card back" id="deck" aria-label="카드 뽑기"><b>뽑기</b></button><div id="card"></div></div>
+<div><div aria-live="polite"><div class="big" id="msg"></div><p id="sub"></p></div><div id="pips"></div>
+<div class="row"><button id="bUndo">무르기</button><button id="bEnd">턴 끝내기</button></div><div id="hist" aria-hidden="true"></div></div>
+</section>
+</main>
+<div id="flash" aria-hidden="true"><span></span></div>
+
+<dialog id="setup"><h2 id="setTitle">새 게임</h2><form id="form">
+<fieldset><legend>누구와 할까요?</legend><div class="seg"><label><input type="radio" name="mode" id="m-ai" value="ai" checked>컴퓨터와 대결</label><label><input type="radio" name="mode" id="m-two" value="two">한 기기에서 둘이</label></div></fieldset>
+<div id="forAi"><fieldset><legend>컴퓨터 실력</legend><div class="seg"><label><input type="radio" name="level" id="l0" value="0">쉬움</label><label><input type="radio" name="level" id="l1" value="1" checked>보통</label><label><input type="radio" name="level" id="l2" value="2">어려움</label></div></fieldset>
+<fieldset><legend>내 색 (흰색이 먼저 시작해요)</legend><div class="seg"><label><input type="radio" name="side" id="s0" value="0" checked>흰색</label><label><input type="radio" name="side" id="s1" value="1">검은색</label></div></fieldset></div>
+<label class="chk" id="forTwo"><input type="checkbox" name="turnBoard" id="turnBoard">차례마다 판을 돌리기</label>
+<fieldset><legend>판 길이</legend><div class="seg"><label><input type="radio" name="len" id="k-long" value="long" checked>보통 판</label><label><input type="radio" name="len" id="k-fast" value="fast">빠른 판</label></div><p class="note" id="lenNote"></p></fieldset>
+<button class="go">시작하기</button><button type="button" class="go quiet" id="bBack">하던 게임으로 돌아가기</button></form></dialog>
+
+<dialog id="rules"><h2>규칙</h2><p>내 차례에 카드를 한 장 뽑고, 나온 카드대로 해요. 상대 킹을 잡으면 이겨요.</p>
+<dl id="ruleList"></dl>
+<p>각자 처음 움직이는 턴에는 킹을 잡을 수 없어요. 보통 판에서는 그 뒤에도 턴의 첫 번째 이동으로만 킹을 잡을 수 있어요. 빨간 테두리는 그 킹이 지금 한 번에 잡힐 수 있다는 뜻이에요.</p>
+<p>폰이 끝줄에 닿으면 퀸이 되고, 잡히면 다시 폰이 돼요. 캐슬링은 되고 앙파상은 없어요.</p>
+<button class="go" id="bClose">닫기</button></dialog>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), NAME = ['', '폰', '나이트', '비숍', '룩', '퀸', '킹'];
+const KEY = 'unochess-v1', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ---- 기물 그림 ----
+const BASE = '<path d="M10 40q0-5 5-5h15q5 0 5 5v1H10z"/>';
+const eyes = (x, y, w = 5) => `<g stroke="none"><circle cx="${x}" cy="${y}" r="1.7" fill="var(--e)"/><circle cx="${x + w}" cy="${y}" r="1.7" fill="var(--e)"/></g>`;
+const ART = ['',
+  '<path d="M15 36q4-5 4-12h7q0 7 4 12z"/><circle cx="22.5" cy="18" r="7.5"/>' + BASE + eyes(20, 18),
+  '<path d="M13 36q0-9 8-14-3 0-6 3-4 3-7-1-1-3 3-6 5-4 6-8l-1-5 5 3q12 1 13 15 0 7-2 13z"/>' + BASE + '<path d="M26 11q6 5 5 15" fill="none"/>' + eyes(18.5, 15, 0),
+  '<path d="M15 36q4-4 4-8h7q0 4 4 8z"/><path d="M22.5 7q9 8 9 14 0 7-9 7t-9-7q0-6 9-14z"/><circle cx="22.5" cy="6" r="2.5"/>' + BASE + '<path d="M27 11l-4 5" fill="none"/>' + eyes(19.5, 21, 6),
+  '<path d="M14 36l2-18h13l2 18z"/><path d="M12 8h5v4h3V8h5v4h3V8h5v11H12z"/>' + BASE + eyes(19.5, 24, 6),
+  '<path d="M14 36q3-6 1-13h15q-2 7 1 13z"/><path d="M12 24L8 11l7 6 3-10 4.5 9L27 7l3 10 7-6-4 13z"/><circle cx="8" cy="10" r="2.2"/><circle cx="18" cy="6.5" r="2.2"/><circle cx="27" cy="6.5" r="2.2"/><circle cx="37" cy="10" r="2.2"/>' + BASE + eyes(19.5, 28, 6),
+  '<path d="M14 36q2-5 0-10h17q-2 5 0 10z"/><path d="M22.5 14q3-4 8-3 6 2 4 8-1 5-5 8h-14q-4-3-5-8-2-6 4-8 5-1 8 3z"/><path d="M22.5 13V3M19 6.5h7" fill="none" stroke-width="3"/>' + BASE + eyes(19.5, 21, 6)];
+const pic = (t, c) => `<svg viewBox="0 0 45 45" aria-hidden="true" style="--e:${c ? '#fff' : '#241c2c'}"><g fill="${c ? '#4a3d59' : '#fff'}" stroke="${c ? '#150e1c' : '#241c2c'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ART[t]}</g></svg>`;
+const face = c => c.k === 'num' ? [c.n, ''] : c.k === 'plus' ? ['+' + c.n, ''] : c.k === 'skip' ? ['스킵', 's'] : ['리버스', 's'];
+const cardHTML = c => { const [t, s] = face(c); return `<div class="card" data-k="${c.c}"><b class="${s}">${t}</b></div>`; };
+
+// ---- 상태 ----
+let g, opt = { mode: 'ai', level: 1, side: 0, long: true, turnBoard: false };
+let sel = -1, pick = 0, back = [], last = [], hist = [], busy = false, run = 0, sound = true, note = '', view = 0;
+const human = () => opt.mode === 'two' || g.turn === 0;
+const nameOf = p => opt.mode === 'two' ? `플레이어 ${p + 1}` : p ? '컴퓨터' : '나';
+const data = () => ({ g, opt, hist, last, sound, view });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data())); } catch {} };
+
+// ---- 소리 ----
+let ac;
+function beep(...notes) {
+  if (!sound) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + i * .09;
+      o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(.16, t); v.gain.exponentialRampToValueAtTime(.001, t + .16);
+      o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .17);
+    });
+  } catch {}
+}
+
+// ---- 그리기 ----
+const at = i => view ? 63 - i : i; // 화면 자리와 칸 번호 바꾸기
+function face2() { // 아래쪽에 둘 색
+  if (opt.mode === 'ai') view = g.side[0];
+  else if (opt.turnBoard) view = g.side[g.turn];
+  else view = 0;
+}
+function draw() {
+  const cs = human() && !busy ? sel >= 0 ? UC.legal(g, sel) : [] : [];
+  const homes = human() && !busy && g.phase === 'revive' && pick ? UC.homes(g) : [];
+  // 상대가 지금 한 번 움직여 잡을 수 있는 킹
+  const risk = [0, 1].map(c => g.phase !== 'over' && UC.kill(g.b, 1 - c, 1)).filter(Boolean).map(r => r[0][1]);
+  $('board').innerHTML = Array.from({ length: 64 }, (_, i) => {
+    const s = at(i), p = g.b[s], can = cs.includes(s) || homes.includes(s);
+    const k = [((s >> 3) + s) & 1 && 'd', last.includes(s) && 'last', risk.includes(s) && 'risk', s === sel && 'sel', can && (p ? 'hit' : 'can')].filter(Boolean).join(' ');
+    const l = 'abcdefgh'[s & 7] + (8 - (s >> 3)) + (p ? ` ${UC.color(p) ? '검은' : '흰'} ${NAME[UC.type(p)]}` : '') + (can ? ', 갈 수 있음' : '');
+    return `<button data-s="${s}" class="${k}" aria-label="${l}">${p ? pic(UC.type(p), UC.color(p)) : ''}</button>`;
+  }).join('');
+  for (const [id, c] of [['top', 1 - view], ['bot', view]]) {
+    const p = g.side.indexOf(c), mine = g.phase === 'revive' && g.turn === p && human() && !busy;
+    const kinds = [5, 4, 3, 2, 1].filter(t => g.dead[c].includes(t));
+    $(id).className = 'who' + (g.turn === p && g.phase !== 'over' ? ' on' : '');
+    $(id).innerHTML = `<span class="dot ${c ? 'k' : ''}"></span><strong>${nameOf(p)}</strong><div class="dead" aria-label="잡힌 기물">` +
+      kinds.map(t => { const n = g.dead[c].filter(x => x === t).length; return `<button data-t="${t}" ${mine ? '' : 'disabled'} class="${mine && pick === t ? 'sel' : ''}" aria-label="잡힌 ${NAME[t]} ${n}개">${pic(t, c)}${n > 1 ? `<i>${n}</i>` : ''}</button>`; }).join('') + '</div>';
+  }
+  document.body.dataset.c = g.card ? g.card.c : 0;
+  $('card').innerHTML = g.card ? cardHTML(g.card) : '<div class="card none"></div>';
+  $('hist').innerHTML = hist.slice(-8).map(cardHTML).join('');
+  const my = human() && !busy;
+  $('deck').disabled = !(my && g.phase === 'draw'); $('deck').classList.toggle('pulse', my && g.phase === 'draw');
+  $('bUndo').disabled = !(my && back.length);
+  $('bEnd').disabled = !(my && (g.phase === 'move' || g.phase === 'revive'));
+  const over = g.phase === 'over';
+  $('bUndo').hidden = over; $('bEnd').textContent = over ? '다시 하기' : '턴 끝내기'; if (over) $('bEnd').disabled = false;
+  $('pips').innerHTML = g.phase === 'move' || g.phase === 'revive' ? Array.from({ length: g.left + g.used }, (_, i) => `<i class="${i < g.used ? 'x' : ''}"></i>`).join('') : '';
+  const [m, s] = words(); $('msg').textContent = m; $('sub').textContent = s;
+}
+function words() {
+  const who = opt.mode === 'ai' && g.turn === 0 ? '내' : nameOf(g.turn);
+  const col = UC.mySide(g) ? '검은색' : '흰색';
+  if (g.phase === 'over') return [opt.mode === 'ai' ? g.win ? '컴퓨터가 이겼어요' : '내가 이겼어요!' : `${nameOf(g.win)} 승리!`, '킹을 잡았어요.'];
+  if (note) return [face(g.card)[0] + (g.card.k === 'num' ? '' : ' 카드'), note];
+  if (g.phase === 'draw') return [`${who} 차례`, human() ? `${col}이에요. 카드를 뽑으세요.` : '카드를 뽑고 있어요.'];
+  if (g.phase === 'revive') return [`${g.left}개 되살리기`, !human() ? '컴퓨터가 기물을 되살리고 있어요.' : pick ? `${NAME[pick]} 놓을 칸을 누르세요.` : '되살릴 기물을 위아래 줄에서 고르세요.'];
+  if (!human()) return [`${g.left}번 남음`, '컴퓨터가 움직이고 있어요.'];
+  return [`${g.left}번 남음`, !g.ready[g.turn] ? `${col} 기물을 움직이세요. 첫 턴에는 킹을 못 잡아요.` : g.long && !g.used ? `${col} 기물을 움직이세요. 킹은 이번 첫 이동으로만 잡을 수 있어요.` : `${col} 기물을 움직이세요. 같은 기물을 또 움직여도 돼요.`];
+}
+function flash(t) {
+  $('flash').firstChild.textContent = t;
+  $('flash').animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)', offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1300 });
+}
+function slide(s, t) {
+  const el = $('board').querySelector(`[data-s="${t}"]`), from = $('board').querySelector(`[data-s="${s}"]`), v = el && el.querySelector('svg');
+  if (!v || calm) return;
+  const a = from.getBoundingClientRect(), b = el.getBoundingClientRect();
+  $('board').querySelectorAll('button').forEach(x => x.style.zIndex = ''); el.style.zIndex = 3;
+  v.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` }, { transform: 'none' }], { duration: 230, easing: 'ease-out' });
+}
+
+// ---- 진행 ----
+const snap = () => back.push(JSON.stringify({ g, last }));
+function doMove(s, t) {
+  const hit = g.b[t];
+  if (!UC.move(g, s, t)) return false;
+  last = [s, t]; sel = -1; draw(); slide(s, t); save();
+  if (g.phase === 'over') { beep(523, 659, 784, 1047); flash(opt.mode === 'ai' && g.win ? '킹을 빼앗겼어요' : '킹 잡기!'); }
+  else hit ? beep(220, 165) : beep(392);
+  return true;
+}
+async function finish() { // 턴을 넘기고 다음 차례로
+  if (g.phase === 'over') return;
+  UC.endTurn(g); note = ''; sel = -1; pick = 0; back = []; busy = false;
+  face2(); save(); draw(); step();
+}
+async function drawCard() {
+  const me = run;
+  busy = true; back = []; last = [];
+  const had = g.dead[UC.mySide(g)].length, card = UC.draw(g);
+  hist.push(card); hist = hist.slice(-8);
+  beep(330, 494);
+  if (card.k === 'skip') note = '차례가 그냥 넘어가요.';
+  if (card.k === 'rev') note = `서로 진영을 바꿨어요. ${opt.mode === 'ai' ? '이제 나는' : '이제 플레이어 1은'} ${g.side[0] ? '검은색' : '흰색'}이에요.`;
+  if (card.k === 'plus' && !had) note = '되살릴 기물이 없어서 넘어가요.';
+  if (g.phase === 'pass') {
+    flash(card.k === 'rev' ? '진영 바꾸기!' : card.k === 'skip' ? '스킵!' : '+' + card.n);
+    if (card.k === 'rev') { face2(); if (!calm) $('board').animate([{ transform: 'rotate(180deg) scale(.7)' }, { transform: 'none' }], { duration: 650, easing: 'ease-out' }); }
+  }
+  // 진행 중 새로고침해도 이어지도록, 넘어가는 카드도 저장해 둬요
+  save(); draw();
+  if (!calm) $('card').animate([{ transform: 'translateX(-90%) rotateY(90deg)' }, { transform: 'none' }], { duration: 260 });
+  if (g.phase === 'pass') { await wait(1900); if (me === run) finish(); return; }
+  if (human()) { busy = false; autoPick(); draw(); }
+}
+function autoPick() {
+  pick = 0;
+  if (g.phase === 'revive') { const k = new Set(g.dead[UC.mySide(g)]); if (k.size === 1) pick = [...k][0]; }
+}
+async function step() { // 컴퓨터 차례이거나, 저장된 판을 이어 갈 때
+  const me = run, ok = () => me === run;
+  if (g.phase === 'over') return;
+  if (g.phase === 'pass') { busy = true; draw(); await wait(900); if (ok()) finish(); return; }
+  if (human()) { autoPick(); draw(); return; }
+  if (g.phase === 'draw') { busy = true; draw(); await wait(850); if (!ok()) return; await drawCard(); if (!ok() || g.phase === 'draw' || human()) return; }
+  busy = true; await wait(800); if (!ok()) return;
+  if (g.phase === 'move') {
+    for (const [s, t] of UC.plan(g, opt.level)) { doMove(s, t); await wait(560); if (!ok()) return; if (g.phase === 'over') { busy = false; draw(); return; } }
+  } else if (g.phase === 'revive') {
+    while (g.left) { const [t, s] = UC.planRevive(g, opt.level); UC.revive(g, t, s); last = [s]; beep(440, 660); save(); draw(); await wait(700); if (!ok()) return; }
+  } else return;
+  finish();
+}
+$('board').onclick = async e => {
+  const el = e.target.closest('[data-s]'); if (!el || busy || !human()) return;
+  const s = +el.dataset.s, me = run;
+  if (g.phase === 'draw') { $('sub').textContent = '먼저 카드를 뽑으세요.'; return; }
+  if (g.phase === 'revive') {
+    if (!pick || !UC.homes(g).includes(s)) return;
+    snap();
+    if (!UC.revive(g, pick, s)) { back.pop(); return; }
+    last = [s]; beep(440, 660); autoPick(); save(); draw();
+    if (!g.left) { busy = true; draw(); await wait(500); if (me === run) finish(); }
+    return;
+  }
+  if (g.phase !== 'move') return;
+  if (sel >= 0 && UC.legal(g, sel).includes(s)) {
+    snap(); doMove(sel, s);
+    if (g.phase === 'over') { back = []; draw(); return; }
+    if (!g.left) { busy = true; draw(); await wait(450); if (me === run) finish(); }
+    return;
+  }
+  // 지금은 잡을 수 없는 킹을 누르면 이유를 알려줘요
+  const king = sel >= 0 && UC.type(g.b[s]) === UC.K && UC.movesFrom(g.b, sel).includes(s);
+  sel = s !== sel && UC.legal(g, s).length ? s : -1; draw();
+  if (king) $('sub').textContent = g.ready[g.turn] ? '킹은 턴의 첫 번째 이동으로만 잡을 수 있어요.' : '처음 움직이는 턴에는 킹을 잡을 수 없어요.';
+  $('board').querySelector(`[data-s="${s}"]`).focus({ preventScroll: true });
+};
+for (const id of ['top', 'bot']) $(id).onclick = e => { const b = e.target.closest('[data-t]'); if (b && !b.disabled) { pick = +b.dataset.t; draw(); } };
+$('deck').onclick = () => { if (!busy && human() && g.phase === 'draw') drawCard(); };
+$('bEnd').onclick = () => { if (g.phase === 'over') { start(); step(); } else if (!busy && human()) finish(); };
+$('bUndo').onclick = () => { if (busy || !back.length) return; ({ g, last } = JSON.parse(back.pop())); sel = -1; autoPick(); save(); draw(); };
+const soundText = () => { $('bSound').textContent = sound ? '소리 켬' : '소리 끔'; $('bSound').setAttribute('aria-pressed', sound); };
+$('bSound').onclick = () => { sound = !sound; soundText(); beep(523); save(); };
+
+// ---- 창 ----
+const form = $('form');
+function sync() {
+  $('forAi').hidden = form.mode.value !== 'ai'; $('forTwo').hidden = form.mode.value === 'ai';
+  $('lenNote').textContent = form.len.value === 'long' ? '킹은 턴의 첫 번째 이동으로만 잡을 수 있어요. 위험해지면 막을 기회가 있어요.' : '숫자만큼 이어서 움직여 킹까지 바로 잡을 수 있어요. 몇 턴 만에 끝나기도 해요.';
+}
+form.onchange = sync;
+function openSetup(first) { $('bBack').hidden = first; $('setTitle').textContent = first ? '우노체스' : '새 게임'; sync(); $('setup').showModal(); }
+$('bNew').onclick = () => openSetup(false);
+$('bBack').onclick = () => $('setup').close();
+$('bRules').onclick = () => $('rules').showModal();
+$('bClose').onclick = () => $('rules').close();
+form.onsubmit = e => {
+  e.preventDefault();
+  opt = { mode: form.mode.value, level: +form.level.value, side: +form.side.value, long: form.len.value === 'long', turnBoard: form.turnBoard.checked };
+  start(); $('setup').close(); step();
+};
+function start() {
+  run++; g = UC.newGame({ first: opt.mode === 'ai' ? opt.side : 0, long: opt.long });
+  sel = -1; pick = 0; back = []; last = []; hist = []; note = ''; busy = false; face2(); save(); draw();
+}
+$('ruleList').innerHTML = [[{ k: 'num', n: 5, c: 1 }, '숫자만큼 움직여요. 여러 기물에 나눠 써도 되고, 한 기물을 계속 움직여도 돼요. 남기고 끝내도 돼요.'],
+  [{ k: 'plus', n: 2, c: 2 }, '잡힌 내 기물을 +2는 2개, +4는 4개까지 되살려요. 내 진영 맨 뒤 두 줄 빈칸에 놓아요.'],
+  [{ k: 'skip', c: 3 }, '뽑은 사람의 차례가 그냥 넘어가요.'], [{ k: 'rev', c: 0 }, '서로 진영을 바꾸고 차례가 넘어가요. 잡힌 기물도 진영을 따라가요.']].map(([c, t]) => `<dt>${cardHTML(c)}</dt><dd>${t}</dd>`).join('');
+
+function boot(d) {
+  if (!d || !d.g) try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (d && d.g && Array.isArray(d.g.b) && d.g.b.length === 64) {
+    ({ g, opt, hist, last, view } = d); sound = d.sound !== false; soundText();
+    form.mode.value = opt.mode; form.level.value = opt.level; form.side.value = opt.side; form.len.value = opt.long ? 'long' : 'fast'; form.turnBoard.checked = opt.turnBoard;
+    draw(); step();
+  } else { start(); openSetup(true); }
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(data);
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script></body></html>
