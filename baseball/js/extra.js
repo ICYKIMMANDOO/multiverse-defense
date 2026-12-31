@@ -103,7 +103,7 @@ async function autoSheet(list) { const g = autoUp(list, true), k = Object.keys(g
 
 /* ── 저장 기록 다듬기: 붙여 넣은 코드도 이 모양만 남긴다 ── */
 function cleanX(S) {
-  cleanGoal(S); cleanMates(S); cleanTurn(S); cleanReel(S); cleanUni(S); cleanCage(S); cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S); cleanInj(S); cleanRec(S); cleanHeir(S); S.flm = Number.isFinite(S.flm) ? S.flm : 0;
+  cleanRain(S); cleanGoal(S); cleanMates(S); cleanTurn(S); cleanReel(S); cleanUni(S); cleanCage(S); cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S); cleanInj(S); cleanRec(S); cleanHeir(S); S.flm = Number.isFinite(S.flm) ? S.flm : 0;
   const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, p = S.pg; if (p) S.pg = typeof p === 'object' && Number.isFinite(p.y) ? { y: p.y, xp: n(p.xp, 0, PG.length * PGX), got: n(p.got, 0, PG.length) } : null; if (!S.pg) S.pg = { y: S.year, xp: 0, got: 0 };
   const h = S.hz && typeof S.hz === 'object' ? S.hz : {}, z = Array.isArray(h.z) ? h.z : []; S.hz = { z: Array.from({ length: 9 }, (_, i) => { const c = Array.isArray(z[i]) ? z[i] : [], a = n(c[0], 0, 99999); return [a, n(c[1], 0, a)]; }), s: (Array.isArray(h.s) ? h.s : []).filter(Array.isArray).slice(-100).map(c => [n(c[0], -200, 200), n(c[1], -200, 50), n(c[2], 0, 2)]) };
   const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; cleanSong(S); cleanNat(S); cleanStar(S); cleanPlus(S); cleanCard(S); return S;
