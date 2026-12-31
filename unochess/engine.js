@@ -29,9 +29,9 @@ const UC = (() => {
     return b;
   }
   // side[플레이어] = 지금 맡은 색 (0 흰색, 1 검은색)
-  function newGame({ first = 0, long = false } = {}) {
+  function newGame({ first = 0 } = {}) {
     return { b: startBoard(), dead: [[], []], side: first ? [1, 0] : [0, 1], turn: first, deck: newDeck(), disc: [],
-      card: null, left: 0, used: 0, ready: [false, false], long, phase: 'draw', win: null, turns: 0 };
+      card: null, left: 0, used: 0, phase: 'draw', win: null, turns: 0 };
   }
 
   // 한 기물이 갈 수 있는 칸. king이 false면 킹은 잡을 수 없어요.
@@ -87,9 +87,9 @@ const UC = (() => {
   }
 
   const mySide = g => g.side[g.turn];
-  // 지금 킹을 잡아도 되는지: 각자 처음 움직이는 턴에는 안 되고, 긴 판에서는 그 턴의 첫 이동으로만 돼요.
-  const kingOpen = g => g.ready[g.turn] && !(g.long && g.used > 0);
-  const legal = (g, s) => g.phase === 'move' && g.b[s] && color(g.b[s]) === mySide(g) ? movesFrom(g.b, s, kingOpen(g)) : [];
+  // c색의 기물이 킹 하나만 남았는지. 이때만 그 킹을 잡을 수 있어요.
+  const bare = (b, c) => b.every(p => !p || color(p) !== c || type(p) === K);
+  const legal = (g, s) => g.phase === 'move' && g.b[s] && color(g.b[s]) === mySide(g) ? movesFrom(g.b, s, bare(g.b, 1 - mySide(g))) : [];
 
   function draw(g) {
     if (g.phase !== 'draw') return null;
@@ -128,7 +128,6 @@ const UC = (() => {
   }
   function endTurn(g) {
     if (g.phase === 'over') return;
-    if (g.phase === 'move') g.ready[g.turn] = true;
     g.turn = 1 - g.turn; g.phase = 'draw'; g.left = 0; g.used = 0; g.turns++;
   }
 
@@ -162,39 +161,33 @@ const UC = (() => {
     return best;
   }
   const chance = d => d > 9 ? 0 : 0.72 * (10 - d) / 9; // d번 이상 움직일 카드가 나올 확률
-  function score(b, c, long) {
-    let v = 0;
+  function score(b, c) {
+    let v = 0; const left = [0, 0];
     for (let s = 0; s < 64; s++) {
       const p = b[s]; if (!p) continue;
       const t = type(p), k = color(p), r = s >> 3, f = s & 7, mid = 3.5 - Math.max(Math.abs(r - 3.5), Math.abs(f - 3.5));
-      let x = VAL[t] + (t === N || t === B ? mid * 0.12 : t === P ? (k ? r - 1 : 6 - r) * 0.06 + mid * 0.05 : t === K ? -mid * 0.15 : 0);
+      const x = VAL[t] + (t === N || t === B ? mid * 0.12 : t === P ? (k ? r - 1 : 6 - r) * 0.06 + mid * 0.05 : t === K ? -mid * 0.1 : 0);
+      if (t !== K) left[k]++;
       v += k === c ? x : -x;
     }
-    const reach = long ? 1 : 9;
-    const them = kill(b, 1 - c, reach), me = kill(b, c, reach);
-    if (them) v -= 60 * chance(them.length);
-    if (me) v += (long ? 4 : 22) * chance(me.length);
-    let sum = 0; const seen = new Set();
-    for (const [, t] of allMoves(b, 1 - c)) if (b[t] && !seen.has(t)) { seen.add(t); sum += VAL[type(b[t])]; }
-    return v - sum * 0.3;
+    // 킹만 남은 쪽은 바로 질 수 있어요
+    if (!left[c]) { const k = kill(b, 1 - c, 9); v -= 25 + (k ? 60 * chance(k.length) : 0); }
+    if (!left[1 - c]) { const k = kill(b, c, 9); v += 25 + (k ? 22 * chance(k.length) : 0); }
+    // 다음 턴에 한 번에 잡힐 수 있는 기물과, 내가 노리는 기물
+    for (const [k, w] of [[1 - c, -0.3], [c, 0.08]]) {
+      const seen = new Set();
+      for (const [, t] of allMoves(b, k)) if (b[t] && !seen.has(t)) { seen.add(t); v += w * VAL[type(b[t])]; }
+    }
+    return v;
   }
   // 이번 숫자만큼 어떻게 움직일지 정해서 [[출발, 도착], ...]으로 돌려줘요. level: 0 쉬움, 1 보통, 2 어려움
   function plan(g, level) {
-    const c = mySide(g), n = g.left, long = g.long;
-    if (kingOpen(g)) {
-      const reach = long ? 1 : level === 0 ? Math.min(n, 2) : n;
-      const k = kill(g.b, c, reach);
-      if (k) return k;
-      if (level === 2 && !long && n > 1) for (const [s, t] of allMoves(g.b, c, false)) {
-        const b = g.b.slice(); push(b, s, t);
-        const k2 = kill(b, c, n - 1);
-        if (k2) return [[s, t], ...k2];
-      }
-    }
+    const c = mySide(g), n = g.left;
     const width = [1, 3, 8][level], noise = [3, 0.6, 0][level];
-    const val = b => score(b, c, long) + (Math.random() - 0.5) * noise;
+    const val = b => score(b, c) + (Math.random() - 0.5) * noise;
     let line = [{ b: g.b, path: [], v: val(g.b) }], best = null;
     for (let d = 0; d < n; d++) {
+      for (const x of line) if (bare(x.b, 1 - c)) { const k = kill(x.b, c, n - d); if (k) return [...x.path, ...k]; }
       const next = new Map();
       for (const x of line) for (const [s, t] of allMoves(x.b, c, false)) {
         const b = x.b.slice(); push(b, s, t);
@@ -212,11 +205,11 @@ const UC = (() => {
     let best = null;
     for (const s of homes(g)) {
       const b = g.b.slice(); b[s] = t + c * 8 + MOVED;
-      const v = score(b, c, g.long) + Math.random() * (level ? 0.1 : 3);
+      const v = score(b, c) + Math.random() * (level ? 0.1 : 3);
       if (!best || v > best.v) best = { t, s, v };
     }
     return best && [best.t, best.s];
   }
-  return { newGame, draw, move, revive, endTurn, legal, homes, plan, planRevive, kingOpen, mySide, type, color, K, movesFrom, push, startBoard, kill };
+  return { newGame, draw, move, revive, endTurn, legal, homes, plan, planRevive, bare, mySide, type, color, K, movesFrom, push, startBoard, kill };
 })();
 if (typeof module !== 'undefined') module.exports = UC;

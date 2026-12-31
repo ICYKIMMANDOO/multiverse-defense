@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우노체스</title>
-<meta name="claude:search" content="우노체스: a Korean card and chess hybrid game, a chess variant. Each turn a player draws one card: numbers give that many chess moves, plus cards revive captured pieces, skip passes the turn, reverse swaps sides. Play against the computer at three levels or two players on one device. The whole table changes to the drawn card's colour, with cartoon chess pieces.">
+<meta name="claude:search" content="우노체스: a Korean card and chess hybrid game, a chess variant. Each turn a player draws one card: numbers give that many chess moves, plus cards revive captured pieces, skip passes the turn, reverse swaps sides. A king can be taken only once it is the last piece left. Play against the computer at three levels or two players on one device. The whole table changes to the drawn card's colour, with glossy 3D chess pieces on a board that can be rotated.">
 <meta name="description" content="카드를 한 장 뽑고, 나온 숫자만큼 체스 기물을 움직이세요. 컴퓨터와 대결하거나 한 기기에서 둘이 할 수 있어요.">
 <meta name="theme-color" content="#c8283c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,10 +17,11 @@ body[data-c="1"]{--g:var(--c1)}body[data-c="2"]{--g:var(--c2)}body[data-c="3"]{-
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--on);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
 h1,h2,.big,.card b{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
-.app{--s:min(100vw - 32px,100dvh - 376px,680px);min-height:100%;width:max(var(--s),min(100vw - 32px,340px));margin:auto;padding:10px 0 16px;display:grid;gap:8px;align-content:center;justify-items:center;grid-template-areas:"head" "top" "board" "bot" "act"}
+.app{--s:min(100vw - 32px,100dvh - 356px,680px);min-height:100%;width:max(var(--s),min(100vw - 32px,340px));margin:auto;padding:10px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:center;justify-items:center;grid-template-areas:"head" "top" "board" "bot" "act"}
 header{grid-area:head;width:100%;display:flex;align-items:center;gap:4px}
 h1{font-size:28px;margin-right:auto}
-header button{background:none;border:0;min-height:44px;padding:0 10px;font-weight:700;border-radius:10px}
+header button[aria-pressed=false]#bSound{text-decoration:line-through}
+header button{white-space:nowrap;background:none;border:0;min-height:44px;padding:0 8px;font-weight:700;border-radius:10px}
 header button:hover{background:color-mix(in srgb,var(--on) 16%,transparent)}
 .who{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 26%,transparent)}
 .who.on{background:var(--paper);color:var(--ink)}
@@ -33,8 +34,12 @@ header button:hover{background:color-mix(in srgb,var(--on) 16%,transparent)}
 .dead svg{width:32px;height:32px;display:block;margin:auto}
 .dead i{position:absolute;right:0;bottom:1px;font:700 13px/16px "Noto Sans KR",sans-serif;min-width:16px;text-align:center;border-radius:8px;background:var(--ink);color:#fff}
 .dead button:enabled{background:#ffe08a}.dead button.sel{background:#ff9d3c}
+.stage{grid-area:board;width:100vw;margin:0 calc(50% - 50vw);height:calc(var(--s)*1.02);position:relative}
+.stage canvas{display:block;width:100%;height:100%;outline:0}
+.d3 #board{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);box-shadow:none}
+.stage:not(.d3){display:grid;justify-items:center;height:auto;width:var(--s)}
 #top{grid-area:top}#bot{grid-area:bot}
-#board{grid-area:board;width:var(--s);aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:12px;overflow:hidden;box-shadow:0 0 0 7px var(--ink),0 14px 0 3px color-mix(in srgb,var(--ink) 45%,transparent);margin:7px 0 14px}
+#board{width:var(--s);aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:12px;overflow:hidden;box-shadow:0 0 0 7px var(--ink),0 14px 0 3px color-mix(in srgb,var(--ink) 45%,transparent);margin:7px 0 14px}
 #board button{position:relative;border:0;padding:0;border-radius:0;background:#fff3d9}
 #board button.d{background:color-mix(in srgb,var(--g) 52%,#f3e3c4)}
 body[data-c="4"] #board button.d{background:#b7a3cc}
@@ -44,7 +49,7 @@ body[data-c="4"] #board button.d{background:#b7a3cc}
 #board .sel{box-shadow:inset 0 0 0 100px rgba(255,150,30,.75)}
 #board .can::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--ink);opacity:.62}
 #board .hit::after{content:"";position:absolute;inset:4%;border-radius:50%;border:clamp(3px,.7vw,6px) solid var(--ink)}
-#board .risk{box-shadow:inset 0 0 0 5px #e0142d}
+#board .risk{box-shadow:inset 0 0 0 5px #ff3fd2}
 .act{grid-area:act;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;min-height:128px}
 .piles{display:flex;gap:10px}
 .card{position:relative;width:76px;height:112px;border-radius:11px;border:5px solid #fff;background:var(--k,var(--c4));color:#fff;display:grid;place-items:center;padding:0;overflow:hidden;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 55%,transparent)}
@@ -83,8 +88,8 @@ dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;
 dl .card{width:46px;height:66px;border-width:3px;border-radius:8px}dl .card b{font-size:25px}dl .card b.s{font-size:14px}dd{margin:0}
 @media(max-width:380px){.act{gap:10px}.piles{gap:7px}.piles .card{width:60px;height:90px;border-width:4px}.piles .card b{font-size:36px}.piles .card b.s,.piles .card.back b{font-size:17px}.act .big{font-size:21px}.row button{padding:0 10px}}
 @media(min-width:860px) and (min-height:480px){
-.app{--s:min(100dvh - 212px,100vw - 400px,760px);width:fit-content;grid-template-columns:var(--s) 300px;column-gap:44px;grid-template-areas:"head head" "top act" "board act" "bot act"}
-h1{font-size:36px}
+.app{--s:min(100dvh - 190px,100vw - 400px,900px);width:fit-content;grid-template-columns:var(--s) 300px;column-gap:44px;grid-template-areas:"head head" "top act" "board act" "bot act"}
+h1{font-size:36px}.stage{width:calc(100% + 40px);margin:0 -20px;height:var(--s)}.stage:not(.d3){margin:0}
 .act{grid-template-columns:minmax(0,1fr);align-content:center;gap:22px}
 .piles{gap:18px}.piles .card{width:132px;height:196px;border-width:8px;border-radius:18px}.piles .card b{font-size:86px}.piles .card b.s{font-size:38px}.piles .card.back b{font-size:34px}
 .big{font-size:38px}#sub{font-size:17px;min-height:4.2em}
@@ -93,9 +98,9 @@ h1{font-size:36px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body data-c="0">
 <main class="app">
-<header><h1>우노체스</h1><button id="bSound" aria-pressed="true">소리 켬</button><button id="bRules">규칙</button><button id="bNew">새 게임</button></header>
+<header><h1>우노체스</h1><button id="bView" aria-pressed="false">위에서</button><button id="bSound" aria-pressed="true">소리</button><button id="bRules">규칙</button><button id="bNew">새 게임</button></header>
 <div class="who" id="top"></div>
-<div id="board" role="group" aria-label="체스판"></div>
+<div class="stage" id="stage"><div id="board" role="group" aria-label="체스판"></div></div>
 <div class="who" id="bot"></div>
 <section class="act">
 <div class="piles"><button class="card back" id="deck" aria-label="카드 뽑기"><b>뽑기</b></button><div id="card"></div></div>
@@ -110,16 +115,18 @@ h1{font-size:36px}
 <div id="forAi"><fieldset><legend>컴퓨터 실력</legend><div class="seg"><label><input type="radio" name="level" id="l0" value="0">쉬움</label><label><input type="radio" name="level" id="l1" value="1" checked>보통</label><label><input type="radio" name="level" id="l2" value="2">어려움</label></div></fieldset>
 <fieldset><legend>내 색 (흰색이 먼저 시작해요)</legend><div class="seg"><label><input type="radio" name="side" id="s0" value="0" checked>흰색</label><label><input type="radio" name="side" id="s1" value="1">검은색</label></div></fieldset></div>
 <label class="chk" id="forTwo"><input type="checkbox" name="turnBoard" id="turnBoard">차례마다 판을 돌리기</label>
-<fieldset><legend>판 길이</legend><div class="seg"><label><input type="radio" name="len" id="k-long" value="long" checked>보통 판</label><label><input type="radio" name="len" id="k-fast" value="fast">빠른 판</label></div><p class="note" id="lenNote"></p></fieldset>
 <button class="go">시작하기</button><button type="button" class="go quiet" id="bBack">하던 게임으로 돌아가기</button></form></dialog>
 
-<dialog id="rules"><h2>규칙</h2><p>내 차례에 카드를 한 장 뽑고, 나온 카드대로 해요. 상대 킹을 잡으면 이겨요.</p>
+<dialog id="rules"><h2>규칙</h2><p>내 차례에 카드를 한 장 뽑고, 나온 카드대로 해요. 상대 기물을 킹만 남기고 다 잡은 다음, 킹까지 잡으면 이겨요.</p>
 <dl id="ruleList"></dl>
-<p>각자 처음 움직이는 턴에는 킹을 잡을 수 없어요. 보통 판에서는 그 뒤에도 턴의 첫 번째 이동으로만 킹을 잡을 수 있어요. 빨간 테두리는 그 킹이 지금 한 번에 잡힐 수 있다는 뜻이에요.</p>
+<p>다른 기물이 하나라도 남아 있으면 킹은 못 잡아요. 되살린 기물도 다시 잡아야 해요. 분홍 칸은 킹만 남아서 한 번에 잡힐 수 있다는 뜻이에요.</p>
+<p>판을 끌면 돌려서 볼 수 있어요.</p>
 <p>폰이 끝줄에 닿으면 퀸이 되고, 잡히면 다시 폰이 돼요. 캐슬링은 되고 앙파상은 없어요.</p>
 <button class="go" id="bClose">닫기</button></dialog>
 
+<script src="three.min.js"></script>
 <script src="engine.js"></script>
+<script src="view3d.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), NAME = ['', '폰', '나이트', '비숍', '룩', '퀸', '킹'];
@@ -141,12 +148,25 @@ const face = c => c.k === 'num' ? [c.n, ''] : c.k === 'plus' ? ['+' + c.n, ''] :
 const cardHTML = c => { const [t, s] = face(c); return `<div class="card" data-k="${c.c}"><b class="${s}">${t}</b></div>`; };
 
 // ---- 상태 ----
-let g, opt = { mode: 'ai', level: 1, side: 0, long: true, turnBoard: false };
+let g, opt = { mode: 'ai', level: 1, side: 0, turnBoard: false };
 let sel = -1, pick = 0, back = [], last = [], hist = [], busy = false, run = 0, sound = true, note = '', view = 0;
 const human = () => opt.mode === 'two' || g.turn === 0;
 const nameOf = p => opt.mode === 'two' ? `플레이어 ${p + 1}` : p ? '컴퓨터' : '나';
 const data = () => ({ g, opt, hist, last, sound, view });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data())); } catch {} };
+
+// ---- 3D 화면 (WebGL이 안 되는 기기에서는 평평한 판을 보여줘요) ----
+const v3 = window.THREE && window.View3D !== null && typeof View3D === 'function' ? View3D($('stage'), s => tap(s), s => UC.legal(g, s).length > 0) : null;
+if (v3) $('stage').classList.add('d3'); else $('bView').hidden = true;
+const css = getComputedStyle(document.documentElement), COL = [0, 1, 2, 3, 4].map(i => css.getPropertyValue('--c' + i).trim());
+let shade = -1, above = false;
+$('bView').onclick = () => { above = !above; $('bView').textContent = above ? '비스듬히' : '위에서'; v3.tilt(above); };
+function draw3(cs, homes, risk) {
+  if (!v3) return;
+  v3.sync(g.b); v3.look(view);
+  v3.mark([...last.map(s => ['last', s]), ...risk.map(s => ['risk', s]), ...(sel >= 0 ? [['sel', sel]] : []), ...cs.map(s => [g.b[s] ? 'hit' : 'can', s]), ...homes.map(s => ['can', s])]);
+  const c = g.card ? g.card.c : 0; if (c !== shade) v3.tint(COL[shade = c]);
+}
 
 // ---- 소리 ----
 let ac;
@@ -173,13 +193,14 @@ function draw() {
   const cs = human() && !busy ? sel >= 0 ? UC.legal(g, sel) : [] : [];
   const homes = human() && !busy && g.phase === 'revive' && pick ? UC.homes(g) : [];
   // 상대가 지금 한 번 움직여 잡을 수 있는 킹
-  const risk = [0, 1].map(c => g.phase !== 'over' && UC.kill(g.b, 1 - c, 1)).filter(Boolean).map(r => r[0][1]);
+  const risk = [0, 1].map(c => g.phase !== 'over' && UC.kill(g.b, 1 - c, 1)).filter(Boolean).map(r => r[0][1]).filter(s => UC.bare(g.b, UC.color(g.b[s])));
   $('board').innerHTML = Array.from({ length: 64 }, (_, i) => {
     const s = at(i), p = g.b[s], can = cs.includes(s) || homes.includes(s);
     const k = [((s >> 3) + s) & 1 && 'd', last.includes(s) && 'last', risk.includes(s) && 'risk', s === sel && 'sel', can && (p ? 'hit' : 'can')].filter(Boolean).join(' ');
     const l = 'abcdefgh'[s & 7] + (8 - (s >> 3)) + (p ? ` ${UC.color(p) ? '검은' : '흰'} ${NAME[UC.type(p)]}` : '') + (can ? ', 갈 수 있음' : '');
     return `<button data-s="${s}" class="${k}" aria-label="${l}">${p ? pic(UC.type(p), UC.color(p)) : ''}</button>`;
   }).join('');
+  draw3(cs, homes, risk);
   for (const [id, c] of [['top', 1 - view], ['bot', view]]) {
     const p = g.side.indexOf(c), mine = g.phase === 'revive' && g.turn === p && human() && !busy;
     const kinds = [5, 4, 3, 2, 1].filter(t => g.dead[c].includes(t));
@@ -207,7 +228,8 @@ function words() {
   if (g.phase === 'draw') return [`${who} 차례`, human() ? `${col}이에요. 카드를 뽑으세요.` : '카드를 뽑고 있어요.'];
   if (g.phase === 'revive') return [`${g.left}개 되살리기`, !human() ? '컴퓨터가 기물을 되살리고 있어요.' : pick ? `${NAME[pick]} 놓을 칸을 누르세요.` : '되살릴 기물을 위아래 줄에서 고르세요.'];
   if (!human()) return [`${g.left}번 남음`, '컴퓨터가 움직이고 있어요.'];
-  return [`${g.left}번 남음`, !g.ready[g.turn] ? `${col} 기물을 움직이세요. 첫 턴에는 킹을 못 잡아요.` : g.long && !g.used ? `${col} 기물을 움직이세요. 킹은 이번 첫 이동으로만 잡을 수 있어요.` : `${col} 기물을 움직이세요. 같은 기물을 또 움직여도 돼요.`];
+  const foe = 1 - UC.mySide(g), n = g.b.filter(p => p && UC.color(p) === foe && UC.type(p) !== UC.K).length;
+  return [`${g.left}번 남음`, n ? `${col} 기물을 움직이세요. 상대 기물을 ${n}개 더 잡으면 킹을 잡을 수 있어요.` : `상대는 킹만 남았어요. 지금 잡을 수 있어요!`];
 }
 function flash(t) {
   $('flash').firstChild.textContent = t;
@@ -215,7 +237,7 @@ function flash(t) {
 }
 function slide(s, t) {
   const el = $('board').querySelector(`[data-s="${t}"]`), from = $('board').querySelector(`[data-s="${s}"]`), v = el && el.querySelector('svg');
-  if (!v || calm) return;
+  if (v3 || !v || calm) return;
   const a = from.getBoundingClientRect(), b = el.getBoundingClientRect();
   $('board').querySelectorAll('button').forEach(x => x.style.zIndex = ''); el.style.zIndex = 3;
   v.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` }, { transform: 'none' }], { duration: 230, easing: 'ease-out' });
@@ -245,11 +267,16 @@ async function drawCard() {
   if (card.k === 'skip') note = '차례가 그냥 넘어가요.';
   if (card.k === 'rev') note = `서로 진영을 바꿨어요. ${opt.mode === 'ai' ? '이제 나는' : '이제 플레이어 1은'} ${g.side[0] ? '검은색' : '흰색'}이에요.`;
   if (card.k === 'plus' && !had) note = '되살릴 기물이 없어서 넘어가요.';
-  if (g.phase === 'pass') {
+  if (v3) v3.showCard(face(card)[0], COL[card.c], COL);
+  if (g.phase === 'pass' && (!v3 || card.k === 'rev')) {
     flash(card.k === 'rev' ? '진영 바꾸기!' : card.k === 'skip' ? '스킵!' : '+' + card.n);
-    if (card.k === 'rev') { face2(); if (!calm) $('board').animate([{ transform: 'rotate(180deg) scale(.7)' }, { transform: 'none' }], { duration: 650, easing: 'ease-out' }); }
+  }
+  if (g.phase === 'pass') {
+    if (card.k === 'rev') { face2(); if (!calm && !v3) $('board').animate([{ transform: 'rotate(180deg) scale(.7)' }, { transform: 'none' }], { duration: 650, easing: 'ease-out' }); }
   }
   // 진행 중 새로고침해도 이어지도록, 넘어가는 카드도 저장해 둬요
+  if (v3 && !calm) await wait(g.phase === 'pass' ? 500 : 0);
+  if (me !== run) return;
   save(); draw();
   if (!calm) $('card').animate([{ transform: 'translateX(-90%) rotateY(90deg)' }, { transform: 'none' }], { duration: 260 });
   if (g.phase === 'pass') { await wait(1900); if (me === run) finish(); return; }
@@ -273,9 +300,9 @@ async function step() { // 컴퓨터 차례이거나, 저장된 판을 이어 �
   } else return;
   finish();
 }
-$('board').onclick = async e => {
-  const el = e.target.closest('[data-s]'); if (!el || busy || !human()) return;
-  const s = +el.dataset.s, me = run;
+async function tap(s, kb) {
+  if (busy || !human()) return;
+  const me = run;
   if (g.phase === 'draw') { $('sub').textContent = '먼저 카드를 뽑으세요.'; return; }
   if (g.phase === 'revive') {
     if (!pick || !UC.homes(g).includes(s)) return;
@@ -295,21 +322,23 @@ $('board').onclick = async e => {
   // 지금은 잡을 수 없는 킹을 누르면 이유를 알려줘요
   const king = sel >= 0 && UC.type(g.b[s]) === UC.K && UC.movesFrom(g.b, sel).includes(s);
   sel = s !== sel && UC.legal(g, s).length ? s : -1; draw();
-  if (king) $('sub').textContent = g.ready[g.turn] ? '킹은 턴의 첫 번째 이동으로만 잡을 수 있어요.' : '처음 움직이는 턴에는 킹을 잡을 수 없어요.';
-  $('board').querySelector(`[data-s="${s}"]`).focus({ preventScroll: true });
-};
+  if (king) $('sub').textContent = '킹은 상대 기물을 다 잡은 뒤에만 잡을 수 있어요.';
+  if (kb) $('board').querySelector(`[data-s="${s}"]`).focus({ preventScroll: true });
+}
+$('board').onclick = e => { const el = e.target.closest('[data-s]'); if (el) tap(+el.dataset.s, true); };
+$('board').addEventListener('focusin', e => v3 && e.target.matches(':focus-visible') && v3.focus(+e.target.dataset.s));
+$('board').addEventListener('focusout', () => v3 && v3.focus(-1));
 for (const id of ['top', 'bot']) $(id).onclick = e => { const b = e.target.closest('[data-t]'); if (b && !b.disabled) { pick = +b.dataset.t; draw(); } };
 $('deck').onclick = () => { if (!busy && human() && g.phase === 'draw') drawCard(); };
 $('bEnd').onclick = () => { if (g.phase === 'over') { start(); step(); } else if (!busy && human()) finish(); };
 $('bUndo').onclick = () => { if (busy || !back.length) return; ({ g, last } = JSON.parse(back.pop())); sel = -1; autoPick(); save(); draw(); };
-const soundText = () => { $('bSound').textContent = sound ? '소리 켬' : '소리 끔'; $('bSound').setAttribute('aria-pressed', sound); };
+const soundText = () => { $('bSound').setAttribute('aria-pressed', sound); };
 $('bSound').onclick = () => { sound = !sound; soundText(); beep(523); save(); };
 
 // ---- 창 ----
 const form = $('form');
 function sync() {
   $('forAi').hidden = form.mode.value !== 'ai'; $('forTwo').hidden = form.mode.value === 'ai';
-  $('lenNote').textContent = form.len.value === 'long' ? '킹은 턴의 첫 번째 이동으로만 잡을 수 있어요. 위험해지면 막을 기회가 있어요.' : '숫자만큼 이어서 움직여 킹까지 바로 잡을 수 있어요. 몇 턴 만에 끝나기도 해요.';
 }
 form.onchange = sync;
 function openSetup(first) { $('bBack').hidden = first; $('setTitle').textContent = first ? '우노체스' : '새 게임'; sync(); $('setup').showModal(); }
@@ -319,11 +348,11 @@ $('bRules').onclick = () => $('rules').showModal();
 $('bClose').onclick = () => $('rules').close();
 form.onsubmit = e => {
   e.preventDefault();
-  opt = { mode: form.mode.value, level: +form.level.value, side: +form.side.value, long: form.len.value === 'long', turnBoard: form.turnBoard.checked };
+  opt = { mode: form.mode.value, level: +form.level.value, side: +form.side.value, turnBoard: form.turnBoard.checked };
   start(); $('setup').close(); step();
 };
 function start() {
-  run++; g = UC.newGame({ first: opt.mode === 'ai' ? opt.side : 0, long: opt.long });
+  run++; g = UC.newGame({ first: opt.mode === 'ai' ? opt.side : 0 });
   sel = -1; pick = 0; back = []; last = []; hist = []; note = ''; busy = false; face2(); save(); draw();
 }
 $('ruleList').innerHTML = [[{ k: 'num', n: 5, c: 1 }, '숫자만큼 움직여요. 여러 기물에 나눠 써도 되고, 한 기물을 계속 움직여도 돼요. 남기고 끝내도 돼요.'],
@@ -334,7 +363,7 @@ function boot(d) {
   if (!d || !d.g) try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (d && d.g && Array.isArray(d.g.b) && d.g.b.length === 64) {
     ({ g, opt, hist, last, view } = d); sound = d.sound !== false; soundText();
-    form.mode.value = opt.mode; form.level.value = opt.level; form.side.value = opt.side; form.len.value = opt.long ? 'long' : 'fast'; form.turnBoard.checked = opt.turnBoard;
+    form.mode.value = opt.mode; form.level.value = opt.level; form.side.value = opt.side; form.turnBoard.checked = opt.turnBoard;
     draw(); step();
   } else { start(); openSetup(true); }
 }
