@@ -43,8 +43,8 @@ class Match {
   T(side) { return side === this.mySide ? this.my : this.opp; }
   async run() {
     const s = this; Stage.clear(); Stage.setPark(s.home ? s.my : s.opp, s.home ? s.opp : s.my, s.tod); Snd.base = .05; Snd.crowd(.05); HUD.show(s); s.dressField(); HUD.bug(s);
-    Stage.view([-14, 9, 30], [0, 2, -40], 46, true); Stage.view([10, 6, 24], [0, 2, -40], 46); Stage.k = .8; Snd.organ(); s.R.goals = mkGoals(s); autumn(s); await rivalScene(s); s.sto0 || stormPlan(s); { const g = !s.post && !s.nat && !s.asg && magicNow(S); s.mgk = g; if (g) Stage.boardMsg(String(g.n), '매직넘버', `${g.t}까지`); } await HUD.intro(s);
-    for (; ;) { await s.half(); if (s.quit) return null; if (s.over() || await stormAt(s)) break; if (s.quit) return null; if (s.top) s.top = false; else { s.top = true; s.inn++; if (s.inn > s.maxInn) break; } }
+    Stage.view([-14, 9, 30], [0, 2, -40], 46, true); Stage.view([10, 6, 24], [0, 2, -40], 46); Stage.k = .8; Snd.organ(); s.R.goals = mkGoals(s); autumn(s); s.pty = ptNow; await ptPre(s); await rivalScene(s); s.sto0 || stormPlan(s); { const g = !s.post && !s.nat && !s.asg && magicNow(S); s.mgk = g; if (g) Stage.boardMsg(String(g.n), '매직넘버', `${g.t}까지`); } await HUD.intro(s);
+    for (; ;) { await s.half(); if (s.quit) return null; if (s.over() || await stormAt(s) || await ptMid(s)) break; if (s.quit) return null; if (s.top) s.top = false; else { s.top = true; s.inn++; if (s.inn > s.maxInn) break; } }
     chaseOff(); if (s.R.nog) { Snd.crowd(.02, 2); Input.on = null; HUD.hide(); return s.R; } const m = s.score[s.mySide], o = s.score[1 - s.mySide]; s.R.win = m === o ? null : m > o; s.R.score = [m, o]; if (s.pdone || s.pitching) { if (s.closer) { if (s.R.win && s.R.pit.outs) s.R.pit.sv = 1; else if (s.R.win === false && s.R.pit.er) s.R.pit.l = 1; } else if (s.R.pit.outs >= 15 && s.R.win && s.led) s.R.pit.w = 1; else if (s.R.win === false && s.R.pit.er > 2) s.R.pit.l = 1; }
     await walkoffScene(s); await recMoment(s, true); goalCheck(s); Snd.crowd(.02, 2); Input.on = null; HUD.hide(); return s.R;
   }

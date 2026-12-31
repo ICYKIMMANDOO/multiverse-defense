@@ -3,7 +3,7 @@ const Boot = (() => {
   const $b = id => document.getElementById(id), TIPS = ['매직넘버는 우승을 확정하기까지 필요한 승수예요', '훈련 미션을 깨면 성취도만큼 토큰을 받아요', '경기를 할 때마다 코인이 쌓여요. 코인으로 장비 팩을 열어요', '타격폼과 투구폼은 한 번 확정하면 바꿀 수 없어요', '선수는 다섯 명까지 따로 키울 수 있어요'];
   const SAY = [[0, '장비를 꺼내고 있어요'], [.3, '선수들이 몸을 풀고 있어요'], [.6, '야구장에 불을 켜고 있어요'], [.88, '관중이 들어오고 있어요']];
   let goal = .04, now = 0, n = 9, last = 0, got = 0, end = null, skip = false, dead = false;
-  const all = 54, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const all = 57, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   $b('btip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
   function draw() {
     const k = Math.min(9, 9 - Math.floor(now * 9 + 1e-6)), e = $b('bnum'); if (!e) return;

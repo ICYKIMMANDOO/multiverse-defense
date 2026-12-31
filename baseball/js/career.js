@@ -138,7 +138,7 @@ function applyGame(S, R, post) {
   out.fans = Math.round(Math.max(1, (4 + sc * 2.4 + (R.bat.hr || 0) * 8 + (R.flip || 0) * 14 + (R.win ? 3 : 0)) * lvl * star * (1 + S.fans / 9000))); S.fans += out.fans;
   out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); if (out.trust > 0) out.trust = Math.round(out.trust * (1 + X.tru / 100)); S.trust = clamp(S.trust + out.trust, 0, 100);
   S.form = clamp(S.form + (sc > 5 ? 1 : sc < 0 && !chance(X.slump / 100) ? -1 : 0), -3, 3); S.en = clamp(S.en - (isPit(S) && S.role !== 'cl' ? 15 : 9) * (1 - X.en / 100), 0, 100);
-  dmAdd(S, R); out.sc = sc; return out;
+  dmAdd(S, R); if (!post) spGame(S, R); out.sc = sc; return out;
 }
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
 function finishWeek(S, R) {
