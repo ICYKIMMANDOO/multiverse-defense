@@ -1,15 +1,15 @@
 // 매직넘버 — 구장 이벤트: 보기만 하는 경기장 연출. 고르거나 누를 것은 없고, 화면을 누르면 넘어간다
 const PTY = { // 이름, 홈 화면 설명
   ball: ['시구 행사', '손님이 와요'], cheer: ['응원 데이', '5회가 끝나면 응원단이 춤을 춰요'],
-  kiss: ['하트 타임', '5회가 끝나면 전광판 카메라가 팬들을 비춰요'], fire: ['불꽃놀이 데이', '홈에서 이기면 불꽃이 터져요'], old: ['올드 유니폼 데이', '모두 옛날 유니폼을 입고 뛰어요'],
+  kiss: ['하트 타임', '5회가 끝나면 전광판 카메라가 팬들을 비춰요'], fire: ['불꽃놀이 데이', '홈에서 이기면 불꽃이 터져요'], old: ['올드 유니폼 데이', '모두 옛 유니폼을 입고 뛰어요'],
 };
 let ptNow = null; // 지금 열린 경기의 이벤트
 function ptOf(S) { // 이번 홈 경기의 이벤트. 없으면 null
-  if (!S || S.hs || S.guest || S.inj || !isTop(S) || S.phase !== 'game') return null; const n = nextPlay(S); if (n.k < 0 || !n.home || byeLast(S)) return null; if (uniOn(S, true) === 'old') return 'old';
+  if (!S || S.hs || S.guest || S.inj || !isTop(S) || S.phase !== 'game') return null; const n = nextPlay(S); if (n.k < 0 || !n.home || byeLast(S)) return null; if (uniOld(uniOn(S))) return 'old';
   const r = seeded('pty' + S.id + S.year + '.' + S.wk); return r() < .45 ? ['ball', 'cheer', 'kiss', 'fire'][r() * 4 | 0] : null;
 }
 const ptCard = () => { // 홈 화면 경기 카드: 이벤트, 오늘 유니폼, 제자
-  if (S.phase !== 'game' || S.hs || S.guest || !isTop(S)) return ''; const k = ptOf(S), n = nextPlay(S), u = uniOn(S, !!n.home), p = S.pu, w = p && p.o >= PUL[0][0] && (p.t === S.team ? '함께 뛰어요' : p.t === nextOpp(S).opp ? '맞붙어요' : ''), L = [k && `<b>${PTY[k][0]}</b> ${k === 'ball' ? `${guestOf(S, team()).n}, 마운드에 올라요` : PTY[k][1]}`, k !== 'old' && `<b>오늘 유니폼</b> ${UNI[u].n}`, w && `<b>제자 ${esc(p.n)}</b> 선수와 ${w}`].filter(Boolean); return `<p class="ptc">${L.join('<br>')}</p>`;
+  if (S.phase !== 'game' || S.hs || S.guest || !isTop(S)) return ''; const k = ptOf(S), n = nextPlay(S), u = uniOn(S), p = S.pu, w = p && p.o >= PUL[0][0] && (p.t === S.team ? '함께 뛰어요' : p.t === nextOpp(S).opp ? '맞붙어요' : ''), L = [k && `<b>${PTY[k][0]}</b> ${k === 'ball' ? `${guestOf(S, team()).n}, 마운드에 올라요` : PTY[k][1]}`, `<b>오늘 유니폼</b> ${u[0]}`, w && `<b>제자 ${esc(p.n)}</b> 선수와 ${w}`].filter(Boolean); return `<p class="ptc">${L.join('<br>')}</p>`;
 };
 const clapPose = i => t => base({ h: [0, .92, 0], hl: [.06 + Math.abs(Math.sin(t * 7 + i)) * .09, 1.24, .3], hr2: [-.06 - Math.abs(Math.sin(t * 7 + i)) * .09, 1.24, .3] });
 const DANCE = [ // 박자 b(실수)에 맞춘 응원 동작
@@ -23,7 +23,7 @@ async function ptScene(s, f) {
   const hide = Object.values(Stage.people); HUD.mode('play', s); Stage.setBall(null); HUD.zone(false); HUD.aim(null); HUD.pci(false); Stage.inset = 0; hide.forEach(p => p.root.visible = false); const c0 = Stage.crowdU.e.value; Stage.crowdU.e.value = .4; try { await f(Stage.cam.aspect < .8); } finally { for (const k of Object.keys(Stage.people)) if (/^v\d/.test(k)) Stage.drop(k); hide.forEach(p => p.root.visible = true); Stage.crowdU.e.value = c0; Stage.setBall(null); s.fresh = false; Snd.crowd(Snd.base); }
 }
 async function ptPre(s) { // 경기 시작 전
-  const k = s.pty; if (!k || s.quit || Opt.fast) return; if (k === 'old') return HUD.toast('올드 유니폼 데이', '오늘은 모두 옛날 유니폼을 입었어요', 1.4); if (k === 'ball') await ptScene(s, po => ptBall(s, po));
+  const k = s.pty; if (!k || s.quit || Opt.fast) return; if (k === 'old') return HUD.toast('올드 유니폼 데이', uniOn(S)[0], 1.4); if (k === 'ball') await ptScene(s, po => ptBall(s, po));
 }
 const FPS = { // 보도로 남은 특별한 시구. [방식, 마운드 위 한마디, 결과, 결과 설명]
   '시몬 바일스': ['flip', '마운드에서 뒤로 돌고 비틀기까지', '공중제비 시구!', '착지하자마자 그대로 던졌어요'], '수니 리': ['cart', '공중제비로 등장해요', '공중제비 시구!', '돌고 나서 가볍게 던졌어요'],
