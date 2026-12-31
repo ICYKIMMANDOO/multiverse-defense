@@ -136,7 +136,7 @@ const GEAR = {
   helm: { n: '타격 헬멧', k: 'bat', a: 'eye', h: 1 }, elb: { n: '팔꿈치 보호대', k: 'bat', a: 'con', h: 1 }, ank: { n: '발목 보호대', k: 'bat', a: 'pow', h: 1 }, phat: { n: '투수 모자', k: 'pit', a: 'men', h: 1 }, rosin: { n: '로진백', k: 'pit', a: 'h9', h: 1 },
   wrist: { n: '손목 밴드', k: 'all', a: 'con', b: 'k9', h: 1 }, gog: { n: '고글', k: 'all', a: 'eye', b: 'bb9', h: 1 }, belt: { n: '벨트', k: 'all', a: 'pow', b: 'sta', h: 1 },
 };
-const BRAND = ['번개', '철벽', '은하', '맹호', '청룡', '불사조'], RAR = ['일반', '레어', '에픽', '레전드'], GEAR_UP = [1, 2, 4, 7], GEAR_UP2 = [1, 1, 2, 3], upOf = c => (GEAR[c.s].h ? GEAR_UP2 : GEAR_UP)[c.r], SELL = [8, 20, 60, 200];
+const BRAND = ['번개', '철벽', '은하', '맹호', '청룡', '불사조'], RAR = ['일반', '레어', '에픽', '레전드'], GEAR_UP = [1, 2, 4, 7], GEAR_UP2 = [1, 1, 2, 3], upOf = c => (GEAR[c.s].h ? GEAR_UP2 : GEAR_UP)[c.r] + (c.sg ? 2 : 0), SELL = [8, 20, 60, 200];
 const PACKS = { std: { n: '일반 팩', d: '장비 3장', q: 3, c: 100, odds: [65, 27, 7, 1] }, pre: { n: '프리미엄 팩', d: '장비 4장, 1장은 에픽 이상', q: 4, c: 300, odds: [0, 72, 24, 4], first: [0, 0, 85, 15] } };
 
 // 훈련: 주당 한 번. g: 능력치별 경험치, e: 체력 소모
