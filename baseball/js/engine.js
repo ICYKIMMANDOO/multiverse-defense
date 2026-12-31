@@ -115,7 +115,7 @@ function judge(b, park, st, spd = 55, def = 60) {
   const t1 = 4.45 - (spd - 55) * .012, t2 = t1 + 3.95 - (spd - 55) * .01, t3 = t2 + 3.75 - (spd - 55) * .01;
   if (p.k <= 5) {
     if (chance(.022 - (def - 60) * .0006)) return { code: 'E', b, p };
-    if (st.bases[0] && !b.bunt && st.outs < 2 && p.t + thr(2) < 3.6 && p.t + thr(2) + 1.35 < t1 + .25) return { code: 'DP', b, p, to: 2 };
+    if (st.bases[0] && !st.go && !b.bunt && st.outs < 2 && p.t + thr(2) < 3.6 && p.t + thr(2) + 1.35 < t1 + .25) return { code: 'DP', b, p, to: 2 };
     if (p.t + thr(1) < t1) return { code: 'GO', b, p, to: 1, gap: t1 - p.t - thr(1) };
     return { code: '1B', b, p, infield: true };
   }
@@ -135,8 +135,8 @@ function advance(st, code, who, deep, o = {}) {
     if (a) go(a, 1, 2); go(who, 0, 1);
   } else if (code === '1B' || code === 'E') {
     go(c, 3, 4); const s2 = b && o.out !== 1 && (o.r2 ?? chance(st.outs === 2 ? .82 : .6)); if (b) go(b, 2, s2 || o.out === 2 ? 4 : 3);
-    if (a) go(a, 1, !B[2] && (o.out === 1 || (o.r2 === undefined && chance(.3))) ? 3 : 2); go(who, 0, 1);
-  } else if (code === '2B') { go(c, 3, 4); go(b, 2, 4); if (a) go(a, 1, (o.r1 ?? chance(st.outs === 2 ? .6 : .4)) ? 4 : 3); go(who, 0, 2); }
+    if (a) go(a, 1, !B[2] && (st.go || o.out === 1 || (o.r2 === undefined && chance(.3))) ? 3 : 2); go(who, 0, 1);
+  } else if (code === '2B') { go(c, 3, 4); go(b, 2, 4); if (a) go(a, 1, (st.go || (o.r1 ?? chance(st.outs === 2 ? .6 : .4))) ? 4 : 3); go(who, 0, 2); }
   else if (code === '3B') { go(c, 3, 4); go(b, 2, 4); go(a, 1, 4); go(who, 0, 3); }
   else if (code === 'FC') { go(c, 3, a && b || o.out === 3 || o.home ? 4 : 3); go(b, 2, a ? 3 : 2); go(a, 1, 2); go(who, 0, 1); }
   else if (code === 'HR' || code === 'IP') { go(c, 3, 4); go(b, 2, 4); go(a, 1, 4); go(who, 0, 4); }

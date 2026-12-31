@@ -1,0 +1,92 @@
+// 매직넘버 — 감독: 팀마다 성향이 다른 가상의 감독, 작전 사인, 성적 부진에 따른 교체
+const BSK = { // 이름, 번트, 치고 달리기, 도루, 설명, 나를 쓰는 방식, 좋아하는 첫인사
+  sm: ['작전형', .9, .6, .5, '번트와 작전으로 한 점씩 쌓아요', '작전을 잘 해내면 신뢰가 크게 올라요. 정교한 타자를 2번에 둬요', 1],
+  pw: ['강공형', .1, .2, .25, '번트보다 시원한 한 방을 믿어요', '파워가 좋은 타자를 4번에 둬요', 0],
+  rn: ['기동력형', .35, .8, .95, '틈만 나면 뛰게 해요', '발이 빠른 타자를 1번에 둬요', 0],
+  dt: ['데이터형', .15, .35, .4, '숫자를 보고 결정해요. 시프트도 즐겨 써요', '잘 맞히고 잘 고르는 타자를 2번에 둬요. 선발투수를 일찍 내려요', 2],
+  yg: ['육성형', .3, .4, .5, '젊은 선수에게 기회를 줘요', '25세까지는 신뢰가 빨리 오르고, 33세부터는 천천히 올라요', 1],
+  vt: ['믿음형', .25, .25, .3, '한번 믿으면 끝까지 믿어요', '부진해도 신뢰가 반만 떨어져요. 선발투수를 오래 맡겨요', 1],
+  ht: ['카리스마형', .55, .5, .5, '규율이 엄격해요', '신뢰가 크게 오르고 크게 떨어져요. 사인을 어기면 두 배로 화내요', 2],
+}, BSI = Object.keys(BSK);
+const bsKind = id => BSI[seeded('bk' + (S ? S.id : '') + id)() * BSI.length | 0];
+function bsNew(S, team, n) { const r = seeded('bs' + S.id + team + n); let nm; do nm = pname(r, S.lg); while (nm === S.name || S.rival && nm === S.rival.name); return { t: team, n: nm, k: n ? BSI[r() * BSI.length | 0] : bsKind(team), y: S.year, w: S.wk, c: n, m: 0 }; }
+const bsOf = S => S.bs && S.bs.t === S.team ? S.bs : S.bs = bsNew(S, S.team, 0), bsOn = S => S && !S.hs && !S.guest;
+const bsTr = (S, v) => { if (!bsOn(S) || !v) return v; const k = bsOf(S).k; return Math.round(k === 'ht' ? v * 1.35 : k === 'vt' && v < 0 ? v * .5 : k === 'yg' && v > 0 ? S.age <= 25 ? v * 1.35 : S.age > 32 ? v * .75 : v : v); };
+function bsSlot(S, me, base) { // 신뢰를 얻으면 감독의 성향대로 타순이 바뀐다
+  if (!bsOn(S) || !isBat(S) || S.trust <= 45) return base; const k = bsOf(S).k; if (k === 'pw' && me.pow >= 68) return 3; if (k === 'rn' && me.spd >= 68) return 0; if (k === 'sm' && me.con >= 68) return 1; if (k === 'dt' && (me.con + me.eye) / 2 >= 68) return 1; return base;
+}
+const bsHook = s => !bsOn(S) || s.nat || s.asg || s.mo ? 7 : { dt: 5, sm: 6, ht: 6, vt: 9 }[bsOf(S).k] || 7;
+const bsSafe = S => { const L = rows(S), i = L.findIndex(r => r.id === S.team), n = L.length, w = L[i]; if (!isTop(S) || !w || w.w + w.l < 12) return ['아직 지켜보는 중', 60]; const u = 1 - i / (n - 1); return u > .6 ? ['든든해요', 92] : u > .32 ? ['지켜보는 분위기예요', 58] : ['흔들리고 있어요', 22]; };
+const bsBars = k => `<div class="ofb"><span>번트</span>${bar(BSK[k][1] * 100, 'y')}<em>${lv3(BSK[k][1] * 100, ['자주', '가끔', '드물게'])}</em><span>치고 달리기</span>${bar(BSK[k][2] * 100, 'y')}<em>${lv3(BSK[k][2] * 100, ['자주', '가끔', '드물게'])}</em><span>도루</span>${bar(BSK[k][3] * 100, 'y')}<em>${lv3(BSK[k][3] * 100, ['자주', '가끔', '드물게'])}</em></div>`;
+async function bossSheet() {
+  const b = bsOf(S), can = !(S.mt.c > S.year * 100 + S.wk), [t, v] = bsSafe(S), q = S.sgs, r = await HUD.sheet(`<p class="when">${team().full} 감독 · ${b.y}년 부임</p><h2>${esc(b.n)} <small class="bsk">${BSK[b.k][0]}</small></h2><p>${BSK[b.k][4]}.</p>${bsBars(b.k)}<ul class="tut"><li>${BSK[b.k][5]}.</li><li>감독의 자리: ${t}${v < 40 ? '. 성적이 계속 나쁘면 감독이 바뀔 수 있어요' : ''}</li>${q[0] ? `<li>지금까지 사인 ${q[0]}번 중 ${q[1]}번을 성공했어요${q[2] ? `. 사인을 어기고 친 홈런 ${q[2]}개` : ''}</li>` : ''}</ul><p>나에 대한 신뢰 ${Math.round(S.trust)}</p>${bar(S.trust)}<div class="row">${can ? '<button data-r="1" class="pri">면담하기</button>' : ''}<button data-r="0" ${can ? '' : 'class="pri"'}>닫기</button></div>${can ? '' : '<p class="note">면담은 4주에 한 번 할 수 있어요.</p>'}`); if (r === 1) await bossTalk();
+}
+/* ── 교체 ── */
+function bsFire(S, o, why) { const a = bsOf(S); S.bs = bsNew(S, S.team, a.c + 1); if (S.bs.k === a.k) S.bs.k = BSI[(BSI.indexOf(a.k) + 1 + (S.year + S.wk) % (BSI.length - 1)) % BSI.length]; S.trust = Math.round(lerp(S.trust, 45, .55)); o.bs = { n: a.n, w: why }; news(S, `${teamById(S.team).full}, ${a.n} 감독과 결별`, `${why}. 새 감독은 ${S.bs.n}. ${BSK[S.bs.k][0]} 감독으로 알려졌어요.`, true); }
+function bsWeek(S, o) { // 시즌 중: 바닥을 헤매면 감독이 바뀐다. 한 해에 한 번까지
+  if (!bsOn(S) || !isTop(S) || S.phase === 'end' || isMk(S) || o.up || o.down) return; const b = bsOf(S), W = LG(S).weeks, L = rows(S), i = L.findIndex(r => r.id === S.team); if (b.y === S.year && b.c || S.wk < W * .35 || S.wk > W * .85 || i < L.length * .7 || L[i].p > .435) return; if (chance(.16)) bsFire(S, o, '성적 부진');
+}
+function bsYear(S) { // 시즌이 끝난 뒤. 새 시즌이 열리기 전에 부른다
+  if (!bsOn(S) || !S.hist.length) return null; const h = S.hist[S.hist.length - 1], b = bsOf(S), n = TEAMS[S.lg].length, o = {}; if (h.team !== S.team || h.y < b.y || h.aw.includes('우승')) return null; const q = h.rank / n, p = !h.top ? .1 : q > .7 ? b.y === h.y && b.c ? .2 : .5 : q > .5 ? .22 : .04; if (!chance(p)) return null; bsFire(S, o, q > .5 ? '시즌 성적에 대한 책임' : '계약 만료'); return o.bs;
+}
+/* 광고판 앞에 선 두 사람. o: {bd 배경 글자, a, b 두 사람의 kit 덧칠, tick} */
+const suitK = (p, c, cap, lg) => ({ jersey: c, sleeve: c, pants: lg || '#23282f', cap, sock: '#15181d', numC: '#fff', no: undefined, text: '', name: '', skin: p.skin ?? .12, lk: lookOf(p), eq: {}, me: !!p.me }); // 유니폼이 아닌 단색 점퍼 차림
+function duoStage(T, o) {
+  theme(T); Stage.clear(); Stage.setPark(T, null, o.tod || 'day'); Stage.inset = Stage.insetX = 0; const po = innerHeight > innerWidth, Z = 6.4, G = Stage.prop = new THREE.Group(), tx = canvasTex(1024, 512, (x, w, h) => { x.fillStyle = T.c1; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = .2; x.fillStyle = ink(T.c1); x.font = '400 40px "Black Han Sans","Noto Sans KR",sans-serif'; for (let r = 0; r < 7; r++) for (let c = 0; c < 6; c++) x.fillText(T.ab, c * 190 + (r % 2 ? 130 : 40), r * 78 + 26, 170); x.globalAlpha = 1; x.font = `400 ${po ? 74 : 92}px "Black Han Sans","Noto Sans KR",sans-serif`; x.fillText(T.full, w / 2, 96, po ? 350 : 940); x.fillStyle = '#ffd257'; x.font = '700 50px "Noto Sans KR",sans-serif'; x.fillText(o.bd, w / 2, 186, po ? 330 : 900); });
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshStandardMaterial({ map: tx, roughness: .9 })); w.position.set(0, 1.62, Z); const bk = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.3, .08), mat('#2a2f36')); bk.position.set(0, 1.62, Z - .06); const lt = new THREE.PointLight('#fff4e0', 16, 9, 1.8); lt.position.set(.4, 2.6, Z + 3.2); G.add(w, bk, lt); Stage.scene.add(G);
+  const a = Stage.put('v0', o.a || Stage.kit(T, true, meAsPlayer(S), {}), -.36, Z + .95, .5), b = Stage.put('v1', o.b || suitK({ skin: o.sk }, T.c1, T.c1), .36, Z + .95, -.5); a.idle = POSE.stand; b.idle = POSE.stand;
+  let t = 0, fl = .4; const f = (_, dt) => { t += dt; if ((fl -= dt) < 0) { fl = rand(.35, 1.2); lt.intensity = 34; Snd.hit(4200, .03, .1, 'highpass'); } lt.intensity += (16 - lt.intensity) * Math.min(1, dt * 9); if (o.tick) o.tick(t, a, b, G, Z); const D = (po ? 4.3 : 3.3) - Math.min(.5, t * .08); Stage.view([Math.sin(t * .12 - .2) * .4, 1.45, Z + .9 + D], [0, po ? .85 : 1.1, Z + .8], po ? 50 : 40, t < .05); }; Loop.fns.add(f); f(0, .01); Snd.crowd(.05); return () => { Loop.fns.delete(f); };
+}
+const shakeP = d => t => base({ h: [0, .92, 0], hr2: d > 0 ? [-.12, 1.08 + Math.sin(t * 6) * .035, .44] : [-.12, 1.08 + Math.sin(t * 6) * .035, .44], hd: [Math.sin(t * 2) * .05, 0] });
+async function bsMeet(old) { // 새 감독과의 첫 만남. old: {n, w} 떠난 감독, 없으면 내가 팀을 옮겼다
+  if (!bsOn(S)) return; const b = bsOf(S), T = team(); b.m = 1; let end = null;
+  if (old) { Snd.boom(); await HUD.sheet(`<p class="when">${T.full} 긴급 발표</p><h2>${esc(old.n)} 감독이 팀을 떠나요</h2><p>${old.w} 때문이에요. 구단은 곧바로 새 감독을 데려왔어요.</p><div class="row"><button data-r="0" class="pri">새 감독 만나기</button></div>`); }
+  if (!Opt.fast) { busy = true; ui().innerHTML = ''; ui().className = ''; end = duoStage(T, { bd: old ? '신임 감독 취임' : '새로운 만남', sk: S.lg === 'mlb' ? .3 : .12, tick: (t, a, p) => { if (t > .8 && a.idle === POSE.stand) { a.idle = shakeP(1); p.idle = shakeP(-1); Snd.organ(); } } }); const e = fxLayer('cer awx', `<div><small>${T.full} 감독</small><b>${esc(b.n)}</b><span>${BSK[b.k][0]}. ${BSK[b.k][4]}</span></div>`); await fxNap(e, 3.6); fxOut(e); }
+  const A = [['"결과로 보여 드리겠습니다"', '자신감'], ['"팀에 필요한 일이라면 뭐든 하겠습니다"', '헌신'], ['"제 기록과 준비 노트를 가져왔습니다"', '준비']], r = await HUD.sheet(`<p class="when">감독실에서 첫 만남</p><h2>"자네는 어떤 선수인가?"</h2><p>${esc(b.n)} 감독은 ${BSK[b.k][0]}이에요. ${BSK[b.k][5]}.</p>${bsBars(b.k)}<div class="col">${A.map((x, i) => `<button data-r="${i}">${x[0]}<small>${x[1]}</small></button>`).join('')}</div>`), ok = r === BSK[b.k][6], v = ok ? 10 : 4; S.trust = clamp(S.trust + v, 0, 100); save(); ok ? Snd.fanfare() : Snd.ok(); if (end) { end(); busy = false; }
+  await msg(ok ? '첫인상이 아주 좋아요' : '첫인사를 나눴어요', `<p>${ok ? '"마음에 드는군. 기대하겠네."' : '"좋아, 운동장에서 지켜보지."'}</p><div class="rew"><span>신뢰 +${v}</span></div><p class="note">감독의 성향은 동료 화면의 감독 칸에서 언제든 볼 수 있어요.</p>`); showcase(S, T, todOf(), S.name);
+}
+/* ── 작전 사인 ── */
+const SNN = { bunt: ['번트', '주자를 안전하게 보내 주세요'], hnr: ['치고 달리기', '공이 오면 주자가 뛰어요. 꼭 배트에 맞혀 주세요'] };
+const snOk = s => bsOn(S) && !s.mo && !s.derby && !s.drill && !s.nat && !s.asg;
+function snPick(s) { // 감독이 낼 사인. 없으면 ''
+  const B = s.st.bases, o = s.st.outs, d = s.score[s.mySide] - s.score[1 - s.mySide], K = BSK[bsOf(S).k], me = s.me; if (!snOk(s) || o > 1 || !B[0] || B[2]) return ''; if (Math.abs(d) < 3 && s.inn > 3) { const p = K[1] * (o ? .22 : .55) * (s.inn > 6 ? 1.3 : .8) * (me.pow > 78 ? .45 : me.pow < 62 ? 1.25 : 1) * (S.trust > 75 ? .7 : 1); if (chance(p)) return 'bunt'; } return !B[1] && d > -4 && chance(K[2] * .42 * (B[0].spd > 62 ? 1.3 : .9)) ? 'hnr' : '';
+}
+const SNT = [[-.04, 1.76, .17], [-.06, 1.6, .2], [.17, 1.36, .17], [.3, 1.1, .2], [-.02, 1.04, .22], [-.15, 1.34, .19]]; // 모자, 코, 어깨, 팔, 벨트, 가슴
+const bossPose = t => { const u = t * 3.1, i = Math.floor(u) % SNT.length, j = (i + 1) % SNT.length, e = clamp((u % 1) * 1.8, 0, 1); return base({ h: [0, .92, 0], hl: [.3, .98, .22], hr2: SNT[i].map((v, k) => lerp(v, SNT[j][k], e * e * (3 - 2 * e))), hd: [.04, Math.sin(t) * .1] }); };
+const bossKit = s => suitK({ skin: S.lg === 'mlb' ? .3 : .12 }, s.my.c1, s.my.c1);
+function rail(X, Z, c) { const G = new THREE.Group(), m = mat(c, { roughness: .6 }), p = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, 7, 10).rotateZ(HP), m); p.position.set(X, .96, Z); G.add(p); for (let i = -3; i < 4; i++) { const q = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .96, 8), m); q.position.set(X + i, .48, Z); G.add(q); } return G; }
+async function snIn(s) { // 타석 전에 더그아웃에서 사인이 나온다
+  s.sn = null; s.st.go = 0; const k = snPick(s); if (!k) return; s.sn = { k, n: s.R.bat.pa, b: 0, r: 0 }; if (k === 'hnr') s.st.go = 1; const N = SNN[k];
+  if (Opt.fast || s.snS > 1) return HUD.toast('감독 사인: ' + N[0], N[1], 1.1); s.snS = (s.snS || 0) + 1;
+  await ptScene(s, async po => { const X = -10.5, Z = 6, g = rail(X, Z + .62, s.my.c1); Stage.scene.add(g); const b = Stage.put('v0', bossKit(s), X, Z, .15), c = Stage.put('v1', Stage.kit(s.my, s.home, s.myR.bats[2], {}), X - 1.3, Z - .3, .3); b.idle = bossPose; c.idle = POSE.stand; let t = 0; const f = (_, dt) => { t += dt; const D = (po ? 4.4 : 3.4) - t * .14; Stage.view([X + .7, 1.5, Z + D], [X, po ? 1.12 : 1.25, Z], po ? 46 : 38, t < .05); }; Loop.fns.add(f); f(0, .01); const e = fxLayer('cer awx', `<div><small>${esc(bsOf(S).n)} 감독의 사인</small><b>${N[0]}</b><span>${N[1]}</span></div>`); await fxNap(e, 2.7); Loop.fns.delete(f); fxOut(e); Stage.scene.remove(g); });
+}
+const snChip = s => { if (s.sn) chipIn(`<p class="snc">감독 사인 <b>${SNN[s.sn.k][0]}</b></p>`); }, snDrop = () => { const e = document.querySelector('#info .snc'); if (e) e.remove(); };
+async function snPitch(s, r) { // 공 하나가 끝날 때마다. 이닝이 끝나면 true
+  const n = s.sn; if (!n || n.r) return false; if (s.isBunt) n.b = 1; if (r) return false; const c = s.res && s.res.res;
+  if (n.k === 'bunt') { if (s.strikes === 2) { n.r = 1; snDrop(); note('번트 사인이 풀렸어요', '이제 마음껏 쳐도 돼요'); } return false; }
+  if (c === 'foul' || s.balls > 3 || s.strikes > 2 && s.st.outs > 1) return false; const R = s.st.bases[0]; if (!R) return false; n.r = 1; s.st.go = 0; snDrop(); const sw = c === 'miss', ok = chance(clamp(.52 + (R.spd - 60) * .012 + (sw ? .12 : 0), .28, .88)); await hnrRun(s, ok); if (s.quit) return true;
+  if (ok) { s.st.bases[1] = R; s.st.bases[0] = null; } else { s.st.bases[0] = null; s.st.outs++; } if (!sw) { S.trust = clamp(S.trust - 1, 0, 100); note('스윙하지 않았어요', '치고 달리기는 공이 나빠도 휘둘러야 해요. 신뢰 -1'); } s.runners(); HUD.bug(s); if (s.st.outs > 2) return true; if (s.strikes < 3) { HUD.mode('bat', s); HUD.matchup(s); shShow(s); s.batCam(true); } return false;
+}
+async function hnrRun(s, ok) { // 먼저 출발한 1루 주자
+  const r = Stage.people.r0; HUD.pci(false); HUD.zone(false); if (r && !Opt.fast) { Stage.inset = 0; const x = r.root.position.x, z = r.root.position.z, x1 = lerp(x, 0, .42), z1 = lerp(z, -38.8, .42); let t = 0; Stage.view([24, 3.6, -13], [4, 1, -31], Stage.cam.aspect < .8 ? 54 : 40, true); runTo(r, 0, -38.8, .4); await s.loop(dt => { t += dt; const u = clamp(t / 1.05, 0, 1); r.root.position.set(lerp(x1, 0, u), 0, lerp(z1, -38.4, u)); if (u >= 1) return true; }); r.anim = null; r.idle = POSE.slide; Stage.dust(0, -38.4); Snd.mitt(); }
+  ok ? Snd.cheer(.5) : Snd.no(); await HUD.call(ok ? '2루 도착!' : '2루에서 아웃', ok ? '먼저 뛴 주자가 살았어요' : '배트에 맞지 않아 주자가 잡혔어요', ok ? 'good' : 'bad', 1);
+}
+function snDone(s, v, tk, t, b, ok) { const bad = v < 0 && bsOf(S).k === 'ht' ? 2 : 1; v = bsOf(S).k === 'sm' && v > 1 ? v + 2 : v * bad; S.trust = clamp(S.trust + v, 0, 100); if (tk) S.gp += tk * 10; const q = s.R.sg = s.R.sg || [0, 0, 0]; q[0]++; S.sgs[0]++; if (ok) { q[1]++; S.sgs[1]++; } note(t, `${b}. 신뢰 ${v < 0 ? '' : '+'}${v}${tk ? `, 토큰 +${tk}` : ''}`); ok ? Snd.up() : v < 0 && Snd.no(); }
+async function snOut(s) {
+  const n = s.sn; s.sn = null; s.st.go = 0; if (!n || s.R.bat.pa <= n.n || !s.last) return; const c = s.last.code, hit = ['1B', '2B', '3B', 'IP'].includes(c), did = n.b || s.isBunt; if (c === 'HR' && !n.r && n.k === 'bunt') return snScene(s); if (n.r || c === 'BB' || c === 'HBP') return;
+  if (n.k === 'bunt') { if (did) return c === 'SH' || hit || c === 'E' || c === 'FC' ? snDone(s, 4, 1, '작전 성공!', hit ? '번트로 살아 나갔어요' : '주자를 한 베이스 보냈어요', 1) : snDone(s, 1, 0, '번트가 아쉬웠어요', '감독이 시도는 좋았다고 해요'); return hit ? snDone(s, 1, 0, '사인과 달랐지만 안타', '감독이 웃으며 넘어갔어요') : snDone(s, -4, 0, '번트 사인을 놓쳤어요', '감독의 표정이 굳었어요'); }
+  if (hit || c === 'HR' || c === 'E') return snDone(s, 4, 1, '치고 달리기 성공!', '먼저 뛴 주자가 더 멀리 갔어요', 1); if (c === 'GO' || c === 'SF') return snDone(s, 2, 1, '치고 달리기 성공!', '병살을 피하고 주자를 보냈어요', 1); if (c !== 'K') snDone(s, 0, 0, '공이 떴어요', '주자가 겨우 돌아왔어요');
+}
+async function snScene(s) { // 번트 사인을 무시한 홈런
+  s.R.sgh = 1; S.sgs[0]++; S.sgs[2]++; const b = bsOf(S), q = s.R.sg = s.R.sg || [0, 0, 0]; q[0]++; q[2]++; news(S, `번트 사인에 홈런으로 답한 ${S.name}`, `${s.inn}회, ${b.n} 감독은 분명히 번트 사인을 냈어요.`, true); reelAdd(s, { k: 'wo', t: '번트 사인에 홈런', q: 88, d: {} });
+  if (!Opt.fast && !s.quit && !s.auto) await ptScene(s, async po => { // 모른 척하던 감독이 결국 웃는다
+    const X = -10.5, Z = 6, g = rail(X, Z + .62, s.my.c1); Stage.scene.add(g); const p = Stage.put('v0', bossKit(s), X + .75, Z, -.7), m = Stage.put('v1', Stage.kit(s.my, s.home, s.me, { helmet: true }), X - 3.6, Z, HP), C = [0, 1, 2].map(i => { const c = Stage.put('v' + (i + 2), Stage.kit(s.my, s.home, s.myR.bats[i + 3], {}), X - 1.6 + i * .95 + (i > 1 ? .9 : 0), Z - .95, .2); c.idle = clapPose(i); return c; }); const cold = t => base({ h: [0, .92, 0], hl: [-.1, 1.2, .24], hr2: [.1, 1.16, .26], hd: [.05, .5] }); p.idle = cold; let t = 0, st = 0; const e = fxLayer('cer awx', `<div><small>감독의 사인은 번트였어요</small><b>...</b><span>${esc(b.n)} 감독이 먼 산을 봐요</span></div>`), tx = e.querySelectorAll('b,span');
+    const f = (_, dt) => { t += dt; if (t < 1.7) { runTo(m, X - .1, Z, .7); m.root.position.x = lerp(X - 3.6, X - .1, t / 1.7); } else if (!st) { st = 1; m.anim = null; m.root.rotation.y = 1.1; m.idle = POSE.stand; p.root.rotation.y = .9; Snd.no(); } else if (st === 1 && t > 3.3) { st = 2; p.root.rotation.y = -1.1; p.idle = t => base({ h: [0, .92, 0], hr2: [-.1, 1.42, .42], hd: [-.05, 0] }); m.idle = t => base({ h: [0, .92, 0], hr2: [-.12, 1.42, .4], hd: [-.1, 0] }); tx[0].textContent = '주먹 인사!'; tx[1].textContent = '"다음에는 사인 좀 보게." 감독이 결국 웃었어요'; Snd.cheer(1); } const D = (po ? 6 : 4.4) - t * .16; Stage.view([X + .2, 1.55, Z + D], [X + .1, po ? 1 : 1.12, Z - .1], po ? 50 : 42, t < .05); }; Loop.fns.add(f); f(0, .01); await fxNap(e, 5.6); Loop.fns.delete(f); fxOut(e); Stage.scene.remove(g);
+  });
+  if (s.quit || s.auto) { S.trust = clamp(S.trust + 2, 0, 100); return; } const A = [['"죄송합니다. 공이 너무 좋았습니다"', () => { S.trust = clamp(S.trust + 5, 0, 100); return ['감독이 어깨를 툭 쳤어요.', '신뢰 +5']; }], ['"사인이요? 홈런 사인 아니었습니까?"', () => { const v = Math.round(60 + S.fans * .02); S.fans += v; matePlus(S, 4); return ['더그아웃이 웃음바다가 됐어요.', `팬 +${v.toLocaleString()}`, '동료 친밀도 +4']; }], ['"다음 타석에도 맡겨 주십시오"', () => { const ok = chance(.55); S.trust = clamp(S.trust + (ok ? 8 : -3), 0, 100); return [ok ? '감독이 다음부터는 마음껏 치라고 했어요.' : '감독이 고개를 저었어요.', `신뢰 ${ok ? '+8' : '-3'}`]; }]], r = await HUD.sheet(`<p class="when">더그아웃</p><h2>"내가 낸 사인은 봤나?"</h2><div class="col">${A.map((a, i) => `<button data-r="${i}">${a[0]}</button>`).join('')}</div>`), [t, ...o] = (A[r] || A[0])[1](); save(); await HUD.sheet(`<h2>사인을 어긴 홈런</h2><p>${t}</p><div class="rew">${o.map(v => `<span>${v}</span>`).join('')}</div><div class="row"><button data-r="0" class="pri">확인</button></div>`);
+}
+/* 1루에 나갔을 때: go 도루, no 멈춤, '' 맡김 */
+function snSteal(s) { if (!snOk(s)) return ''; const K = BSK[bsOf(S).k], d = s.score[s.mySide] - s.score[1 - s.mySide]; if (s.me.spd > 56 && d > -4 && chance(K[3] * .6)) return 'go'; return chance(s.me.spd < 62 || d < -2 ? .3 : .08) ? 'no' : ''; }
+function snStole(s, k, ran, ok) { if (!k) return; if (k === 'go') return !ran ? snDone(s, -2, 0, '도루 사인을 놓쳤어요', '감독이 고개를 저었어요') : ok ? snDone(s, 3, 1, '작전 성공!', '사인대로 2루를 훔쳤어요', 1) : snDone(s, 0, 0, '도루 실패', '작전이었으니 괜찮다고 해요'); if (ran) ok ? snDone(s, 0, 0, '멈춤 사인이었어요', '성공해서 감독이 눈감아 줬어요') : snDone(s, -4, 0, '멈춤 사인이었어요', '감독이 화가 났어요'); else snDone(s, 1, 0, '사인을 지켰어요', '감독이 고개를 끄덕였어요', 1); }
+const snLine = R => (R.sg && R.sg[0] ? `<p class="lg">감독 사인 ${R.sg[0]}번 중 ${R.sg[1]}번 성공${R.sg[2] ? ', 사인을 어긴 홈런까지' : ''}</p>` : '') + (R.shf ? `<p class="lg">수비 시프트를 ${R.shf}번 뚫었어요</p>` : '');
+function cleanBoss(S) { const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, b = S.bs, bad = /[<>&"]/; S.bs = b && typeof b === 'object' && typeof b.t === 'string' && typeof b.n === 'string' && !bad.test(b.n) && BSI.includes(b.k) ? { t: b.t, n: b.n.slice(0, 30), k: b.k, y: n(b.y, 0, 9999), w: n(b.w, 0, 99), c: n(b.c, 0, 999), m: b.m ? 1 : 0 } : null; const q = Array.isArray(S.sgs) ? S.sgs : []; S.sgs = [0, 1, 2].map(i => n(q[i], 0, 99999)); S.shw = n(S.shw, 0, 9999); }

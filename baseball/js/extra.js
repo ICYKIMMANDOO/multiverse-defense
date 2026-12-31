@@ -89,7 +89,7 @@ function band(h, c = '') { let e = $('band'); if (!e) { e = document.createEleme
 async function walkUp(s, pit) {
   if (Opt.fast || s.mo || s.derby || !S) return; HUD.mode('play', s); const p = Stage.people[pit ? 'd0' : 'b']; if (!p) return; const R0 = p.root.rotation.y, x = p.root.position.x, z = p.root.position.z, dir = pit ? 1 : -1, [b, q] = s.nat && S.nt ? [S.nt.bt, S.nt.pt] : myBooks(S), sn = s.nat ? '대회' : '시즌'; Stage.inset = 0; Stage.setBall(null);
   if (!pit) for (const k of ['d1', 'ump']) if (Stage.people[k]) Stage.people[k].root.visible = false; p.root.rotation.y = pit ? 0 : Math.PI; p.anim = null; p.idle = pit ? t => ({ ...POSE.proud(t), hl: [.1, 1.12, .3], hr2: [-.05, 1.12, .28], g: null }) : POSE.proud; Song.play(songOf(S)); Snd.cheer(.6); Stage.boardMsg(s.me.name, `${s.my.full}`, `${s.me.no}번`);
-  band(`<i style="--c:${s.my.c1};--k:${ink(s.my.c1)}">${s.me.no}</i><div><b>${esc(s.me.name)}</b><span>${pit ? (q.outs ? `평균자책 ${era(q).toFixed(2)}, 탈삼진 ${q.k}` : sn + ' 첫 등판') : (b.ab ? `타율 ${f3(avg(b))}, 홈런 ${b.hr}, 타점 ${b.rbi}` : sn + ' 첫 타석')}</span></div>`);
+  band(`<i style="--c:${s.my.c1};--k:${ink(s.my.c1)}">${s.me.no}</i><div><b>${esc(s.me.name)}</b><span>${pit ? (q.outs ? `평균자책 ${era(q).toFixed(2)}, 탈삼진 ${q.k}` : sn + ' 첫 등판') : (b.ab ? `타율 ${f3(avg(b))}, 홈런 ${b.hr}, 타점 ${b.rbi}` : sn + ' 첫 타석')}</span>${sxWalk(p)}</div>`);
   const po = Stage.cam.aspect < .8, D = po ? 4.6 : 3.4, cam = (a, snap) => Stage.view([x + Math.sin(a) * D, .75, z + Math.cos(a) * D * dir], [x, 1.22, z], po ? 44 : 36, snap); cam(.75, true); const sk = skipper(); await run2(s, sk, (_, t) => { cam(.75 - t * .32); Stage.k = 9; return t > 3; }); sk.end(); band(''); Song.stop(.9); p.root.rotation.y = R0; p.idle = p.stn;
 }
 
@@ -103,7 +103,7 @@ async function autoSheet(list) { const g = autoUp(list, true), k = Object.keys(g
 
 /* ── 저장 기록 다듬기: 붙여 넣은 코드도 이 모양만 남긴다 ── */
 function cleanX(S) {
-  cleanRain(S); cleanPap(S); cleanHouse(S); cleanCamp(S); cleanBye(S); cleanTalk(S); cleanPupil(S); cleanSpon(S); cleanGoal(S); cleanMates(S); cleanTurn(S); cleanReel(S); cleanDoc(S); cleanUni(S); cleanCage(S); cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S); cleanInj(S); cleanRec(S); cleanHeir(S); S.flm = Number.isFinite(S.flm) ? S.flm : 0;
+  cleanBoss(S); cleanPost(S); cleanFan(S); cleanRain(S); cleanPap(S); cleanHouse(S); cleanCamp(S); cleanBye(S); cleanTalk(S); cleanPupil(S); cleanSpon(S); cleanGoal(S); cleanMates(S); cleanTurn(S); cleanReel(S); cleanDoc(S); cleanUni(S); cleanCage(S); cleanRace(S); cleanRvh(S); cleanTr(S); cleanCal(S); cleanHr(S); cleanInj(S); cleanRec(S); cleanHeir(S); S.flm = Number.isFinite(S.flm) ? S.flm : 0;
   const n = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a, p = S.pg; if (p) S.pg = typeof p === 'object' && Number.isFinite(p.y) ? { y: p.y, xp: n(p.xp, 0, PG.length * PGX), got: n(p.got, 0, PG.length) } : null; if (!S.pg) S.pg = { y: S.year, xp: 0, got: 0 };
   const h = S.hz && typeof S.hz === 'object' ? S.hz : {}, z = Array.isArray(h.z) ? h.z : []; S.hz = { z: Array.from({ length: 9 }, (_, i) => { const c = Array.isArray(z[i]) ? z[i] : [], a = n(c[0], 0, 99999); return [a, n(c[1], 0, a)]; }), s: (Array.isArray(h.s) ? h.s : []).filter(Array.isArray).slice(-100).map(c => [n(c[0], -200, 200), n(c[1], -200, 50), n(c[2], 0, 2)]) };
   const m = S.mo && typeof S.mo === 'object' ? S.mo : {}; S.mo = {}; for (const q of MOMENTS) if (m[q.id]) S.mo[q.id] = 1; cleanSong(S); cleanNat(S); cleanStar(S); cleanPlus(S); cleanCard(S); return S;
