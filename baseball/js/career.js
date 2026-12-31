@@ -98,7 +98,7 @@ const startStand = S => { S.stand = {}; TEAMS[S.lg].forEach(t => S.stand[t.id] =
 const news = (S, t, b, big) => { S.news.unshift({ t, b, big, y: S.year, w: S.wk }); S.news.length = Math.min(S.news.length, 30); };
 /* ── 일정과 주간 시뮬 ── */
 function pairings(S, half) { const ids = TEAMS[S.lg].map(t => t.id), r = seeded(S.lg + S.year + S.wk + half); for (let i = ids.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } const q = S.rw; if (!half && q && q.y === S.year && q.w.includes(S.wk)) { const i = ids.indexOf(q.a), j = ids.indexOf(q.b), k = i ^ 1; if (i >= 0 && j >= 0) [ids[j], ids[k]] = [ids[k], ids[j]]; } const o = []; for (let i = 0; i < ids.length; i += 2) o.push([ids[i], ids[i + 1]]); return o; }
-const nextOpp = S => { const p = pairings(S, 0).find(p => p.includes(S.team)); return { opp: p[0] === S.team ? p[1] : p[0], home: p[0] === S.team }; };
+const nextOpp = S => { if (isMk(S)) { const e = mkWeek(S)[0]; if (e) return rnVs(S, e); } const p = pairings(S, 0).find(p => p.includes(S.team)); return { opp: p[0] === S.team ? p[1] : p[0], home: p[0] === S.team }; };
 const strOf = (S, id) => roster(id, S.year, LG(S).levels.length - 1, S.lg).str + (id === S.team && isTop(S) ? (ovr(S) - lvBase(S)) * .16 : 0);
 const winP = (a, b) => 1 / (1 + Math.pow(10, (b - a) / 26));
 function game(S, a, b, res) { const A = S.stand[a], B = S.stand[b]; if (S.lg === 'kbo' && res === undefined && chance(.018)) { A[2]++; B[2]++; return; } const w = res === undefined ? chance(winP(strOf(S, a), strOf(S, b)) + .02) : res === 'W'; w ? (A[0]++, B[1]++) : (A[1]++, B[0]++); }
@@ -142,24 +142,25 @@ function applyGame(S, R, post) {
 }
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
 function finishWeek(S, R) {
-  const me = nextOpp(S), top = isTop(S), o = { events: [], played: !!R }, wr = [], T = S.stand[S.team];
-  const vs = [raceSnap(S)]; for (const h of [0, 1]) for (let i = 0; i < 3; i++) { for (const [a, b] of pairings(S, h)) {
+  const top = isTop(S), o = { events: [], played: !!R }, wr = [], T = S.stand[S.team], pl = weekPlan(S), CR = pl.mk ? [] : Array(6).fill(3), W0 = LG(S).weeks; let first = -1;
+  const vs = [raceSnap(S)]; for (const [i, G] of [...pl.days, ...rnFlush(S)].entries()) { let dr = 3; for (const [a, b] of G) {
     const mine = a === S.team || b === S.team, w0 = T[0], l0 = T[1];
-    if (!h && !i && top && R && (a === S.team || b === S.team)) { if (R.win === null) { S.stand[a][2]++; S.stand[b][2]++; } else game(S, a, b, (a === S.team) === R.win ? 'W' : 'L'); } else game(S, a, b); if (mine) wr.push(T[0] > w0 ? 1 : T[1] > l0 ? 0 : 2);
-  } vs.push(raceSnap(S)); }
+    const mr = mine && first < 0; if (mr) first = pl.mk ? CR.length : i; if (mr && top && R) { if (R.win === null) { S.stand[a][2]++; S.stand[b][2]++; } else game(S, a, b, (a === S.team) === R.win ? 'W' : 'L'); } else game(S, a, b); if (mine) { dr = T[0] > w0 ? 1 : T[1] > l0 ? 0 : 2; pl.mk ? CR.push(dr) : i < 6 && (CR[i] = dr); }
+  } wr.push(dr); vs.push(raceSnap(S)); }
+  const played = CR.filter(r => r !== 3).length, rest = Math.max(0, played - 1); o.rain = pl.off.length;
   if (top) o.mg = raceWeek(S, vs, wr);
-  calRec(S, wr, R); const [bb, bp] = myBooks(S); let sc = 0;
-  const GL = []; if (isBat(S) && !S.inj) { o.b = simMyBat(S, 5, GL); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
-  if (S.role === 'cl' && !S.inj) { o.p = simMyPit(S, 2); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
-  if (!S.inj) S.trust = clamp(S.trust + Math.round(clamp(sc * .5 - 1, -3, 4)), 0, 100); S.cash += S.pay / LG(S).weeks; if (top && !S.inj) S.topWk++; recWeek(S, R, GL, o);
-  S.en = clamp(S.en + (S.inj ? 34 : 17), 0, 100); if (chance(.3)) S.form += S.form > 0 ? -1 : S.form < 0 ? 1 : 0;
+  calRec(S, CR, R, first); const [bb, bp] = myBooks(S); let sc = 0;
+  const GL = []; if (isBat(S) && !S.inj && rest) { o.b = simMyBat(S, rest, GL); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
+  if (S.role === 'cl' && !S.inj && rest) { o.p = simMyPit(S, Math.min(2, Math.ceil(rest / 2))); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
+  if (!S.inj) S.trust = clamp(S.trust + Math.round(clamp(sc * .5 - 1, -3, 4)), 0, 100); if (!pl.mk) { S.cash += S.pay / W0; if (top && !S.inj) S.topWk++; } recWeek(S, R, GL, o);
+  S.en = clamp(S.en + (S.inj ? 34 : 17) + o.rain * 3, 0, 100); if (chance(.3)) S.form += S.form > 0 ? -1 : S.form < 0 ? 1 : 0;
   // 승격 게이지
   if (S.inj); else if (!top) { const g = clamp((S.role === 'two' ? 15 : 10) + (ovr(S) - lvBase(S)) * 1.6 + (S.trust - 40) * .22 + (R ? R.sc || 0 : 0) * .7, 4, 34); S.gauge = Math.min(100, S.gauge + g); o.gauge = Math.round(g);
     if (S.gauge >= 100) { S.lv++; S.gauge = 0; S.trust = 45; o.up = LG(S).levels[S.lv]; S.fans += 150; S.gp += 30; news(S, `${S.name}, ${o.up} 승격!`, isTop(S) ? '드디어 꿈의 무대예요. 가족이 관중석 표를 끊었어요.' : '한 계단 더 올라갔어요.', true); } }
   else if (S.trust <= 4 && S.svc < 3 && !S.post) { S.lv--; S.gauge = 40; S.trust = 40; o.down = LG(S).levels[S.lv]; news(S, `${S.name}, ${o.down}로 이동`, '재정비하고 돌아오라는 감독의 뜻이에요.'); }
   S.wk++; S.phase = 'train'; miles(S, o); if (S.wk === tradeWk(S) && canTrade(S) && chance(.5)) o.trd = true; const mid = Math.floor(LG(S).weeks / 2) + 1;
   if (S.wk === mid) S.flags.star = top && !S.inj && (S.fans > 1500 || S.trust > 65) ? 1 : 0;
-  if (S.wk > LG(S).weeks) S.phase = 'end'; else if (S.wk === mid && S.flags.star) o.star = true; else if (!o.trd && chance(.34)) o.ev = rand(EVENTS.length) | 0;
+  if (isMk(S) && !mkWeek(S).length) { S.phase = 'end'; S.wk = W0 + 1; } else if (S.wk === W0 + 1) { o.mk = 1; news(S, '잔여 경기 일정 시작', `비로 밀린 ${rnMine(S).length}경기를 치르고 정규시즌을 마무리해요.`, true); } else if (S.wk === mid && S.flags.star) o.star = true; else if (!o.trd && chance(.34)) o.ev = rand(EVENTS.length) | 0;
   if (S.wk % 4 === 0) rivalNews(S); return o;
 }
 function miles(S, o) {
@@ -173,14 +174,14 @@ function batLine(p, g, y, base) { const r = seeded('l' + p.name + p.slot + y), n
 function pitLine(p, g, y, base) { const r = seeded('q' + p.name + p.slot + y), n = () => r() + r() - 1, q = (p.vel + p.ctl + p.brk) / 3 - base, e = clamp(3.95 - q * .1 + n() * .7, 1.3, 7), st = p.cl ? g * .42 : g / 5.2, outs = Math.round(st * (p.cl ? 3 : 17 + q * .15)); const w = Math.round(st * (p.cl ? .06 : clamp(.42 + q * .015 + n() * .1, .1, .8))); return { g: Math.round(st), outs, er: Math.round(outs * e / 27), k: Math.round(outs * clamp(.28 + q * .008, .15, .5)), w, l: Math.round(st * .3), sv: p.cl ? Math.round(st * .62) : 0, h: Math.round(outs * .32), bb: Math.round(outs * .1), hr: 0 }; }
 function rivalPlayer(S) { const o = clamp(S.rival.base + S.sn * 4.2, 50, 93), q = isBat(S) ? { con: o + 2, pow: o + 3, eye: o, spd: o - 4, fld: o } : { vel: o + 2, ctl: o + 1, brk: o + 2, cl: S.role === 'cl' }; return { ...q, name: S.rival.name, team: S.rival.team, slot: 'rv', rival: true }; }
 function leaders(S) {
-  const g = Math.max(1, (S.wk - 1) * 6), base = LG(S).base, lv = LG(S).levels.length - 1, B = [], P = [];
+  const g = Math.max(1, gDone(S)), base = LG(S).base, lv = LG(S).levels.length - 1, B = [], P = [];
   for (const t of TEAMS[S.lg]) { const r = roster(t.id, S.year, lv, S.lg); r.bats.forEach(p => B.push({ p, s: batLine(p, g, S.year, base) })); r.pits.forEach(p => P.push({ p, s: pitLine(p, g, S.year, base) })); }
   const rv = rivalPlayer(S); isBat(S) ? B.push({ p: rv, s: batLine(rv, g, S.year, base) }) : P.push({ p: rv, s: pitLine(rv, g, S.year, base) });
   const me = { me: true, name: S.name, team: S.team }; if (S.sb.pa) B.push({ p: me, s: S.sb }); if (S.sp.outs) P.push({ p: me, s: S.sp });
   const top = (a, f, asc, q = () => true) => a.filter(x => q(x.s)).map(x => ({ ...x, v: f(x.s) })).sort((a, b) => asc ? a.v - b.v : b.v - a.v);
   return { avg: top(B, avg, 0, s => s.pa >= g * 3.1), hr: top(B, s => s.hr), rbi: top(B, s => s.rbi), sb: top(B, s => s.sb), ops: top(B, ops, 0, s => s.pa >= g * 3.1), era: top(P, era, 1, s => s.outs >= g * (S.role === 'two' || S.role === 'sp' ? 2.2 : 2.6)), w: top(P, s => s.w), k: top(P, s => s.k), sv: top(P, s => s.sv) };
 }
-function rivalNews(S) { const g = (S.wk - 1) * 6, p = rivalPlayer(S), base = LG(S).base; if (g < 6) return; if (isBat(S)) { const s = batLine(p, g, S.year, base); news(S, `라이벌 ${p.name}, 시즌 ${s.hr}홈런`, `타율 ${f3(avg(s))}, OPS ${f3(ops(s))}. "다음 맞대결이 기다려진다"고 했어요.`); } else { const s = pitLine(p, g, S.year, base); news(S, `라이벌 ${p.name}, 평균자책점 ${era(s).toFixed(2)}`, `탈삼진 ${s.k}개. 마운드 위의 경쟁이 뜨거워요.`); } }
+function rivalNews(S) { const g = gDone(S), p = rivalPlayer(S), base = LG(S).base; if (g < 6) return; if (isBat(S)) { const s = batLine(p, g, S.year, base); news(S, `라이벌 ${p.name}, 시즌 ${s.hr}홈런`, `타율 ${f3(avg(s))}, OPS ${f3(ops(s))}. "다음 맞대결이 기다려진다"고 했어요.`); } else { const s = pitLine(p, g, S.year, base); news(S, `라이벌 ${p.name}, 평균자책점 ${era(s).toFixed(2)}`, `탈삼진 ${s.k}개. 마운드 위의 경쟁이 뜨거워요.`); } }
 /* ── 시즌 종료 ── */
 function seasonAwards(S) {
   const L = leaders(S), a = [], mine = k => L[k][0] && L[k][0].p.me; if (!isTop(S)) return a; const full = S.topWk > LG(S).weeks * .6;
