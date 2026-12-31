@@ -65,6 +65,7 @@ class Match {
     else if (!s.myBat && !s.pitching && s.inn >= 7 && !s.closer) s.swap(s.mySide, s.inn >= 9 ? 5 : 4);
     if (s.myBat && s.inn === 7) s.swap(1 - s.mySide, 4); if (s.myBat && s.inn >= 9) s.swap(1 - s.mySide, 5);
     while (s.st.outs < 3 && !s.quit && !s.walkoff()) {
+      if (await pinchCall(s)) { if (s.quit) return; continue; }
       const b = s.hitter; b.tired = 0;
       if (s.mineNow()) {
         if (!s.fresh) { s.dressField(); s.fresh = true; } else if (s.pChanged) { s.dressPitcher(); s.pChanged = false; } s.balls = s.strikes = 0; s.dressBatter(); s.runners(); HUD.bug(s); if (s.feed.length || !s.shown) { s.shown = 1; await HUD.recap(s); s.feed = []; if (s.auto) continue; if (s.skip1) { s.skip1 = false; s.auto1 = true; continue; } }
@@ -101,7 +102,7 @@ class Match {
     if (!s.quit && ['1B', 'BB', 'E'].includes(res.code) && !s.st.bases[0] && s.st.outs < 3 && s.canSteal !== false) { s.stealAfter = 1; } if (s.stealAfter) { s.stealAfter = 0; s.apply(res.code, res.deep, res.label, true, res.o); if (!(res.o && res.o.batOut)) await s.steal(); return 'auto'; } return res;
   }
   async onePitch(b, p) {
-    const s = this, pt = Stage.people.d0, bt = Stage.people.b, bv = Stage.ball.position; s.isBunt = 0; const hf = mindBat(s, p); let P = s.derby ? s.derbyPitch() : aiPitch({ ...p, ctl: p.ctl - (p.tired || 0) * 20, vel: Math.min(97, p.vel + D().cpu * .6), brk: Math.min(97, p.brk + D().cpu * .6) }, s.balls, s.strikes, D().slow * (1 - .12 * s.heat), s.heat, habType(p.ars, hf)); s.hbL = PITCH[P.type].g === 'f' ? 'f' : 's';
+    const s = this, pt = Stage.people.d0, bt = Stage.people.b, bv = Stage.ball.position; s.isBunt = 0; s.pt = -1; ckGo(s, 4 + (rand(6) | 0)); const hf = mindBat(s, p); let P = s.derby ? s.derbyPitch() : aiPitch({ ...p, ctl: p.ctl - (p.tired || 0) * 20, vel: Math.min(97, p.vel + D().cpu * .6), brk: Math.min(97, p.brk + D().cpu * .6) }, s.balls, s.strikes, D().slow * (1 - .12 * s.heat), s.heat, habType(p.ars, hf)); s.hbL = PITCH[P.type].g === 'f' ? 'f' : 's';
     bt.idle = bt.stn; bt.anim = null; bt.ld = 0; let mul = D().r * (1 + s.form * .03) * (1 - .22 * s.heat), tw = D().tw * (1 - .2 * s.heat), ev = -18 * s.heat; const T = s.tr, F = fxOf(T, s.onNow(), 1), F2 = fxOf(T, onPitch(P, b.bh), 2), eye = b.eye + F.eye + F2.eye; mul *= 1 + F.r / 100; tw *= 1 + F.tw / 100; HUD.fx(s);
     let r = pciR(b.con) * mul, hitG = 0; HUD.pci(true, s.pciP, r); HUD.zone(true); let jm = 0, t = -(Opt.fast ? 1.05 : 1.4) - rand(Opt.fast ? .3 : .5), sw = null, rel = false, done = false, ended = null, thrown = false; const goal = { x: P.x + gauss() * clamp(.135 - eye * .0008, .05, .1), y: P.y + gauss() * clamp(.135 - eye * .0008, .05, .1) }, see = clamp(.62 - eye * .0042, .18, .55); pt.idle = pt.stn;
     const showType = F.read || Opt.diff === 0;
@@ -124,7 +125,7 @@ class Match {
     s.res = res; HUD.guessLock(false); HUD.ring(null); if (res === 'auto' || s.quit) { HUD.pci(false); HUD.zone(false); Stage.setBall(null); return 'auto'; } Stage.trailOn = false; HUD.mark(P, res.res === 'take' ? (inZone(P.x, P.y) ? 's' : 'b') : 'h');
     HUD.pinfo(P, res.late !== undefined ? res.late / tw : null); p.np = (p.np || 0) + 1; if (res.res === 'take' || res.res === 'miss') { Snd.mitt(); Stage.setBall(null); }
     if (res.res === 'take' && !s.derby && hitBody(P, b.bh)) { HUD.pci(false); HUD.zone(false); Snd.hit(200, .12, .8, 'lowpass'); await HUD.call('몸에 맞는 공', '1루로 걸어 나가요', 'good', 1); await brawl(s, 1); return { code: 'HBP' }; }
-    if (res.res === 'take') { if (inZone(P.x, P.y)) { s.strikes++; if (s.strikes < 3) await HUD.call('스트라이크', '지켜본 공', 'bad', .55); } else { s.balls++; if (s.balls < 4) await HUD.call('볼', s.balls === 3 ? '좋은 눈이에요' : '', 'good', .5); } }
+    if (res.res === 'take') { if (await absCall(s, P, 1)) { s.strikes++; if (s.strikes < 3) await HUD.call('스트라이크', '지켜본 공', 'bad', .55); } else { s.balls++; if (s.balls < 4) await HUD.call('볼', s.balls === 3 ? '좋은 눈이에요' : '', 'good', .5); } }
     else if (res.res === 'miss') { s.strikes++; if (s.strikes < 3) await HUD.call('헛스윙', Math.abs(res.late) > tw * .6 ? (res.late < 0 ? '너무 빨랐어요' : '너무 늦었어요') : '공과 배트가 어긋났어요', 'bad', .6); }
     else if (res.res === 'foul') { Snd.foul(); if (s.strikes < 2 || s.isBunt) s.strikes++; await s.foulFly(P, res); await HUD.call('파울', '', '', .3); s.batCam(true); }
     else { HUD.pci(false); HUD.zone(false); return s.inPlay(res, P, true); } Stage.setBall(null); HUD.pci(false); return null;
@@ -169,7 +170,7 @@ class Match {
       HUD.endFlip(); Stage.setBall(null); dropBat(); if (rv === '2B') { s.fresh = false; if (mine) await s.cycle('2B'); return { code: '2B', real: '2B', deep: true, c, ball, label: '담장을 맞힌 2루타' }; }
       if (s.strikes < 2) s.strikes++; s.dressField(); s.dressBatter(); HUD.mode(mine ? 'bat' : 'pit', s); HUD.bug(s); if (mine) { Stage.people.d1.root.visible = Stage.people.ump.root.visible = false; s.batCam(true); } else { for (const i of [3, 5]) if (Stage.people['d' + i]) Stage.people['d' + i].root.visible = false; s.pitCam(true); } return null;
     }
-    HUD.endFlip(); if (hr && mine && !s.derby) reelHr(s, ball, P, names); if (hr && mine && !s.derby) await replay(s, ball, P, s.hitter.bh, c); Stage.setBall(null); Stage.batFly && (Stage.scene.remove(Stage.batFly.m), Stage.batFly = null); s.fresh = !!s.derby; if (!s.derby && mine === false) s.fresh = false; if (s.derby) { for (const i of [2, 3, 4, 5, 6, 7, 8]) { const p = Stage.people['d' + i]; if (p) { p.root.position.set(DEF[i][1], 0, DEF[i][2]); p.root.rotation.y = Math.atan2(-DEF[i][1], -DEF[i][2]); p.anim = null; p.idle = POSE.ready; p.done = 0; } } s.dressBatter(); }
+    HUD.endFlip(); if (hr && mine && !s.derby) reelHr(s, ball, P, names); if (mine && !s.derby && good && R.code !== 'E') docHit(s, ball, P, names, R.code); if (hr && mine && !s.derby) await replay(s, ball, P, s.hitter.bh, c); Stage.setBall(null); Stage.batFly && (Stage.scene.remove(Stage.batFly.m), Stage.batFly = null); s.fresh = !!s.derby; if (!s.derby && mine === false) s.fresh = false; if (s.derby) { for (const i of [2, 3, 4, 5, 6, 7, 8]) { const p = Stage.people['d' + i]; if (p) { p.root.position.set(DEF[i][1], 0, DEF[i][2]); p.root.rotation.y = Math.atan2(-DEF[i][1], -DEF[i][2]); p.anim = null; p.idle = POSE.ready; p.done = 0; } } s.dressBatter(); }
     if (mine && !s.derby && good) await s.cycle(R.code); return { code: R.code, real: R.real, deep: R.deep, c, ball, label: names, o: bunt && R.code === 'GO' && s.st.bases.some(Boolean) && s.st.outs < 2 ? { sac: true } : undefined };
   }
 
@@ -191,7 +192,7 @@ class Match {
     HUD.mode(null); return res;
   }
   async throwOne(b, me) {
-    const s = this, T = s.tr, bt = Stage.people.b, pt = Stage.people.d0, bv = Stage.ball.position; bt.idle = bt.stn; bt.anim = null; bt.ld = 0; pt.idle = pt.stn; pt.anim = null; HUD.zone(true); s.sel = Math.min(s.sel || 0, me.ars.length - 1); mindPit(s); rollLead(s); signNew(s, b, me); HUD.pitchBtns(s); Input.onSg = y => signAns(s, y); HUD.fx(s); HUD.tip(joyOn() ? '조이스틱으로 조준한 뒤 투구' : touch ? '구종을 고르고, 끌어서 조준한 뒤 투구' : '숫자키로 구종, 마우스로 조준, 클릭 또는 스페이스로 투구');
+    const s = this, T = s.tr, bt = Stage.people.b, pt = Stage.people.d0, bv = Stage.ball.position; bt.idle = bt.stn; bt.anim = null; bt.ld = 0; pt.idle = pt.stn; pt.anim = null; ckGo(s); s.mph = 0; HUD.zone(true); s.sel = Math.min(s.sel || 0, me.ars.length - 1); mindPit(s); rollLead(s); signNew(s, b, me); HUD.pitchBtns(s); Input.onSg = y => signAns(s, y); HUD.fx(s); HUD.tip(joyOn() ? '조이스틱으로 조준한 뒤 투구' : touch ? '구종을 고르고, 끌어서 조준한 뒤 투구' : '숫자키로 구종, 마우스로 조준, 클릭 또는 스페이스로 투구');
     const now = s.onNow(), FT = (type, P) => fxOf(T, { ...now, ff: PITCH[type].g === 'f', brk: PITCH[type].g !== 'f', ...(P && onPitch(P, b.bh)) }), F0 = fxOf(T, now, 1), ctlOf = () => Math.min(105, prOf(me, me.ars[s.sel]).c + FT(me.ars[s.sel]).ctl + s.form * 2), tired = Math.max(0, (35 - s.en) / 35), ner = s.risp ? Math.max(0, (60 - me.men) * .004) * (1 - F0.ner / 100) : 0, halfOf = () => (.05 + (ctlOf() - 50) * .0009) * (1 + FT(me.ars[s.sel]).half / 100) * (1 - tired * .3), P0 = { at: .2, half: halfOf() };
     const m = await new Promise(ok => { // 게이지: 0→1→0. 첫 탭 시작, 두번째 힘, 세번째 제구
       let ph = 0, v = 0, dir = 1, pw = .9, done = false; const sp = 1 / D().me * (1 + ner * 2 + tired * .1); const fin = x => { if (done) return; done = true; Loop.fns.delete(f); Input.on = null; Input.onNum = null; Input.onSg = null; HUD.meter(null); ok(x); }; s.abort = v => fin(v); s.pickGo = () => { if (!ph && !s.paused && canPick(s)) fin('pick'); };
@@ -207,7 +208,7 @@ class Match {
     await new Promise(ok => { const f = dt => { if (s.paused) return; t += dt; bt.ld = swung ? 0 : strideAt(t, P.T, bt.fb); const u = t / P.T; pitchPos(P, Math.min(1, u), bv); if (u > 1) bv.z = Math.min(.5, (u - 1) * 14); Stage.setBall(bv); if (dec && !swung && t > P.T - .15 + clamp(dec.dt, -.1, .1)) { swung = true; bt.play(swingClip(P.y + (c.res === 'miss' ? dec.dy : 0), 0, bt.fb), .55, { blend: .07, back: .3 }); bt.anim.t = .09; } if (t >= P.T + (c && c.res !== 'miss' ? 0 : .07)) { Loop.fns.delete(f); ok(); } }; Loop.fns.add(f); });
     Stage.trailOn = false; HUD.mark(P, !dec ? (inZone(P.x, P.y) ? 's' : 'b') : 'h'); HUD.pinfo(P, null, perf ? s.sgB ? '사인대로 완벽한 제구' : '완벽한 제구' : hot ? '힘이 너무 들어갔어요' : off > .12 ? '제구가 흔들렸어요' : ''); s.lastLook = !dec;
     if (!dec && !s.drill && hitBody(P, b.bh)) { HUD.zone(false); Snd.hit(200, .12, .8, 'lowpass'); Stage.setBall(null); await HUD.call('몸에 맞는 공', '몸쪽으로 너무 깊었어요', 'bad', 1); await brawl(s); return { code: 'HBP' }; }
-    if (!dec) { Snd.mitt(1); if (inZone(P.x, P.y)) { s.strikes++; Snd.cheer(.2); if (s.strikes < 3) await HUD.call('스트라이크', '', 'good', .45); } else { s.balls++; if (s.balls < 4) await HUD.call('볼', '', 'bad', .4); } }
+    if (!dec) { Snd.mitt(1); if (await absCall(s, P, 0)) { s.strikes++; Snd.cheer(.2); if (s.strikes < 3) await HUD.call('스트라이크', '', 'good', .45); } else { s.balls++; if (s.balls < 4) await HUD.call('볼', '', 'bad', .4); } }
     else if (c.res === 'miss') { Snd.whiff(); Snd.mitt(1); s.strikes++; Snd.cheer(.25); if (s.strikes < 3) await HUD.call('헛스윙!', '', 'good', .5); }
     else if (c.res === 'foul') { Snd.foul(); if (s.strikes < 2) s.strikes++; await s.foulFly(P, c); await HUD.call('파울', '', '', .25); }
     else { HUD.zone(false); return s.inPlay(c, P, false); } await wait(.12); Stage.setBall(null); return null;

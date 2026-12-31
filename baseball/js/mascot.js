@@ -88,7 +88,7 @@ const STAR = { // 아이돌이 아닌 실제 시구자: 배우, 운동선수, �
 for (const k in STAR) { const A = IDOL[k] || [], B = STAR[k], L = IDOL[k] = []; for (let i = 0; i < Math.max(A.length, B.length); i++) L.push(...[B[i], A[i]].filter(Boolean)); } // 번갈아 나온다
 const GUEST = [['동네 야구단 어린이', .72, '떨려서 잠도 못 잤대요'], ['30년 단골 할아버지', .98, '첫 우승 때도 이 자리에 있었대요'], ['불을 끄고 온 소방관', 1.04, '관중이 모두 일어나 박수를 보내요'], ['금메달리스트', 1.02, '던지는 자세부터 달라요']];
 function guestOf(S, T) { // 이번 시구 손님. 같은 팀에서는 차례대로 나온다
-  const L = IDOL[T.id], r = seeded('gst' + S.id + S.year + '.' + S.wk); if (!L) { const g = seedPick(r, GUEST); return { n: g[0], sz: g[1], d: g[2], lk: {} }; } const i = (S.year * 3 + (S.wk / 3 | 0)) % L.length, g = L[i]; return { n: `${g[1]} ${g[0]}`.replace(/^솔로 가수 /, '가수 '), sz: g[5] || (g[3] ? .96 : 1), sk: g[6], d: `실제 시구자: ${g[2]}`, lk: { hr: g[3] ? 'long' : 'std', hc: g[4], sl: 'none' }, idol: 1 };
+  const L = IDOL[T.id], r = seeded('gst' + S.id + S.year + '.' + S.wk); if (!L) { const g = seedPick(r, GUEST); return { n: g[0], sz: g[1], d: g[2], lk: {} }; } const i = (S.year * 3 + (S.wk / 3 | 0)) % L.length, g = L[i]; return { n: `${g[1]} ${g[0]}`.replace(/^솔로 가수 /, '가수 '), sz: g[5] || (g[3] ? .96 : 1), sk: g[6], d: `실제 시구자: ${g[2]}`, lk: { hr: g[3] ? 'long' : 'std', hc: g[4], sl: 'none' }, idol: 1, k: g[0] };
 }
 function mscJoin(T) { // 홈에서 이긴 날 내 옆에서 함께 기뻐한다
   const me = Stage.people.me; if (!me) return; const z = me.root.position.z, m = mascot('v0', T, 1.05, z - .35, -.35); m.idle = CHEERPOSE; for (const k of ['v0', 'v0b']) if (Stage.people[k]) Stage.people[k].root.position.y = me.root.position.y; me.root.position.x = -.3;
