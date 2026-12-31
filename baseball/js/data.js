@@ -64,7 +64,7 @@ const SCHOOLS = {
 };
 const HSCHED = { kbo: ['주말리그 1차전', '주말리그 2차전', '주말리그 3차전', '전국대회 8강', '전국대회 준결승', '전국대회 결승'], mlb: ['지역 리그 1차전', '지역 리그 2차전', '지역 리그 3차전', '주 대회 8강', '주 대회 준결승', '주 대회 결승'] };
 const DRAFT = { kbo: { rounds: 11, bonus: [35000, 20000, 12000, 9000, 7000, 5000, 4000, 3500, 3000] }, mlb: { rounds: 20, bonus: [450, 160, 80, 50, 35, 25, 18, 15, 12] } };
-const STAR_T = {}, teamById = id => NATION[id] || STAR_T[id] || SCHOOLS.kbo.find(t => t.id === id) || SCHOOLS.mlb.find(t => t.id === id) || TEAMS.kbo.find(t => t.id === id) || TEAMS.mlb.find(t => t.id === id);
+const STAR_T = {}, teamById = id => (Object.hasOwn(NATION, id) && NATION[id]) || (Object.hasOwn(STAR_T, id) && STAR_T[id]) || SCHOOLS.kbo.find(t => t.id === id) || SCHOOLS.mlb.find(t => t.id === id) || TEAMS.kbo.find(t => t.id === id) || TEAMS.mlb.find(t => t.id === id);
 
 const NAMES = {
   sur: '김이박최정강조윤장임한오서신권황안송류홍전고문손배백허남심노하곽성차주우구민진나엄채원천방공현'.split(''),
