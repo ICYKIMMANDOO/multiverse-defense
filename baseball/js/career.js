@@ -98,7 +98,7 @@ const startStand = S => { S.stand = {}; TEAMS[S.lg].forEach(t => S.stand[t.id] =
 const news = (S, t, b, big) => { S.news.unshift({ t, b, big, y: S.year, w: S.wk }); S.news.length = Math.min(S.news.length, 30); };
 /* ── 일정과 주간 시뮬 ── */
 function pairings(S, half) { const ids = TEAMS[S.lg].map(t => t.id), r = seeded(S.lg + S.year + S.wk + half); for (let i = ids.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; } const q = S.rw; if (!half && q && q.y === S.year && q.w.includes(S.wk)) { const i = ids.indexOf(q.a), j = ids.indexOf(q.b), k = i ^ 1; if (i >= 0 && j >= 0) [ids[j], ids[k]] = [ids[k], ids[j]]; } const o = []; for (let i = 0; i < ids.length; i += 2) o.push([ids[i], ids[i + 1]]); return o; }
-const nextOpp = S => { if (isMk(S)) { const e = mkWeek(S)[0]; if (e) return rnVs(S, e); } const p = pairings(S, 0).find(p => p.includes(S.team)); return { opp: p[0] === S.team ? p[1] : p[0], home: p[0] === S.team }; };
+const nextOpp = S => { if (isMk(S)) { const e = mkWeek(S)[mkPick(S)]; if (e) return rnVs(S, e); } const p = pairings(S, 0).find(p => p.includes(S.team)); return { opp: p[0] === S.team ? p[1] : p[0], home: p[0] === S.team }; };
 const strOf = (S, id) => roster(id, S.year, LG(S).levels.length - 1, S.lg).str + (id === S.team && isTop(S) ? (ovr(S) - lvBase(S)) * .16 : 0);
 const winP = (a, b) => 1 / (1 + Math.pow(10, (b - a) / 26));
 function game(S, a, b, res) { const A = S.stand[a], B = S.stand[b]; if (S.lg === 'kbo' && res === undefined && chance(.018)) { A[2]++; B[2]++; return; } const w = res === undefined ? chance(winP(strOf(S, a), strOf(S, b)) + .02) : res === 'W'; w ? (A[0]++, B[1]++) : (A[1]++, B[0]++); }
@@ -142,12 +142,12 @@ function applyGame(S, R, post) {
 }
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
 function finishWeek(S, R) {
-  const top = isTop(S), o = { events: [], played: !!R }, wr = [], T = S.stand[S.team], pl = weekPlan(S), CR = pl.mk ? [] : Array(6).fill(3), W0 = LG(S).weeks; let first = -1;
+  const top = isTop(S), o = { events: [], played: !!R }, wr = [], T = S.stand[S.team], pl = weekPlan(S), CR = pl.mk ? [] : Array(6).fill(3), W0 = LG(S).weeks; const pk = pl.mk ? mkPick(S) : 0; let first = -1, mi = 0;
   const vs = [raceSnap(S)]; for (const [i, G] of [...pl.days, ...rnFlush(S)].entries()) { let dr = 3; for (const [a, b] of G) {
     const mine = a === S.team || b === S.team, w0 = T[0], l0 = T[1];
-    const mr = mine && first < 0; if (mr) first = pl.mk ? CR.length : i; if (mr && top && R) { if (R.win === null) { S.stand[a][2]++; S.stand[b][2]++; } else game(S, a, b, (a === S.team) === R.win ? 'W' : 'L'); } else game(S, a, b); if (mine) { dr = T[0] > w0 ? 1 : T[1] > l0 ? 0 : 2; pl.mk ? CR.push(dr) : i < 6 && (CR[i] = dr); }
+    const no = mine ? mi++ - pk : -1, X = !R || no < 0 ? null : no === 0 ? R : no === 1 && R.dh && !R.dh.skip ? R.dh : null; if (no === 0) first = pl.mk ? CR.length : i; if (X && top) { if (X.win === null) { S.stand[a][2]++; S.stand[b][2]++; } else game(S, a, b, (a === S.team) === X.win ? 'W' : 'L'); } else game(S, a, b); if (mine) { dr = T[0] > w0 ? 1 : T[1] > l0 ? 0 : 2; pl.mk ? CR.push(dr) : i < 6 && (CR[i] = dr); }
   } wr.push(dr); vs.push(raceSnap(S)); }
-  const played = CR.filter(r => r !== 3).length, rest = Math.max(0, played - 1); o.rain = pl.off.length;
+  const played = CR.filter(r => r !== 3).length, rest = Math.max(0, played - 1 - (R && R.dh ? 1 : 0)); if (R && R.auto && byeOn(S) && top) { const n = nextPlay(S); if (!n.home && !S.bye.g.includes(n.opp) && chance(.5)) S.bye.g.push(n.opp); } o.rain = pl.off.length;
   if (top) o.mg = raceWeek(S, vs, wr);
   calRec(S, CR, R, first); const [bb, bp] = myBooks(S); let sc = 0;
   const GL = []; if (isBat(S) && !S.inj && rest) { o.b = simMyBat(S, rest, GL); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
