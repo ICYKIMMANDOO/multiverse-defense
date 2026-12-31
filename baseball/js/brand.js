@@ -92,6 +92,6 @@ const BRW = { bolt: '번개', band: '강철 띠', star: '별', tiger: '호피', 
 async function brandBook() {
   for (; ;) {
     const own = BRAND.map(() => 0); [...S.inv, ...Object.values(S.eq)].forEach(c => own[c.b]++); const r = await HUD.sheet(`<h2>브랜드 구경하기</h2><p>브랜드마다 무늬와 장비 모양이 달라요.</p><div class="brg">${BRAND.map((n, i) => `<button data-r="${i}">${spLogo(i)}<b>${n}</b><small>${BRW[BRC[i][2]]} 무늬${own[i] ? ` · ${own[i]}개 있음` : ''}</small></button>`).join('')}</div><div class="row"><button data-r="99" class="pri">닫기</button></div>`); if (!(r >= 0 && r < BRAND.length)) return;
-    const q = await HUD.sheet(`<div class="sph" style="${BC(r)}"><b>${BRAND[r]}</b><span>${SPL[r]}</span></div><div class="brl">${mySlots(S).map(s => `<div>${gearI({ s, b: r, r: 2 })}<b>${GEAR[s].n}</b></div>`).join('')}</div><p class="note">에픽 등급의 모습이에요. 등급이 오르면 무늬가 또렷해지고 레전드는 금장식이 붙어요.</p><div class="row"><button data-r="0">다른 브랜드</button><button data-r="1" class="pri">닫기</button></div>`); if (q !== 0) return;
+    const q = await HUD.sheet(`<div class="sph" style="${BC(r)}"><b>${BRAND[r]}</b><span>${SPL[r]}</span></div><div class="brl">${mySlots(S).map(s => `<div>${gearI({ s, b: r, r: 2 })}<b>${GEAR[s].n}</b></div>`).join('')}</div><p class="note">에픽 등급의 모습이에요. 등급이 오르면 무늬가 또렷해지고 레전드는 금장식이 붙어요.</p><p>세트 연출: <b>${SXD[r][0]}</b></p><div class="row"><button data-r="0">다른 브랜드</button><button data-r="2">연출 보기</button><button data-r="1" class="pri">닫기</button></div>`); if (q === 2) { await sxShow(r); hub(); continue; } if (q !== 0) return;
   }
 }

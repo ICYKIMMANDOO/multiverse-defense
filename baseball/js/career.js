@@ -136,7 +136,7 @@ function applyGame(S, R, post) {
   out.gp = Math.max(1, Math.round(clamp(9 + sc * 2.2, 5, 48) * (post ? 1.6 : 1) / 10)) * 10; out.coin = Math.round(R.auto ? 12 + clamp(sc, 0, 10) : clamp(26 + sc * 2.4, 20, 65) + (R.win ? 10 : 0) + (post ? 20 : 0)); const X = fxOf(trOf(S), {}, 1); out.gp += Math.floor(out.gp / 10 * X.tok / 100 + Math.random()) * 10; out.coin = Math.round(out.coin * (1 + X.coin / 100)); out.gp += goalPay(R) * 10; S.coin += out.coin; S.gp += out.gp; pgAdd(S, R.auto ? 12 : 55 + (R.goals || []).reduce((a, g, i) => a + (g.ok ? 15 + i * 10 : 0), 0));
   const star = 1 + X.fans / 100, lvl = isTop(S) ? 3 : 1;
   out.fans = Math.round(Math.max(1, (4 + sc * 2.4 + (R.bat.hr || 0) * 8 + (R.flip || 0) * 14 + (R.win ? 3 : 0)) * lvl * star * (1 + S.fans / 9000))); S.fans += out.fans;
-  out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); if (out.trust > 0) out.trust = Math.round(out.trust * (1 + X.tru / 100)); S.trust = clamp(S.trust + out.trust, 0, 100);
+  out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); if (out.trust > 0) out.trust = Math.round(out.trust * (1 + X.tru / 100)); out.trust = bsTr(S, out.trust); S.trust = clamp(S.trust + out.trust, 0, 100);
   S.form = clamp(S.form + (sc > 5 ? 1 : sc < 0 && !chance(X.slump / 100) ? -1 : 0), -3, 3); S.en = clamp(S.en - (isPit(S) && S.role !== 'cl' ? 15 : 9) * (1 - X.en / 100), 0, 100);
   dmAdd(S, R); if (!post) spGame(S, R); out.sc = sc; return out;
 }
@@ -152,16 +152,16 @@ function finishWeek(S, R) {
   calRec(S, CR, R, first); const [bb, bp] = myBooks(S); let sc = 0;
   const GL = []; if (isBat(S) && !S.inj && rest) { o.b = simMyBat(S, rest, GL); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
   if (S.role === 'cl' && !S.inj && rest) { o.p = simMyPit(S, Math.min(2, Math.ceil(rest / 2))); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
-  if (!S.inj) S.trust = clamp(S.trust + Math.round(clamp(sc * .5 - 1, -3, 4)), 0, 100); if (!pl.mk) { S.cash += S.pay / W0; if (top && !S.inj) S.topWk++; } recWeek(S, R, GL, o);
+  if (!S.inj) S.trust = clamp(S.trust + bsTr(S, Math.round(clamp(sc * .5 - 1, -3, 4))), 0, 100); adWeek(S, R); fcWeek(S, R); if (!pl.mk) { S.cash += S.pay / W0; if (top && !S.inj) S.topWk++; } recWeek(S, R, GL, o);
   S.en = clamp(S.en + (S.inj ? 34 : 17) + o.rain * 3, 0, 100); if (chance(.3)) S.form += S.form > 0 ? -1 : S.form < 0 ? 1 : 0;
   // 승격 게이지
   if (S.inj); else if (!top) { const g = clamp((S.role === 'two' ? 15 : 10) + (ovr(S) - lvBase(S)) * 1.6 + (S.trust - 40) * .22 + (R ? R.sc || 0 : 0) * .7, 4, 34); S.gauge = Math.min(100, S.gauge + g); o.gauge = Math.round(g);
     if (S.gauge >= 100) { S.lv++; S.gauge = 0; S.trust = 45; o.up = LG(S).levels[S.lv]; S.fans += 150; S.gp += 30; news(S, `${S.name}, ${o.up} 승격!`, isTop(S) ? '드디어 꿈의 무대예요. 가족이 관중석 표를 끊었어요.' : '한 계단 더 올라갔어요.', true); } }
-  else if (S.trust <= 4 && S.svc < 3 && !S.post) { S.lv--; S.gauge = 40; S.trust = 40; o.down = LG(S).levels[S.lv]; news(S, `${S.name}, ${o.down}로 이동`, '재정비하고 돌아오라는 감독의 뜻이에요.'); }
+  else if (S.trust <= 4 && S.svc < 3 && !S.post && !adSafe(S)) { S.lv--; S.gauge = 40; S.trust = 40; o.down = LG(S).levels[S.lv]; news(S, `${S.name}, ${o.down}로 이동`, '재정비하고 돌아오라는 감독의 뜻이에요.'); }
   S.wk++; S.phase = 'train'; miles(S, o); if (S.wk === tradeWk(S) && canTrade(S) && chance(.5)) o.trd = true; const mid = Math.floor(LG(S).weeks / 2) + 1;
   if (S.wk === mid) S.flags.star = top && !S.inj && (S.fans > 1500 || S.trust > 65) ? 1 : 0;
   if (isMk(S) && !mkWeek(S).length) { S.phase = 'end'; S.wk = W0 + 1; } else if (S.wk === W0 + 1) { o.mk = 1; news(S, '잔여 경기 일정 시작', `비로 밀린 ${rnMine(S).length}경기를 치르고 정규시즌을 마무리해요.`, true); } else if (S.wk === mid && S.flags.star) o.star = true; else if (!o.trd && chance(.34)) o.ev = rand(EVENTS.length) | 0;
-  if (S.wk % 4 === 0) rivalNews(S); return o;
+  if (S.wk % 4 === 0) rivalNews(S); bsWeek(S, o); return o;
 }
 function miles(S, o) {
   const b = addTo({ ...S.cb }, S.sb), p = addTo({ ...S.cp }, S.sp), m = S.flags.m = S.flags.m || {};
@@ -206,7 +206,6 @@ function offers(S) { // 다음 시즌 계약 제안
   const o = [], top = isTop(S), fa = top && S.svc >= (S.lg === 'kbo' ? 5 : 4) && S.yrs <= 1, pay = !top ? LG(S).minPay[S.lv] : Math.round(marketPay(S) * (fa ? 1.5 : S.svc < 3 ? .6 : .85));
   if (S.yrs > 1) o.push({ team: S.team, lg: S.lg, yrs: S.yrs - 1, pay: S.pay, t: '기존 계약 유지', keep: 1 }); else o.push({ team: S.team, lg: S.lg, yrs: fa ? 3 : 1, pay: Math.round(pay * (fa ? 1.02 : 1)), t: fa ? '원소속팀 재계약' : '연봉 계약' });
   if (fa) o.push(...faOffers(S));
-  if (S.lg === 'kbo' && top && S.svc >= 3 && S.mil && ovr(S) >= 73) { const t = pick(TEAMS.mlb); o.push({ team: t.id, lg: 'mlb', yrs: 3, pay: Math.round(marketPay(S, 'mlb') * 1.1), t: '메이저리그 포스팅', hot: 1 }); const t2 = pick(TEAMS.mlb.filter(x => x !== t)); o.push({ team: t2.id, lg: 'mlb', yrs: 2, pay: Math.round(marketPay(S, 'mlb') * 1.25), t: '메이저리그 단기 계약', hot: 1 }); }
   if (S.lg === 'mlb' && (fa || S.age > 33)) { const t = pick(TEAMS.kbo); o.push({ team: t.id, lg: 'kbo', yrs: 2, pay: Math.round(marketPay(S, 'kbo') * 1.6), t: 'KBO 리그 도전' }); }
   return o;
 }
