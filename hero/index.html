@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>두 번째 이름</title>
-<meta name="claude:search" content="평범한 고등학생이 능력을 뽑아 밤마다 히어로가 되는 3D 오픈월드 액션 게임. 줄을 타고 도시를 날고, 강도와 빌런을 물리치고, 만화책 칸으로 된 이야기에서 선택을 한다. 능력 11가지를 무료 뽑기로 모으고 둘을 섞어 필살기를 만들며 슈트를 꾸민다. 슈퍼히어로 RPG, 히어로 커리어, 거미줄 이동 방식의 게임.">
+<meta name="claude:search" content="평범한 고등학생이 능력을 뽑아 밤마다 히어로가 되는 3D 오픈월드 액션 게임. 줄을 타고 도시를 날고, 강도와 빌런을 물리치고, 애니메이션 컷신으로 이어지는 이야기에서 선택을 한다. 능력 11가지를 무료 뽑기로 모으고 둘을 섞어 필살기를 만들며 슈트를 꾸민다. 슈퍼히어로 RPG, 히어로 커리어, 거미줄 이동 방식의 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="능력을 뽑고, 슈트를 입고, 도시를 나는 3D 히어로 커리어 게임">
-<meta name="theme-color" content="#071f30">
+<meta name="theme-color" content="#081330">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d8322f'/%3E%3Cpath d='M18 3L7 18h7l-3 11 14-17h-8z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,9 +25,9 @@
   <div id="stick"><i></i></div>
   <div id="btns"><button id="ba" class="big">공격</button><button id="bj">점프<small>길게: 줄</small></button><button id="bd">회피</button><button id="b0"></button><button id="b1"></button><button id="bu">필살</button></div>
 </div>
-<div id="splash" hidden></div>
+<div id="splash" hidden></div><div id="call" hidden></div>
 <main id="ui" hidden></main>
-<div id="comic" hidden><div id="page"></div><button id="skip">건너뛰기</button></div>
+<div id="scene" hidden><div id="slines"></div><div id="fade"></div><div class="bar1"></div><div class="bar2"></div><div id="card" hidden></div><p id="sub" aria-live="polite" hidden><b id="who"></b><span id="line"></span></p><div id="sbtn"><button id="auto">자동 재생 켜짐</button><button id="skip">건너뛰기</button></div></div>
 <div id="modal" hidden></div>
 <div id="boot"><h1>두 번째 이름</h1><p id="bt">도시에 불을 켜고 있어요</p><div><i id="bb"></i></div></div>
 <script>addEventListener('error',e=>{const b=document.getElementById('bt');if(b)b.textContent='불러오지 못했어요. 새로고침해 주세요. '+(e.message||'')})</script>
@@ -35,11 +35,12 @@
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/world.js"></script>
+<script src="js/post.js"></script>
 <script src="js/body.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/play.js"></script>
 <script src="js/mission.js"></script>
-<script src="js/comic.js"></script>
+<script src="js/scene.js"></script>
 <script src="js/story.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>

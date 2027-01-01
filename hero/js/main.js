@@ -16,14 +16,17 @@
   const btn = (q, f, g) => { const b = $(q); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); if (g) for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, g); };
   btn('#ba', () => Play.attack()); btn('#bj', () => { In.jump = true; Play.jump(); }, () => In.jump = false); btn('#bd', () => Play.dodge()); btn('#b0', () => Play.skill(0)); btn('#b1', () => Play.skill(1)); btn('#bu', () => Play.ult()); $('#bp').onclick = () => Ui.pause();
   addEventListener('resize', () => W.size());
-  let last = 0, slow = 0; function loop(t) {
-    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; const dt = Math.min(.04, Math.max(.001, raw)); if (Play.on) { W.cam.clearViewOffset && W.cam.view && W.cam.view.enabled && (W.cam.clearViewOffset(), W.cam.aspect = innerWidth / innerHeight, W.cam.updateProjectionMatrix()); if (!Play.pause) W.tick(dt); Play.update(dt); W.r.render(W.s, W.cam);
-      slow += raw > .03 ? 1 : -1; slow = Math.max(-60, slow); if (slow > 90 && W.dpr > .8) { W.dpr = Math.max(.75, W.dpr * .82); W.size(); slow = 0; } }
-    else if (Ui.view === 'hub' || Ui.view === 'suit') { W.tick(dt); Ui.scene(dt); W.r.render(W.s, W.cam); } else { Ui.scene(dt); if (W.cam.view && W.cam.view.enabled) W.cam.clearViewOffset(); }
+  let last = 0, slow = 0;
+  // 느린 기기: 해상도를 낮추고, 그래도 느리면 그림자를 꺼요.
+  function pace(raw) { slow = Math.max(-60, slow + (raw > .03 ? 1 : -1)); if (slow <= 90) return; slow = 0; if (W.dpr > .8) W.dpr = Math.max(.75, W.dpr * .82); else if (!W.lo) { W.lo = 1; W.sun.castShadow = false; Post.low(); } else return; W.size(); }
+  function loop(t) {
+    requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; const dt = Math.min(.04, Math.max(.001, raw)); if (Play.on) { W.cam.clearViewOffset && W.cam.view && W.cam.view.enabled && (W.cam.clearViewOffset(), W.cam.aspect = innerWidth / innerHeight, W.cam.updateProjectionMatrix()); if (!Play.pause) W.tick(dt); Play.update(dt); W.render(); pace(raw); }
+    else if (Scene.on) { Ui.scene(dt); Scene.frame(dt); W.render(); pace(raw); }
+    else if (Ui.view === 'hub' || Ui.view === 'suit') { W.tick(dt); Ui.scene(dt); W.render(); } else { Ui.scene(dt); if (W.cam.view && W.cam.view.enabled) W.cam.clearViewOffset(); }
   }
   const tick = () => new Promise(r => setTimeout(r, 30)), bar = n => $('#bb').style.width = n + '%';
   (async () => {
-    bar(30); try { await Promise.race([Promise.all(['"Black Han Sans"', '700 16px "Gothic A1"'].map(f => document.fonts.load(f.includes('px') ? f : '60px ' + f, '두번째이름콰앙하나분식노래연습장새벽약국시국밥별빛서점'))), new Promise(r => setTimeout(r, 3000))]); } catch (e) {}
+    bar(30); try { await Promise.race([Promise.all(['"Black Han Sans"', '800 40px "Nanum Myeongjo"', '600 16px "IBM Plex Sans KR"'].map(f => document.fonts.load(f.includes('px') ? f : '60px ' + f, '두번째이름콰앙하나분식노래연습장새벽약국시국밥별빛서점'))), new Promise(r => setTimeout(r, 3000))]); } catch (e) {}
     bar(55); await tick(); try { W.init(cv); } catch (e) { $('#bt').textContent = '이 기기에서는 3D 화면을 열 수 없어요. 다른 브라우저로 열어 주세요.'; throw e; } bar(85); await tick(); Fx.init(); bar(100); Ui.hub(); requestAnimationFrame(loop); setTimeout(() => $('#boot').remove(), 250);
   })();
 }

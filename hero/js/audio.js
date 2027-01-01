@@ -34,6 +34,8 @@ const Snd = (() => {
     hum() { tone(70, 240, 0.9, 0.5, 'sawtooth'); },
     get() { tone(880, 880, 0.08, 0.2, 'triangle'); tone(1320, 1320, 0.18, 0.2, 'triangle', ac ? ac.currentTime + 0.07 : 0); },
     page() { noise(1800, 700, 0.13, 0.3, 0.8); },
+    voice(k) { tone([190, 260, 340][(k || 0) + 1] * (1 + Math.random() * .12), 200, .045, .035, 'triangle'); },
+    title() { const a = ac ? ac.currentTime : 0; [0, 7, 12, 16, 19].forEach((n, i) => tone(196 * 2 ** (n / 12), 196 * 2 ** (n / 12), 2.4, .14, 'triangle', a + i * .09)); noise(300, 5000, .9, .2, .6); },
     click() { tone(520, 700, 0.06, 0.16, 'triangle'); },
     crack() { noise(2500, 120, 0.35, 0.9, 0.7); tone(90, 40, 0.4, 0.7); },
     fan(r) { const a = ac ? ac.currentTime : 0; [0, 4, 7, 12, 16, 19].slice(0, 3 + r * 1.5 | 0).forEach((n, i) => tone(330 * 2 ** (n / 12), 330 * 2 ** (n / 12), 0.6, 0.22, 'sawtooth', a + i * 0.08)); },
@@ -42,7 +44,7 @@ const Snd = (() => {
   const BASS = [0, 0, 3, 3, -4, -4, -2, -2], MEL = [[0, 7, 12], [3, 7, 15], [-4, 8, 12], [-2, 5, 10]];
   function tick() {
     if (!ac || !mode || ac.state !== 'running') return; if (next < ac.currentTime) next = ac.currentTime + 0.05;
-    const sp = mode === 'fight' ? 0.115 : mode === 'boss' ? 0.1 : 0.19;
+    const sp = mode === 'op' ? .106 : mode === 'fight' ? 0.115 : mode === 'boss' ? 0.1 : 0.19;
     while (next < ac.currentTime + 0.25) {
       const b = beat % 16, bar = (beat / 16 | 0) % 4, root = 55 * 2 ** (BASS[bar * 2] / 12), hot = mode !== 'calm';
       if (b % (hot ? 2 : 8) === 0) tone(root * (b % 4 === 2 ? 2 : 1), root, sp * 1.8, hot ? 0.5 : 0.35, hot ? 'sawtooth' : 'triangle', next, mus);
