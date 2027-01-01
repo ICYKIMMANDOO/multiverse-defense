@@ -11,7 +11,7 @@ const Cast = (() => {
     my: { n: '???', top: '#101c22', pants: '#101c22', boot: '#3ad6b0', glove: '#3ad6b0', belt: '#3ad6b0', mask: 2, m1: '#101c22', m3: '#3ad6b0', cape: 1, capeC: '#14484a', emb: 2, ec: '#3ad6b0', size: 1.06 } };
   const boss = () => { const a = S.f.vil === 'mj'; return { top: a ? '#24443c' : '#3a2a45', side: '#14181d', pants: '#14181d', boot: '#ff5470', belt: '#ff5470', mask: 2, m1: a ? '#1b332d' : '#2b1f35', m3: '#ff5470', cape: 1, capeC: a ? '#1b332d' : '#2b1f35', gaunt: '#55636b', gc: '#ff5470', bulk: 1.18, emb: 2, ec: '#ff5470', skin: a ? '#d79c74' : '#e0a985' }; };
   function get(k) { const L = k === 'hero' ? { n: S.suit.name, ...Body.suit() } : k === 'vil' ? { n: '공명', ...boss() } : D[k], key = k + JSON.stringify(L) + (B[k] && B[k].use ? '' : ''); if (!B[k] || B[k].key !== key) { const b = Body.make(L); b.key = key; B[k] = b; } return B[k]; }
-  return { get, D, boss, name: k => k === 'hero' ? S.suit.name : k === 'vil' ? '공명' : D[k] ? D[k].n : k };
+  return { get, D, boss, name: k => k === 'hero' ? S.suit.name : k === 'vil' ? '공명' : k === 'me' ? full() : D[k] ? D[k].n : k };
 })();
 const SETS = { cls: [2000, 0, -.6, 'day'], work: [2100, 0, -1.4, 'day'], roof: [-140, 16.1, 54], street: [-70, .18, 26.2], arena: [4, 34.1, -66], lab: [140, .05, -103], site: [-70, .05, -101], plaza: [-6, .18, 24], sky: [3, 120.1, 8.6] };
 // 한 칸 찍기

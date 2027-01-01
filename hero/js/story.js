@@ -5,8 +5,9 @@ const vil = () => Cast.D[S.f.vil] ? S.f.vil : 'ta';
 const ROAD = { home: [-105, .1, 20] };
 const STORY = [
   { ch: 0, t: '균열이 열린 밤', run: async () => {
+    await Ui.askName();
     await say([
-      p('roof', 'far', 'me:n:idle', { m: 'dusk', c: '새벽시. 야자를 빼먹기 딱 좋은 저녁.' }), p('roof', 'two', 'do:smile:point me:n:hips', { m: 'dusk', s: ['do', '하람아, 저거 봐. 하늘에 금 간 거 같지 않아?'] }), p('roof', 'cu:1', 'do me:n', { m: 'dusk', s: ['me', '안경을 닦아. 그리고 내려가자, 걸리겠다.'] }), '/',
+      p('roof', 'far', 'me:n:idle', { m: 'dusk', c: '새벽시. 야자를 빼먹기 딱 좋은 저녁.' }), p('roof', 'two', 'do:smile:point me:n:hips', { m: 'dusk', s: ['do', `${call()}, 저거 봐. 하늘에 금 간 거 같지 않아?`] }), p('roof', 'cu:1', 'do me:n', { m: 'dusk', s: ['me', '안경을 닦아. 그리고 내려가자, 걸리겠다.'] }), '/',
       p('roof', 'back', 'me:shock:hurt', { w: '쩌저적!', fx: 'speed' }), p('roof', 'cu', 'me:shock', { s: ['me', '진짜로… 금이 갔어?'], fx: 'speed' }), p('roof', 'high', 'do:shock:hurt me:shock:reach', { s: ['me', '도윤아, 엎드려!', 'loud'] }), '/',
       p('roof', 'low', 'me:shock:sky', { fx: 'red', c: '빛 조각 하나가 내 가슴을 뚫고 지나갔다. 아프지는 않았다.', w: '번쩍!' })]);
     Comic.end(); await Ui.firstDraw();
@@ -22,17 +23,17 @@ const STORY = [
     stat('rep', 8); S.shard += 20; S.part += 2; Comic.end(); await Ui.reward('제1장 완료', 20, 2);
   } },
   { ch: 1, t: '낮의 얼굴', run: async () => {
-    const c = await say([p('cls', 'wide', 'ta:n:point me:sad:sad', { m: 'day', s: ['ta', '이하람. 공명 현상이 뭔지 설명해 볼까?'], yaw: [.1, -.4] }), p('cls', 'cu:1', 'ta me:sad', { s: ['me', '어… 같이 떨리는 거요?'] }), p('cls', 'two', 'ta:smile:hips me:n', { s: ['ta', '맞아. 아주 작은 힘도 박자만 맞으면 다리를 무너뜨리지. 기억해 둬.'] }), '/',
+    const c = await say([p('cls', 'wide', 'ta:n:point me:sad:sad', { m: 'day', s: ['ta', `${full()}. 공명 현상이 뭔지 설명해 볼까?`], yaw: [.1, -.4] }), p('cls', 'cu:1', 'ta me:sad', { s: ['me', '어… 같이 떨리는 거요?'] }), p('cls', 'two', 'ta:smile:hips me:n', { s: ['ta', '맞아. 아주 작은 힘도 박자만 맞으면 다리를 무너뜨리지. 기억해 둬.'] }), '/',
       p('cls', 'two', 'ji:smile:point me:shock:idle', { s: ['ji', `학교 신문 1면은 정해졌어. 「새벽시의 가면, ${S.suit.name}${last(S.suit.name) ? '은' : '는'} 누구인가」`] }), p('cls', 'cu:0', 'ji:n me', { s: ['ji', '너 어젯밤에 어디 있었어? 목에 긁힌 자국 있다.'] }), p('cls', 'two', 'mj:smile:fist me:n', { s: ['mj', '야, 오늘 저녁에 우리 형 공사장 앞에서 떡볶이 먹을 사람?'] })],
       { q: '지안이가 대답을 기다려요', o: [['“고양이한테 긁혔어.”', '정체를 숨겨요. 지안이는 조금 서운해해요'], ['“네 기사, 내가 도와줄까?”', '가까워지지만 의심도 커져요'], ['민재에게 말을 돌린다', '친구들과 떡볶이를 먹으러 가요']] });
     if (c === 0) { stat('sus', -5); stat('bond', -4); } if (c === 1) { stat('sus', 12); stat('bond', 8); } if (c === 2) { stat('bond', 10); stat('sus', 4); S.f.tteok = 1; }
-    await say([c === 2 ? p('site', 'two', 'wk:smile:hips mj:smile:hips', { m: 'dusk', s: ['wk', '네가 하람이구나. 우리 민재 잘 부탁한다.'] }) : p('cls', 'two', 'ji:' + (c ? 'smile' : 'sad') + ':think me:n', { s: ['ji', c ? '진짜? 그럼 밤에 찍은 사진부터 정리해 줘.' : '고양이가 꽤 크네. 알았어.'] }), p('street', 'low:0', 'hero:n:guard', { c: '해가 지면 출근이다.', w: '애애앵!' })]); Comic.end();
+    await say([c === 2 ? p('site', 'two', 'wk:smile:hips mj:smile:hips', { m: 'dusk', s: ['wk', `네가 ${soft()}구나. 우리 민재 잘 부탁한다.`] }) : p('cls', 'two', 'ji:' + (c ? 'smile' : 'sad') + ':think me:n', { s: ['ji', c ? '진짜? 그럼 밤에 찍은 사진부터 정리해 줘.' : '고양이가 꽤 크네. 알았어.'] }), p('street', 'low:0', 'hero:n:guard', { c: '해가 지면 출근이다.', w: '애애앵!' })]); Comic.end();
   } },
   { ch: 1, t: '은행 앞의 밤', end: 1, mission: () => ({ from: [-105, .1, 20], yaw: Math.PI / 2, title: '은행 앞의 밤', retry: [0, [-60, .1, 35], [20, .1, 35]], steps: [{ k: 'go', text: '경보가 울리는 은행으로 가세요', at: [-35, 0, 35], r: 14 }, { k: 'fight', text: '강도단을 제압하세요', at: [-35, 0, 35], waves: [['thug', 'thug', 'thug'], ['thug', 'thug', 'heavy']], tip: 'guard' }, { k: 'fight', text: '도망친 일당을 잡으세요', at: [35, 0, 35], waves: [['thug', 'heavy', 'thug', 'thug']] }] }), reward: [14, 3, () => stat('rep', 8)] },
   { ch: 2, t: '시험 날', run: async () => {
     const c = await say([p('cls', 'wide', 'ta:n:hips me:n', { m: 'day', c: '중간고사 첫날, 물리 시험.', s: ['ta', '시험 시작. 휴대폰은 끄고.'] }), p('cls', 'cu:0', 'me:shock', { c: '도윤이의 문자. 「시청 앞에 이상한 인형이 나타났어. 사람들 못 나오고 있어!」' }), p('cls', 'low:0', 'me:sad:think', { s: ['me', '하필 지금….', 'think'] })],
       { q: '어떻게 할까요?', o: [['시험을 본다', '경찰을 믿어 봐요. 성적이 올라가고 부품 상품을 받아요'], ['창문으로 나간다', '대낮에 싸워요. 시민들이 기억할 거예요']] });
-    S.f.exam = c; if (c === 0) { stat('grade', 22); stat('rep', -10); S.part += 3; await say([p('cls', 'cu:0', 'me:sad', { c: '97점. 그런데 뉴스 속 부상자 수에서 눈을 뗄 수 없었다.' })]); } else { stat('grade', -20); stat('sus', 10); await say([p('cls', 'two', 'ta:shock:point me:n:jump', { s: ['ta', '이하람! 거기 3층이야!', 'loud'], fx: 'speed' })]); } Comic.end();
+    S.f.exam = c; if (c === 0) { stat('grade', 22); stat('rep', -10); S.part += 3; await say([p('cls', 'cu:0', 'me:sad', { c: '97점. 그런데 뉴스 속 부상자 수에서 눈을 뗄 수 없었다.' })]); } else { stat('grade', -20); stat('sus', 10); await say([p('cls', 'two', 'ta:shock:point me:n:jump', { s: ['ta', `${full()}! 거기 3층이야!`, 'loud'], fx: 'speed' })]); } Comic.end();
   } },
   { ch: 2, t: '대낮의 영웅', skip: () => S.f.exam === 0, mission: () => ({ mode: 'day', from: [-105, .1, 40], yaw: 1.57, title: '대낮의 영웅', retry: [0, [20, .1, 35]], steps: [{ k: 'go', text: '하늘탑 광장으로 가세요', at: [35, 0, 35], r: 14 }, { k: 'fight', text: '소음 인형을 부수세요', at: [35, 0, 35], waves: [['doll', 'doll'], ['doll', 'thug', 'thug', 'doll']], tip: 'doll' }] }), reward: [10, 1, () => stat('rep', 14)] },
   { ch: 2, t: '둘 중 하나', run: async () => {
@@ -51,7 +52,7 @@ const STORY = [
   } },
   { ch: 3, t: '도난 드론', mission: () => ({ from: [-35, .1, 90], yaw: Math.PI, title: '도난 드론', retry: [0, 0, [90, .1, -35]], steps: [{ k: 'chase', text: '드론에 다가가 공격하세요', time: 110, n: 4, path: [[-35, 20, 35], [-35, 24, -35], [35, 28, -35], [105, 24, -35], [105, 20, 35], [35, 26, 35]], tip: 'chase' }, { k: 'go', text: '드론이 향하던 곳으로 가세요', at: [105, 0, -35], r: 15 }, { k: 'fight', text: '소음 인형 부대를 막으세요', at: [105, 0, -35], waves: [['doll', 'doll', 'thug'], ['heavy', 'doll', 'doll', 'thug'], ['heavy', 'heavy', 'doll']] }] }), reward: [20, 4, () => stat('rep', 8)] },
   { ch: 3, t: '가면 아래', end: 1, run: async () => {
-    const v = vil(); await say([p('street', 'two', 'vil:n:cast hero:n:guard', { s: ['vil', '드디어 만나네. 아니, 늦었네.'] }), p('street', 'low:0', 'vil:n:sky', { fx: 'red', w: '두우웅!' }), p('street', 'two', 'hero:n:hurt vil:n:hips', { s: ['hero', '그 목소리, 설마…?'] }), '/', p('street', 'cu:0', v + ':angry:idle', { s: [v, v === 'mj' ? '형이 널 불렀어. 온 동네가 다 들었어. 너만 못 들었지.' : '하람아, 공명이 뭐라고 했지? 이제 이 도시가 답을 들을 차례야.'] }), p('street', 'wide', v + ':angry:hips hero:n:sad', { c: '공명은 방송국 안테나로 도시 전체를 떨게 하려 한다. 내일 밤이다.' })]); Comic.end();
+    const v = vil(); await say([p('street', 'two', 'vil:n:cast hero:n:guard', { s: ['vil', '드디어 만나네. 아니, 늦었네.'] }), p('street', 'low:0', 'vil:n:sky', { fx: 'red', w: '두우웅!' }), p('street', 'two', 'hero:n:hurt vil:n:hips', { s: ['hero', '그 목소리, 설마…?'] }), '/', p('street', 'cu:0', v + ':angry:idle', { s: [v, v === 'mj' ? '형이 널 불렀어. 온 동네가 다 들었어. 너만 못 들었지.' : `${call()}, 공명이 뭐라고 했지? 이제 이 도시가 답을 들을 차례야.`] }), p('street', 'wide', v + ':angry:hips hero:n:sad', { c: '공명은 방송국 안테나로 도시 전체를 떨게 하려 한다. 내일 밤이다.' })]); Comic.end();
   } },
   { ch: 4, t: '지안이의 질문', run: async () => {
     const k = S.st.sus >= 35; const c = await say([p('roof', 'two', 'ji:n:hips me:n', { m: 'dusk', s: ['ji', k ? '사진 300장을 봤어. 가면이 나타날 때마다 네가 없더라.' : '이상한 거 하나만 물을게. 너 밤마다 어디 가?'] }), p('roof', 'cu:0', 'ji:sad me', { s: ['ji', '기사로 쓰려는 거 아니야. 그냥, 무섭지 않은지 궁금해서.'] })],
@@ -61,7 +62,7 @@ const STORY = [
   { ch: 4, t: '공명', mission: () => ({ from: [35, .1, 60], yaw: Math.PI, title: '공명', retry: [0, [0, 35, -52]], noShard: true, ult: 40, steps: [{ k: 'go', text: '방송국 옥상으로 올라가세요', at: [0, 34, -60], r: 14, tip: 'wall' }, { k: 'boss', text: '공명을 막으세요', at: [0, 34, -70], tip: 'boss', lines: vil() === 'mj' ? [['공명', '형은 아직 병원에 있어. 넌 어디 있었어!'], ['공명', '왜… 왜 네가 그런 눈을 하는데.']] : [['공명', '작은 힘도 박자가 맞으면 무너진다고 했지!'], ['공명', '머릿속 소리가 안 멈춰. 안 멈춘다고!']] }] }), reward: [30, 5, () => stat('rep', 15)] },
   { ch: 4, t: '마지막 선택', run: async () => {
     const v = vil(), c = await say([p('arena', 'two', v + ':sad:kneel hero:n:idle', { s: [v, v === 'mj' ? '끝내. 어차피 늦었잖아.' : '조용하군. 이제야 조용해.'] }), p('arena', 'cu:1', v + ':sad hero:n', { c: '아래에서는 경찰이 올라오고 있다.' })], { q: '어떻게 할까요?', o: [['가면을 벗고 손을 내민다', '내가 누군지 보여주고 사과해요'], ['경찰에 넘긴다', '잘못은 잘못이에요']] });
-    S.f.mercy = c === 0; await say(c === 0 ? [p('arena', 'two', v + ':shock:kneel me:sad:reach', { s: ['me', '늦어서 미안해. 이제 같이 내려가자.'] }), p('arena', 'cu:0', v + ':sad', { s: [v, v === 'mj' ? '…하람이, 너였어?' : '…시험지를 두고 간 이유가 그거였구나.'] })] : [p('arena', 'wide', v + ':sad:sad hero:n:idle', { s: ['hero', '병원에는 내가 매일 갈게. 약속해.'] }), p('arena', 'cu:0', v + ':angry', { s: [v, '그 약속, 기억하지.'] })]); Comic.end(); await Ui.paper();
+    S.f.mercy = c === 0; await say(c === 0 ? [p('arena', 'two', v + ':shock:kneel me:sad:reach', { s: ['me', '늦어서 미안해. 이제 같이 내려가자.'] }), p('arena', 'cu:0', v + ':sad', { s: [v, v === 'mj' ? `…${soft()}, 너였어?` : '…시험지를 두고 간 이유가 그거였구나.'] })] : [p('arena', 'wide', v + ':sad:sad hero:n:idle', { s: ['hero', '병원에는 내가 매일 갈게. 약속해.'] }), p('arena', 'cu:0', v + ':angry', { s: [v, '그 약속, 기억하지.'] })]); Comic.end(); await Ui.paper();
   } },
   { ch: 4, t: '쿠키 영상', end: 1, run: async () => {
     await say([p('work', 'two', 'do:smile:fist me:smile', { s: ['do', '와, 우리 진짜 해냈어! 근데 이 신호는 뭐지?'] }), p('work', 'cu:0', 'do:shock me', { s: ['do', '균열이 닫힌 게 아니야. 누가 반대편에서 열고 있어.'] }), '/', p('sky', 'back', 'my:n:hips', { c: '그 시각, 하늘탑 꼭대기.' }), p('sky', 'low:0', 'my:n:idle', { s: ['my', '이 세계의 나는 아직 어리네.'] }), p('sky', 'cu:0', 'my:n', { s: ['my', `서두르자, ${S.suit.name}. 이번에는 늦으면 안 돼.`], c: '제2호 「두 번째 나」에서 계속' })]); S.done = true; Comic.end();

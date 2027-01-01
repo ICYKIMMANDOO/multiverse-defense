@@ -26,10 +26,11 @@ const KEY = 'second-name-v1';
 const fresh = () => ({
   step: 0, shard: 0, part: 0, own: {}, main: null, sub: null, pity: 0, pity2: 0, pulls: 0,
   st: { grade: 50, bond: 50, rep: 40, sus: 10 }, f: {}, up: { hp: 0, atk: 0, line: 0 }, patrol: 0, done: false,
+  me: { f: '이', g: '하람' },
   suit: { name: '제로', main: '#1597a5', sub: '#16202b', acc: '#f07a2e', mask: 2, cape: 2, emb: 4 }, mute: false
 });
 let S = fresh();
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') { const d = fresh(); S = { ...d, ...o, st: { ...d.st, ...o.st }, up: { ...d.up, ...o.up }, suit: { ...d.suit, ...o.suit } }; } } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') { const d = fresh(); S = { ...d, ...o, st: { ...d.st, ...o.st }, up: { ...d.up, ...o.up }, suit: { ...d.suit, ...o.suit }, me: { ...d.me, ...o.me } }; } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const stat = (k, v) => { S.st[k] = Math.max(0, Math.min(100, S.st[k] + v)); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,4 +56,5 @@ function draw(n) {
   save(); return o;
 }
 const last = w => { const c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 > 0; }; // 받침이 있는지
+const full = () => S.me.f + S.me.g, call = () => S.me.g + (last(S.me.g) ? '아' : '야'), soft = () => S.me.g + (last(S.me.g) ? '이' : ''); // 이름, 부를 때, 이어 말할 때
 const ultName = () => S.main ? POW[S.main].a + ' ' + POW[S.sub || S.main].b : '';
