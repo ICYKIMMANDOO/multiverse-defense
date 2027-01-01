@@ -138,7 +138,7 @@ function applyGame(S, R, post) {
   out.fans = Math.round(Math.max(1, (4 + sc * 2.4 + (R.bat.hr || 0) * 8 + (R.flip || 0) * 14 + (R.win ? 3 : 0)) * lvl * star * (1 + S.fans / 9000))); S.fans += out.fans;
   out.trust = Math.round(clamp(sc * 1.1 - 1.2 + (R.win ? 1.5 : 0), -6, 10)); if (out.trust > 0) out.trust = Math.round(out.trust * (1 + X.tru / 100)); out.trust = bsTr(S, out.trust); S.trust = clamp(S.trust + out.trust, 0, 100);
   S.form = clamp(S.form + (sc > 5 ? 1 : sc < 0 && !chance(X.slump / 100) ? -1 : 0), -3, 3); S.en = clamp(S.en - (isPit(S) && S.role !== 'cl' ? 15 : 9) * (1 - X.en / 100), 0, 100);
-  dmAdd(S, R); if (!post) spGame(S, R); out.sc = sc; return out;
+  dmAdd(S, R); jxGame(S, R); if (!post) spGame(S, R); out.sc = sc; return out;
 }
 // 나머지 주간 일정을 돌리고 요약을 돌려준다
 function finishWeek(S, R) {
@@ -152,7 +152,7 @@ function finishWeek(S, R) {
   calRec(S, CR, R, first); const [bb, bp] = myBooks(S); let sc = 0;
   const GL = []; if (isBat(S) && !S.inj && rest) { o.b = simMyBat(S, rest, GL); addTo(bb, o.b); sc += scoreBat(o.b) * .28; }
   if (S.role === 'cl' && !S.inj && rest) { o.p = simMyPit(S, Math.min(2, Math.ceil(rest / 2))); addTo(bp, o.p); sc += scorePit(o.p) * .8; }
-  if (!S.inj) S.trust = clamp(S.trust + bsTr(S, Math.round(clamp(sc * .5 - 1, -3, 4))), 0, 100); adWeek(S, R); fcWeek(S, R); if (!pl.mk) { S.cash += S.pay / W0; if (top && !S.inj) S.topWk++; } recWeek(S, R, GL, o);
+  if (!S.inj) S.trust = clamp(S.trust + bsTr(S, Math.round(clamp(sc * .5 - 1, -3, 4))), 0, 100); adWeek(S, R); fcWeek(S, R); if (!pl.mk) { S.cash += S.pay / W0 * (1 - agFee(S)); agWeek(S); if (top && !S.inj) S.topWk++; } recWeek(S, R, GL, o);
   S.en = clamp(S.en + (S.inj ? 34 : 17) + o.rain * 3, 0, 100); if (chance(.3)) S.form += S.form > 0 ? -1 : S.form < 0 ? 1 : 0;
   // 승격 게이지
   if (S.inj); else if (!top) { const g = clamp((S.role === 'two' ? 15 : 10) + (ovr(S) - lvBase(S)) * 1.6 + (S.trust - 40) * .22 + (R ? R.sc || 0 : 0) * .7, 4, 34); S.gauge = Math.min(100, S.gauge + g); o.gauge = Math.round(g);
