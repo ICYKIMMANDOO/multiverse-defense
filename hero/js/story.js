@@ -12,7 +12,7 @@ const STORY = [
     Scene.end(); await Ui.firstDraw();
   } },
   { ch: 0, t: '이름 짓기', run: async () => {
-    await say([p('work', 'two', 'do:smile:hips me:shock:think', { s: ['do', '그러니까 네 몸에서 그게 나왔다고? 미쳤다.'] }), p('work', 'cu:0', 'do:smile:point me', { s: ['do', `${POW[S.main].n}${last(POW[S.main].n) ? '이' : ''}잖아! 이건 숨겨야 돼. 아니다, 써야 돼!`] }), p('work', 'two', 'do:smile:fist me:n:idle', { s: ['do', '내가 만든 와이어 슈터랑 쫄쫄이도 있어. 색은 네가 골라.'], s2: ['me', '쫄쫄이를 왜 갖고 있는데?'] })]);
+    await say([p('work', 'two', 'do:smile:hips me:shock:think', { s: ['do', '그러니까 네 몸에서 그게 나왔다고? 미쳤다.'] }), p('work', 'cu:0', 'do:smile:point me', { s: ['do', `${POW[S.main].n}${last(POW[S.main].n) ? '이' : ''}잖아! 이건 숨겨야 돼. 아니다, 써야 돼!`] }), p('work', 'two', 'do:smile:fist me:n:idle', { s: ['do', '내가 만든 충격 흡수 신발이랑 쫄쫄이도 있어. 색은 네가 골라.'], s2: ['me', '쫄쫄이를 왜 갖고 있는데?'] })]);
     Scene.end(); await Ui.suit(true);
   } },
   { ch: 0, t: '첫 비행', op: 1, mission: () => ({ from: [-105, .1, 90], yaw: Math.PI, noShard: true, title: '첫 비행', retry: [], steps: [
@@ -79,7 +79,7 @@ function patrol() {
   if (kind === 2) { const lab = (n / 9 | 0) % 2 === 0, B = STORY.find(q => q.t === '구조'), k0 = S.f.fork; S.f.fork = lab ? 'lab' : 'site'; const d = B.mission(); S.f.fork = k0; t = '한밤의 구조'; st = d.steps.map(q => ({ ...q, time: 120 })); f = d.from; y = d.yaw; }
   if (kind === 3) { t = '거대 경비 로봇'; st = [go, fight('폭주한 로봇을 멈추세요', n < 9 ? [['bot', 'doll']] : [['bot', 'fly', 'fly'], ['bot', 'nin']])]; }
   if (kind === 4) { t = '균열 고리 경주'; const ps = [], P = [[b[0], b[1]], [b[0], a[1]], [a[0], a[1]]]; for (let i = 0; i < 2; i++) { const [p, q] = [P[i], P[i + 1]], L = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.max(1, Math.round(L / 46)); for (let j = 1; j <= m; j++) if (L > 5) ps.push([p[0] + (q[0] - p[0]) * j / m, 9 + (ps.length % 3) * 4, p[1] + (q[1] - p[1]) * j / m]); } st = [{ k: 'ring', text: '고리를 차례로 통과하세요', at: ps, time: 35 + ps.length * 11, tip: 'jump' }]; y = Math.atan2(ps[0][0] - f[0], ps[0][2] - f[2]); }
-  if (kind === 5) { const v = (n / 9 | 0) % BOSS.length, bn = BOSS[v].n, h = bn === '용광로' || bn === '백야' || bn === '검은 제로' ? '를' : '을'; t = v ? `새로운 적, ${bn}` : '돌아온 공명'; st = [{ k: 'boss', v, text: `${v ? bn + h : '돌아온 공명을'} 막으세요`, at: [0, 34, -70], sc: .75 + Math.min(n, 30) * .04, tip: 'boss' }]; f = [0, 35, -52]; }
+  if (kind === 5) { const v = (n / 9 | 0) % BOSS.length, bn = BOSS[v].n, h = last(bn) ? '을' : '를'; t = v ? `새로운 적, ${bn}` : '돌아온 공명'; st = [{ k: 'boss', v, text: `${v ? bn + h : '돌아온 공명을'} 막으세요`, at: [0, 34, -70], sc: .75 + Math.min(n, 30) * .04, tip: 'boss' }]; f = [0, 35, -52]; }
   if (kind === 6) { t = '도시 곳곳의 폭탄'; const ps = [[a[0], 0, a[1]], [a[0], 0, b[1]], [b[0], 0, a[1]]].filter((p, i, A) => A.findIndex(q => q[0] === p[0] && q[2] === p[2]) === i); st = [{ k: 'bomb', text: '폭탄 옆에 서서 해체하세요', at: ps, time: 60 + ps.length * 30, foes: M, tip: 'bomb' }]; }
   if (kind === 7) { t = '마지막까지 버티기'; st = [go, { k: 'hold', text: '시간이 다 될 때까지 지키세요', at: [a[0], 0, a[1]], time: 40 + Math.min(30, n), mix: M, tip: 'hold' }]; }
   if (kind === 8) { t = '현상수배'; st = [go, fight('우두머리를 잡으세요', [[M[0] + '*', 'thug', 'thug'], n > 12 ? [M[1] + '*', M[2] + '*'] : [M[1] + '*', 'doll']])]; }

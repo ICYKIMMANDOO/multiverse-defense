@@ -27,7 +27,7 @@ h1,h2,h3{font-family:var(--d);font-weight:800;line-height:1.2;margin:0}b{font-we
 #b0,#b1{color:var(--k,#fff)!important;border-color:var(--k,#fff)!important}#btns .cd{position:absolute;inset:0;background:#081330c8;transform-origin:50% 100%}#btns u{position:absolute;left:0;right:0;text-align:center;bottom:5px;text-decoration:none;font:600 11px/1 "IBM Plex Sans KR";color:#fff}
 #ba{right:26px;bottom:26px}#hud #ba{width:88px;height:88px;background:#ff6f61a8!important;font-size:20px}#bj{right:128px;bottom:20px}#bd{right:120px;bottom:96px}#b0{right:58px;bottom:128px}#b1{right:134px;bottom:170px}#bu{right:28px;bottom:204px}#bu.on{background:var(--cy)!important;color:var(--ink);box-shadow:0 0 26px var(--cy);animation:bp .6s infinite alternate}#bu.on u{color:var(--ink)}@keyframes bp{to{transform:scale(1.08)}}
 #stick{position:absolute;left:26px;bottom:26px;width:128px;height:128px;border-radius:50%;border:1.5px solid #ffffff80;background:#08133044}#stick i{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:#ffffffd0}
-body:not(.touch) :is(#stick,#ba,#bj,#bd){display:none}body:not(.touch) #b0{right:154px;bottom:22px}body:not(.touch) #b1{right:84px;bottom:22px}body:not(.touch) #bu{right:14px;bottom:22px}body:not(.touch) #btns svg{margin-top:8px;width:25px}
+body:not(.touch) :is(#stick,#ba,#bj,#bd,#bm){display:none}body:not(.touch) #b0{right:154px;bottom:22px}body:not(.touch) #b1{right:84px;bottom:22px}body:not(.touch) #bu{right:14px;bottom:22px}body:not(.touch) #btns svg{margin-top:8px;width:25px}
 body.touch #tip{bottom:auto;top:118px;font-size:15px}body.touch #radio{bottom:auto;top:104px}
 /* 필살기와 기술 이름 */
 #splash{position:fixed;inset:0;pointer-events:none;overflow:hidden}#splash div{position:absolute;inset:-40%;background:repeating-conic-gradient(from 3deg,var(--c) 0 .5deg,transparent .9deg 4.4deg,#fff 4.4deg 4.55deg,transparent 4.9deg 7.9deg);-webkit-mask:radial-gradient(circle,transparent 24%,#000 46%);mask:radial-gradient(circle,transparent 24%,#000 46%);opacity:.75;animation:sl .2s steps(3) infinite,sf 1.2s both}@keyframes sf{90%{opacity:.75}to{opacity:0}}
@@ -75,3 +75,6 @@ body.touch #tip{bottom:auto;top:118px;font-size:15px}body.touch #radio{bottom:au
 .bag{background:linear-gradient(160deg,#173a7c,#081330 55%)}
 .team .re{grid-template-columns:30px 1fr}.team .re small{grid-column:2}
 @media(max-width:560px){.al{grid-template-columns:1fr 1fr}}
+#bm{right:204px;bottom:176px;color:var(--k,#fff)!important;border-color:var(--k,#fff)!important}#hud #bm svg{width:24px;height:24px}
+#mv{position:absolute;left:22px;top:98px;font-size:13px;opacity:.85}#mv span{display:block;line-height:1.5}
+body.touch #tip{top:150px}@media(min-width:600px){body.touch #tip{top:96px;left:165px;right:280px;width:auto;max-width:none;transform:none}}
