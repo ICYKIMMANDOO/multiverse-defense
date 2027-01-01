@@ -9,7 +9,7 @@ const poFee = t => t <= 2500 ? t * .2 : t <= 5000 ? 500 + (t - 2500) * .175 : 93
 function poClubs(S, fit) { // 관심을 보이는 다섯 구단
   const base = marketPay(S, 'mlb'), C = TEAMS.mlb.map(t => ({ team: t.id, lg: 'mlb', ...clubInfo(S, t.id, 'mlb', S.year + 1) })), out = [], take = c => { if (!c) return; C.splice(C.indexOf(c), 1); out.push(c); };
   take(C.slice().sort((a, b) => b.win - a.win)[rand(3) | 0]); take(C.slice().sort((a, b) => b.play - a.play)[rand(4) | 0]); for (let i = 0; i < 3; i++) take(pick(C)); const P = Object.keys(POP).sort(() => Math.random() - .5);
-  out.forEach((c, i) => { c.i = clamp(Math.round(34 + c.play * .22 + fit + rand(-9, 12) + Math.min(10, S.fans / 3000)), 15, 92); c.pay = Math.round(base * rand(.92, 1.12) * (i === 3 ? 1.14 : 1)); c.yrs = 2 + (rand(3) | 0) + (c.i > 65 ? 1 : 0); c.k = P[i]; c.po = 1; c.hot = 1; c.on = 1; c.t = '메이저리그 포스팅'; }); return out;
+  out.forEach((c, i) => { c.i = clamp(Math.round(34 + c.play * .22 + fit + rand(-9, 12) + Math.min(10, S.fans / 3000) + (agIs(S, 'nt') ? 8 * agM(S) : 0)), 15, 92); c.pay = Math.round(base * rand(.92, 1.12) * (i === 3 ? 1.14 : 1)); c.yrs = 2 + (rand(3) | 0) + (c.i > 65 ? 1 : 0); c.k = P[i]; c.po = 1; c.hot = 1; c.on = 1; c.t = '메이저리그 포스팅'; }); return out;
 }
 const poTag = (L, c) => { const on = L.filter(x => x.on), m = f => on.slice().sort((a, b) => f(b) - f(a))[0]; return c === m(x => x.pay) ? '가장 큰 금액' : c === m(x => x.win) ? '가장 강한 팀' : c === m(x => x.play) ? '출전 기회가 가장 많은 팀' : '꾸준히 지켜본 팀'; };
 async function poGo() { // 맺은 계약을 돌려준다. 남기로 하면 null

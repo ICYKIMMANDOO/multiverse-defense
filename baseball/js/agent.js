@@ -1,0 +1,22 @@
+// 매직넘버 — 에이전트: 성격이 다른 다섯 사람 중 한 명과 함께한다
+const AGS = { // 이름, 수수료(%), 한 줄, 좋은 점 둘, 인사말
+  ng: ['협상의 달인', 5, '연봉 협상에서 물러서지 않아요', ['구단이 받아들이는 연봉이 더 높아요', '구단의 진짜 한도를 거의 정확히 알려 줘요'], '숫자는 저에게 맡기고 야구만 하세요.'],
+  cm: ['광고의 귀재', 5, '가는 곳마다 광고를 따와요', ['스폰서 계약금이 늘고 목표가 쉬워져요', '팬이 더 빨리 늘어요'], '당신의 얼굴을 온 도시에 걸어 드릴게요.'],
+  nt: ['발 넓은 사람', 4, '모든 구단에 아는 사람이 있어요', ['FA 때 제안하는 구단이 한 곳 더 있어요', '해외 구단의 관심이 더 커요'], '전화 한 통이면 됩니다. 어디든요.'],
+  sv: ['꼼꼼한 살림꾼', 2, '몸 관리와 일정을 챙겨 줘요', ['수수료가 가장 적어요', '매주 체력이 조금 더 회복돼요'], '비타민은 드셨어요? 일정표도 보내 드렸어요.'],
+  fr: ['든든한 친구', 3, '힘든 날 가장 먼저 전화해요', ['슬럼프가 짧아져요', '감독의 신뢰가 더 잘 올라요'], '야구가 안 되는 날에도 제가 있을게요.'],
+}, AGK = Object.keys(AGS);
+const agOn = S => S && !S.hs && !S.guest && !S.retired, agOf = S => agOn(S) && S.ag && S.ag.k ? S.ag : null, agIs = (S, k) => { const a = agOf(S); return !!a && a.k === k; }, agYr = S => S.ag ? Math.max(0, S.year - S.ag.y) : 0, agLv = S => { const y = agYr(S); return y > 5 ? 2 : y > 2 ? 1 : 0; }, AGR = ['새 인연', '믿는 사이', '평생의 동반자'], agM = S => [1, 1.3, 1.6][agLv(S)];
+const agName = (S, k) => pname(seeded('ag' + S.id + k), S.lg), agFee = S => agOf(S) ? AGS[S.ag.k][1] / 100 : 0, agCan = S => agOn(S) && (!S.ag || S.ag.c !== S.year), agDot = S => agOn(S) && !agOf(S);
+const agFx = S => { const a = agOf(S), m = a ? agM(S) : 0; return !a ? [] : a.k === 'cm' ? [{ id: 'ag', n: '에이전트', w: null, e: { fans: 10 * m } }] : a.k === 'fr' ? [{ id: 'ag', n: '에이전트', w: null, e: { slump: 30 * m, tru: 10 * m } }] : []; };
+function agWeek(S) { if (agIs(S, 'sv')) S.en = clamp(S.en + Math.round(3 * agM(S)), 0, 100); }
+const agCap = S => agIs(S, 'ng') ? .06 * agM(S) : 0; // 협상: 구단이 받아들이는 한도를 올린다
+function agMemo(S, cap, wy) { const a = agOf(S); if (!a) return ''; const e = a.k === 'ng' ? .01 : .06, r = (seeded('mm' + S.id + S.year + Math.round(cap * 1e4))() - .5) * 2, q = Math.max(0, Math.round((cap - 1 + r * e) * 100)); return `<p class="agm"><b>${esc(agName(S, a.k))}</b>${a.k === 'ng' ? `"${q}% 인상까지는 받을 거예요. 기간은 ${wy}년을 원하더군요."` : `"제 느낌으로는 ${Math.max(0, q - 4)}%에서 ${q + 4}% 사이일 것 같아요."`}</p>`; }
+const agSpo = (S, o) => { if (!agIs(S, 'cm')) return o; const m = agM(S); o.c = Math.round(o.c * (1 + .3 * m)); o.v = o.k === 'era' ? Math.round(o.v * (1 + .07 * m) * 100) / 100 : Math.max(1, Math.round(o.v * (1 - .08 * m))); return o; };
+const agCard = (S, k) => `<b>${esc(agName(S, k))}<small>${AGS[k][0]} · 연봉의 ${AGS[k][1]}%</small></b><span>${AGS[k][3].join('. ')}.</span>`;
+async function agSheet() {
+  const a = agOf(S); if (a) { const A = AGS[a.k], l = agLv(S), y = agYr(S), fee = S.pay * agFee(S), r = await HUD.sheet(`<p class="when">내 에이전트 · ${AGR[l]}</p><h2>${esc(agName(S, a.k))} <small class="bsk">${A[0]}</small></h2><p>"${A[4]}"</p><ul class="tut">${A[3].map(t => `<li>${t}.</li>`).join('')}<li>수수료는 연봉의 ${A[1]}%, 올해 ${money(Math.max(fee, S.lg === 'mlb' ? .1 : 1), S.lg)} 정도예요.</li><li>${l > 1 ? `${y}년을 함께했어요. 효과가 가장 커요.` : `함께한 지 ${y}년. ${l ? 6 : 3}년이 되면 효과가 더 커져요.`}</li></ul><div class="row"><button data-r="0" class="pri">닫기</button>${agCan(S) ? '<button data-r="1">다른 사람 찾기</button>' : ''}</div>${agCan(S) ? '' : '<p class="note">에이전트는 한 해에 한 번만 바꿀 수 있어요.</p>'}`); if (r !== 1) return; }
+  const L = AGK.filter(k => !a || k !== a.k), r = await HUD.sheet(`<p class="when">에이전트 사무소</p><h2>누구와 함께할까요?</h2><p>오래 함께할수록 효과가 커져요.${a ? ' 지금 바꾸면 쌓은 시간은 처음부터예요.' : ''}</p><div class="col mts">${L.map((k, i) => `<button data-r="${i}">${agCard(S, k)}</button>`).join('')}</div><div class="row"><button data-r="9">나중에</button></div>`), k = L[r]; if (!k) return; S.ag = { k, y: S.year, c: S.year }; news(S, `${S.name}, 새 에이전트와 계약`, `${agName(S, k)}. ${AGS[k][2]}.`); save(); await agMeet(k);
+}
+async function agMeet(k) { const T = team(), nm = agName(S, k); let end = null; Snd.fanfare(); if (!Opt.fast) { busy = true; ui().innerHTML = ''; ui().className = ''; end = duoStage(T, { bd: '에이전트 계약', b: suitK({ skin: S.lg === 'mlb' ? .3 : .12 }, { ng: '#1f2a44', cm: '#8a2f5b', nt: '#2f5d50', sv: '#54606b', fr: '#8a5a2b' }[k], '#1b1e24'), tick: (t, a, p) => { if (t > .7 && a.idle === POSE.stand) { a.idle = shakeP(1); p.idle = shakeP(-1); } } }); const e = fxLayer('cer awx', `<div><small>${AGS[k][0]}</small><b>${esc(nm)}</b><span>"${AGS[k][4]}"</span></div>`); await fxNap(e, 3.4); fxOut(e); end(); busy = false; } showcase(S, T, todOf(), S.name); }
+function cleanAgent(S) { const a = S.ag, n = v => Number.isFinite(v) ? clamp(Math.floor(v), 0, 9999) : 0; S.ag = a && typeof a === 'object' && typeof a.k === 'string' && AGK.includes(a.k) ? { k: a.k, y: n(a.y), c: n(a.c) } : null; }
