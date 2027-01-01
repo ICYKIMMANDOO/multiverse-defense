@@ -70,15 +70,18 @@ const STORY = [
 const CHAP = ['균열이 열린 밤', '낮의 얼굴', '둘 중 하나', '빈자리', '공명'];
 // 밤 순찰: 할수록 어려워지는 짧은 임무
 function patrol() {
-  const n = S.patrol, sc = 1 + Math.min(n, 30) * .07, C = [[35, 35], [-35, -35], [105, -35], [-105, 35], [35, 105], [-35, -105], [105, 105], [-105, -35], [-35, 105]], a = C[n * 4 % 9], b = C[(n * 4 + 3) % 9], kind = n % 6;
-  const M = [['thug', 'doll', 'thug', 'heavy', 'thug', 'doll'], ['thug', 'fly', 'doll', 'fly', 'heavy', 'thug'], ['nin', 'thug', 'nin', 'fly', 'heavy', 'nin']][n < 2 ? 0 : (n / 2 | 0) % 3], w = k => { const o = []; for (let i = 0; i < Math.min(6, 2 + k + (n / 3 | 0)); i++) o.push(M[(i + n) % 6]); return o; };
+  const n = S.patrol, sc = 1 + Math.min(n, 30) * .07, C = [[35, 35], [-35, -35], [105, -35], [-105, 35], [35, 105], [-35, -105], [105, 105], [-105, -35], [-35, 105]], a = C[n * 4 % 9], b = C[(n * 4 + 3) % 9], kind = [0, 1, 2, 3, 4, 5, 6, 7, 8][n % 9];
+  const M = [['thug', 'doll', 'thug', 'heavy', 'thug', 'doll'], ['thug', 'fly', 'doll', 'fly', 'heavy', 'thug'], ['nin', 'thug', 'gun', 'fly', 'heavy', 'bom'], ['wiz', 'thug', 'med', 'nin', 'spl', 'gun']][n < 2 ? 0 : (n / 2 | 0) % 4], w = k => { const o = []; for (let i = 0; i < Math.min(6, 2 + k + (n / 3 | 0)); i++) o.push(M[(i + n) % 6]); return o; };
   const go = { k: 'go', text: '사건 현장으로 가세요', at: [a[0], 0, a[1]], r: 14 }, fight = (text, waves) => ({ k: 'fight', text, at: [a[0], 0, a[1]], waves });
   let f = [b[0], .1, b[1]], st, t = '무리 소탕', y;
   if (kind === 0) st = [go, fight('무리를 제압하세요', [w(0), w(1)])];
   if (kind === 1) { t = '도난 드론'; st = [{ k: 'chase', text: '드론에 다가가 공격하세요', time: 100, n: 3 + Math.min(3, n / 4 | 0), path: [[a[0], 22, a[1]], [a[0], 26, b[1]], [b[0], 22, b[1]], [b[0], 28, a[1]]], tip: 'chase' }]; }
-  if (kind === 2) { const lab = (n / 6 | 0) % 2 === 0, B = STORY.find(q => q.t === '구조'), k0 = S.f.fork; S.f.fork = lab ? 'lab' : 'site'; const d = B.mission(); S.f.fork = k0; t = '한밤의 구조'; st = d.steps.map(q => ({ ...q, time: 120 })); f = d.from; y = d.yaw; }
+  if (kind === 2) { const lab = (n / 9 | 0) % 2 === 0, B = STORY.find(q => q.t === '구조'), k0 = S.f.fork; S.f.fork = lab ? 'lab' : 'site'; const d = B.mission(); S.f.fork = k0; t = '한밤의 구조'; st = d.steps.map(q => ({ ...q, time: 120 })); f = d.from; y = d.yaw; }
   if (kind === 3) { t = '거대 경비 로봇'; st = [go, fight('폭주한 로봇을 멈추세요', n < 9 ? [['bot', 'doll']] : [['bot', 'fly', 'fly'], ['bot', 'nin']])]; }
   if (kind === 4) { t = '균열 고리 경주'; const ps = [], P = [[b[0], b[1]], [b[0], a[1]], [a[0], a[1]]]; for (let i = 0; i < 2; i++) { const [p, q] = [P[i], P[i + 1]], L = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.max(1, Math.round(L / 46)); for (let j = 1; j <= m; j++) if (L > 5) ps.push([p[0] + (q[0] - p[0]) * j / m, 9 + (ps.length % 3) * 4, p[1] + (q[1] - p[1]) * j / m]); } st = [{ k: 'ring', text: '고리를 차례로 통과하세요', at: ps, time: 35 + ps.length * 11, tip: 'jump' }]; y = Math.atan2(ps[0][0] - f[0], ps[0][2] - f[2]); }
-  if (kind === 5) { t = '돌아온 공명'; st = [{ k: 'boss', text: '돌아온 공명을 막으세요', at: [0, 34, -70], sc: .75 + Math.min(n, 30) * .04, tip: 'boss' }]; f = [0, 35, -52]; }
+  if (kind === 5) { const v = (n / 9 | 0) % BOSS.length, bn = BOSS[v].n, h = bn === '용광로' || bn === '백야' || bn === '검은 제로' ? '를' : '을'; t = v ? `새로운 적, ${bn}` : '돌아온 공명'; st = [{ k: 'boss', v, text: `${v ? bn + h : '돌아온 공명을'} 막으세요`, at: [0, 34, -70], sc: .75 + Math.min(n, 30) * .04, tip: 'boss' }]; f = [0, 35, -52]; }
+  if (kind === 6) { t = '도시 곳곳의 폭탄'; const ps = [[a[0], 0, a[1]], [a[0], 0, b[1]], [b[0], 0, a[1]]].filter((p, i, A) => A.findIndex(q => q[0] === p[0] && q[2] === p[2]) === i); st = [{ k: 'bomb', text: '폭탄 옆에 서서 해체하세요', at: ps, time: 60 + ps.length * 30, foes: M, tip: 'bomb' }]; }
+  if (kind === 7) { t = '마지막까지 버티기'; st = [go, { k: 'hold', text: '시간이 다 될 때까지 지키세요', at: [a[0], 0, a[1]], time: 40 + Math.min(30, n), mix: M, tip: 'hold' }]; }
+  if (kind === 8) { t = '현상수배'; st = [go, fight('우두머리를 잡으세요', [[M[0] + '*', 'thug', 'thug'], n > 12 ? [M[1] + '*', M[2] + '*'] : [M[1] + '*', 'doll']])]; }
   return { title: `밤 순찰 ${n + 1}: ${t}`, from: f, yaw: y ?? Math.atan2(a[0] - f[0], a[1] - f[2]), sc, steps: st };
 }

@@ -49,7 +49,7 @@ const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k
 const KEY = 'second-name-v1';
 const fresh = () => ({
   step: 0, shard: 0, part: 0, own: {}, main: null, sub: null, pity: 0, pity2: 0, pulls: 0,
-  st: { grade: 50, bond: 50, rep: 40, sus: 10 }, f: {}, up: { hp: 0, atk: 0, line: 0 }, patrol: 0, done: false, dex: 0,
+  st: { grade: 50, bond: 50, rep: 40, sus: 10 }, f: {}, up: { hp: 0, atk: 0, line: 0 }, patrol: 0, done: false, dex: 0, rl: {}, rel: [], ally: null, tower: 0, ach: [], cnt: {}, tm: [],
   me: { f: '이', g: '하람' },
   suit: { name: '제로', main: '#1597a5', sub: '#16202b', acc: '#f07a2e', mask: 2, cape: 2, emb: 4 }, mute: false
 });
