@@ -28,5 +28,5 @@ const Fx = (() => {
     for (let i = 0; i < N; i++) { const p = pd[i]; if (p.l <= 0) { pm.setMatrixAt(i, Z); continue; } p.l -= dt; p.v.y -= p.g * dt; p.p.addScaledVector(p.v, dt); eu.set(p.l * 9, p.l * 7, i); qt.setFromEuler(eu); M4.compose(p.p, qt, sv.setScalar(Math.max(0, p.s * p.l / p.d * 1.5) * Math.min(1, p.p.distanceTo(W.cam.position) / 7))); pm.setMatrixAt(i, M4); } pm.instanceMatrix.needsUpdate = true;
   }
   function clear() { while (L.length) g.remove(L.pop().m); pd.forEach(p => p.l = 0); if (rb) trail(null); }
-  return { slash, trail, init, burst, ring, ball, tube, bolt, spikes, word, custom, tick, clear, place, basic, SP, CY };
+  return { CO, slash, trail, init, burst, ring, ball, tube, bolt, spikes, word, custom, tick, clear, place, basic, SP, CY };
 })();
